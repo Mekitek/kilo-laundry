@@ -11,6 +11,7 @@ const SAYS: Record<LocateState, string> = {
   idle: 'Lokasi dihitung di ponsel kamu dan tidak dikirim ke mana pun.',
   busy: 'Mencari lokasi kamu...',
   ok: 'Jarak garis lurus dari tempat kamu sekarang.',
+  rough: 'Lokasi kamu kurang tepat untuk dibandingkan. Kedua cabang ada di bawah ini.',
   denied: 'Lokasi tidak diizinkan. Tidak apa-apa, kedua cabang ada di bawah ini.',
   failed: 'Lokasi belum ketemu. Kedua cabang ada di bawah ini.',
 }

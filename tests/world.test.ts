@@ -66,6 +66,14 @@ test('guard: 30 frames a second is lowered but stays 3D', () => {
   const said = run(createGuard(), 30, 60)
   assert.ok(said.includes('softer') && !said.includes('light'))
 })
+test('guard: a phone that only ever shows 30 pictures a second is not made blurred again and again', () => {
+  assert.equal(run(createGuard(), 30, 60).filter((s) => s === 'softer').length, 1)
+})
+test('guard: less sharpness goes on while it still helps', () => {
+  const guard = createGuard(), said: string[] = []
+  for (const fps of [20, 26, 32, 37, 45]) said.push(...run(guard, fps, 3))
+  assert.ok(said.filter((s) => s === 'softer').length >= 3, said.join())
+})
 test('guard: one long pause, like switching apps, does not count', () => {
   const guard = createGuard()
   run(guard, 60, 5)

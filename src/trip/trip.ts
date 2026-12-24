@@ -37,6 +37,8 @@ export function onJump(cover: () => Promise<void>) {
   return () => void jumpers.delete(cover)
 }
 
+let opened = false
+
 export function startTrip(): () => void {
   let tops: number[] = []
   let heights: number[] = []
@@ -64,6 +66,12 @@ export function startTrip(): () => void {
   const resized = new ResizeObserver(() => ScrollTrigger.refresh())
   const main = document.querySelector('main')
   if (main) resized.observe(main)
+  if (!opened) {
+    opened = true
+    // The browser looked for #cabang before the page was there.
+    const id = SCENES.find((s) => `#${s}` === location.hash)
+    if (id) document.getElementById(id)!.scrollIntoView({ behavior: 'instant' })
+  }
   measure()
   update()
   return () => {

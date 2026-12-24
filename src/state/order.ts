@@ -2,7 +2,7 @@ import { createContext, use } from 'react'
 import type { Service } from '../data/services.ts'
 import type { LatLng, ShopId } from '../data/shops.ts'
 
-export type LocateState = 'idle' | 'busy' | 'ok' | 'denied' | 'failed'
+export type LocateState = 'idle' | 'busy' | 'ok' | 'rough' | 'denied' | 'failed'
 export type Order = {
   kilo: number
   setKilo: (n: number) => void

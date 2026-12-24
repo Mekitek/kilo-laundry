@@ -26,8 +26,8 @@ export type Input = {
 }
 export type PointName = 'shirt' | 'buoyA' | 'buoyB' | 'display' | 'knob'
 
-/** How often the start rests: 4 in build, 5 in the sea, 1 each in drum and deep, 6 in warm. */
-const RESTS = 17
+/** How often the start rests: 4 in build, 6 in the sea, 1 each in drum and deep, 6 in warm. */
+const RESTS = 18
 
 /** Builds the world in small steps. onPart hears 0 to 1, stopped() ends the work early. */
 export async function createWorld(canvas: HTMLCanvasElement, shapes: Shapes, level: Level, aspect: number, onPart: (part: number) => void, stopped: () => boolean) {

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { SERVICES } from '../data/services.ts'
 import { SHOPS, type LatLng, type ShopId } from '../data/shops.ts'
-import { suggestShop } from '../lib/distance.ts'
+import { suggestShop, tellsApart } from '../lib/distance.ts'
 import { toKilo } from '../lib/kilo.ts'
 import { termsAt } from '../lib/price.ts'
 import { OrderContext, type LocateState, type Order } from './order.ts'
@@ -46,7 +46,9 @@ export function OrderProvider({ children }: { children: ReactNode }) {
         setLocateState('busy')
         navigator.geolocation.getCurrentPosition(
           ({ coords }) => {
-            setHere({ lat: coords.latitude, lng: coords.longitude })
+            const place = { lat: coords.latitude, lng: coords.longitude }
+            if (!tellsApart(SHOPS, place, coords.accuracy)) return setLocateState('rough')
+            setHere(place)
             setShop(null)
             setLocateState('ok')
           },

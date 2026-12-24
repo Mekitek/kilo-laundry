@@ -8,7 +8,7 @@ export function orderMessage({ shop, kilo, service }: { shop: Shop; kilo: number
   if (service) lines.push(`Layanan: ${service.name}`)
   lines.push(`Berat: sekitar ${formatKilo(kilo)} kg`)
   if (service) lines.push(`Perkiraan di website: ${formatRupiah(estimate(service, kilo, shop.id).total)}`)
-  lines.push(service ? 'Apakah bisa saya antar hari ini?' : 'Mohon info harganya, ya. Terima kasih.')
+  lines.push(service ? 'Kapan bisa saya antar?' : 'Mohon info harganya, ya. Terima kasih.')
   return lines.join('\n')
 }
 

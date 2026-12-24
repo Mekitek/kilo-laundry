@@ -5,7 +5,7 @@ import type { Service } from '../src/data/services.ts'
 import { formatKilo, parseKilo, toKilo } from '../src/lib/kilo.ts'
 import { estimate, formatRupiah, priceText } from '../src/lib/price.ts'
 import { shopStatus } from '../src/lib/hours.ts'
-import { distanceKm, formatKm, suggestShop } from '../src/lib/distance.ts'
+import { distanceKm, formatKm, suggestShop, tellsApart } from '../src/lib/distance.ts'
 import { orderMessage, waLink } from '../src/lib/whatsapp.ts'
 
 const [adi, pancoran] = SHOPS
@@ -85,6 +85,12 @@ test('suggests the nearest shop when the place is known', () => {
   assert.equal(suggestShop(SHOPS, at('2026-12-24T03:00:00Z'), { lat: -8.69, lng: 115.23 }), 'pancoran')
   assert.equal(suggestShop(SHOPS, at('2026-12-24T03:00:00Z'), { lat: -8.68, lng: 115.2 }), 'adi')
 })
+test('a rough place does not name a nearest shop', () => {
+  const near2 = { lat: -8.69, lng: 115.23 }, between = { lat: -8.6857, lng: 115.2166 }
+  assert.equal(tellsApart(SHOPS, near2, 30), true)
+  assert.equal(tellsApart(SHOPS, near2, 5000), false)
+  assert.equal(tellsApart(SHOPS, between, 400), false)
+})
 test('suggests the shop that is open when the place is not known', () => {
   assert.equal(suggestShop(SHOPS, at('2026-12-24T00:10:00Z'), null), 'adi')
   assert.equal(suggestShop([pancoran, adi], at('2026-12-24T00:10:00Z'), null), 'adi')
@@ -105,9 +111,24 @@ test('puts service and estimate in the message', () => {
   assert.match(text, /Layanan: Uji/)
   assert.match(text, /Rp 38\.500/)
 })
+test('the message fits at any hour, also after closing time', () => {
+  assert.doesNotMatch(orderMessage({ shop: adi, kilo: 5, service: wash }), /hari ini|besok/)
+})
 test('links to the right WhatsApp number and keeps the text whole', () => {
   const url = new URL(waLink(adi, 'Halo & salam\n5,5 kg'))
   assert.equal(url.origin + url.pathname, 'https://wa.me/6281934992684')
   assert.equal(url.searchParams.get('text'), 'Halo & salam\n5,5 kg')
   assert.match(waLink(pancoran, 'x'), /^https:\/\/wa\.me\/6287860213682\?text=/)
+})
+
+test('a visitor in another time zone sees the same shop hours', () => {
+  const home = process.env.TZ
+  for (const zone of ['America/New_York', 'Pacific/Kiritimati', 'Asia/Makassar', 'UTC']) {
+    process.env.TZ = zone
+    assert.equal(new Date(2026, 11, 24).getTimezoneOffset() === 300, zone === 'America/New_York', `zone ${zone} is really set`)
+    assert.equal(shopStatus(adi, at('2026-12-24T03:00:00Z')).text, 'Buka sekarang, tutup 20.00', zone)
+    assert.equal(shopStatus(pancoran, at('2026-12-25T16:30:00Z')).text, 'Tutup, buka hari ini 09.00', zone)
+  }
+  if (home === undefined) delete process.env.TZ
+  else process.env.TZ = home
 })

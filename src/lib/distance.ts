@@ -17,3 +17,10 @@ export function suggestShop(shops: Shop[], now: Date, here: LatLng | null): Shop
   if (here) return shops.reduce((best, s) => (distanceKm(here, s) < distanceKm(here, best) ? s : best)).id
   return (shops.find((s) => shopStatus(s, now).open) ?? shops[0]).id
 }
+
+/** False when the place is so rough (accuracy in metres) that another shop could be the nearest one. */
+export function tellsApart(shops: Shop[], here: LatLng, accuracy: number): boolean {
+  const [first, second] = shops.map((s) => distanceKm(here, s) * 1000).sort((a, b) => a - b)
+  // Being wrong by `accuracy` can make one shop that much nearer and the other that much farther.
+  return second - first > Math.min(accuracy * 2, 100_000)
+}
