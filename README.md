@@ -15,7 +15,7 @@ Tujuannya sederhana: calon pelanggan cepat paham layanannya, tahu cabang mana ya
 
 ## Fitur
 
-- **Antarmuka kaca bening.** Laut dan cucian tetap terlihat di balik kartunya. Tulisan diam di tempat, muncul pelan saat adegannya tiba, dan pergi sebelum adegan berikutnya.
+- **Antarmuka kaca cair.** Menu, tombol, dan kartu membelokkan gambar 3D di belakangnya seperti tetes air, dengan tepi yang terang. Pil gelap di menu meluncur ke bagian yang sedang dibuka. Tulisan diam di tempat, muncul pelan saat adegannya tiba, dan pergi sebelum adegan berikutnya.
 - **Gulir yang meluncur.** Satu klik roda tetikus menjadi satu luncuran halus, jadi tulisan dan dunia 3D selalu bergerak bersama.
 - **Penghitung kilo di mesin cuci.** Putar kenop 3D, geser, tekan tombol, atau ketik beratnya. Pesan WhatsApp langsung tertulis.
 - **Daftar harga lengkap.** Tujuh layanan kiloan dan sebelas harga satuan. Tekan satu layanan, penghitung dan layar mesin 3D langsung memakai harganya.
@@ -23,7 +23,7 @@ Tujuannya sederhana: calon pelanggan cepat paham layanannya, tahu cabang mana ya
 - **Cari cabang terdekat.** Jarak dihitung di perangkat pengunjung. Lokasi tidak dikirim ke mana pun.
 - **Pemilih cabang.** Halaman menyarankan cabang yang buka atau yang terdekat. Nama cabang selalu terlihat sebelum WhatsApp dibuka, dan pesan baru terkirim kalau pengunjung menekan kirim.
 - **Versi ringan.** Isi dan fitur sama, dengan gambar diam dari dunia 3D yang sama. Dipakai otomatis kalau perangkat tidak mendukung WebGL2, terlalu lambat, menghemat data, atau meminta gerakan dikurangi. Bisa diganti di bagian atas dan di kaki halaman.
-- **Suara laut.** Ombak di permukaan, putaran air di dalam tabung, gelembung di bawah laut. Ikut posisi halaman, dibuat langsung di browser tanpa berkas audio, dan mati sampai pengunjung menekan tombol Suara.
+- **Suara laut.** Ombak di permukaan, putaran air di dalam tabung, gelembung di bawah laut. Ikut posisi halaman dan dibuat langsung di browser. Tombol berbunyi seperti tetes air. Suara menyala sejak kunjungan pertama; kebanyakan browser baru mengizinkannya setelah sentuhan, klik, atau tombol keyboard pertama. Tombol Suara mematikannya, juga untuk kunjungan berikutnya.
 - **Layar muat yang jujur.** Jendela ponsel menjadi pintu mesin cuci yang terisi air sesuai berkas yang sudah datang, lalu pengunjung menyelam lewat pintu itu.
 - **Bisa dipakai dengan keyboard** dan pembaca layar. Semua teks adalah HTML biasa, bukan gambar. Tanpa JavaScript, harga, jam buka, dan nomor WhatsApp tetap terbaca.
 
@@ -61,7 +61,7 @@ src/trip       gulir yang meluncur, posisi perjalanan, kapan tulisan muncul
 src/sections   isi halaman
 src/ui         tombol, menu, dan komponen kecil
 src/loader     layar muat, tampil sebelum berkas lain datang
-src/sound      suara laut yang dibuat di browser
+src/sound      suara laut yang dibuat di browser dan bunyi tombol
 src/world      dunia 3D: laut, mesin, kain, kamera
 scripts        pembuat bentuk 3D, gambar diam, dan gambar layar muat
 tests          tes otomatis
@@ -84,4 +84,5 @@ Nama tim, sekolah, dan anggota akan ditambahkan.
 - Alamat, jam buka, nomor WhatsApp, dan rating: halaman Google Maps kedua cabang, dibaca 24 Desember 2026.
 - Nama dan logo Kilo Laundry adalah milik pemilik usahanya. Logo di halaman ([public/logo.svg](public/logo.svg)) digambar ulang sebagai vektor dari gambar logo toko, tanpa mengubah bentuk dan warnanya. Di halaman hanya gambarnya yang dipakai; versi dengan tulisannya ada di [docs/logo-lengkap.svg](docs/logo-lengkap.svg).
 - Huruf judul: DT Getai Grotesk Display oleh Sylvester Tan, [Death of Typography](https://deathoftypography.com/getai-grotesk-display/), [SIL Open Font License](public/fonts/OFL.txt).
+- Bunyi tombol di `public/bunyi` dibuat dengan [ElevenLabs](https://elevenlabs.io) memakai paket gratis: hanya untuk pemakaian nonkomersial dan dengan menyebut sumbernya. Sebelum halaman ini dipakai toko untuk usaha, bunyinya perlu dibuat ulang dengan paket berbayar atau diganti.
 - Pustaka: React, Three.js, Motion, Tailwind CSS, dan Vite (lisensi MIT), GSAP ([lisensi standar tanpa biaya](https://gsap.com/standard-license)).

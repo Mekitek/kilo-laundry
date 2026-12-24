@@ -110,6 +110,9 @@ The mockup is heavy: it draws the scene twice a frame, with a large shadow map, 
 - Headlines: DT Getai Grotesk Display. From Death of Typography, SIL Open Font License, credited in the footer and README. Text: an open-licensed font, still to choose. Correction: DT Strait Sans was named here first, but it has a commercial license, so it is not used. Files are kept in the repo, not linked from their site.
 - Getai is only for the name, the titles of scenes and shops, and the big kilos (user, 24 December). Buttons, menu, prices and small titles are thin, in the font of the device.
 - Clear glass (user, 24 December: "I consider Glass UI more than bold UI"): white at 62 to 36 %, blur 20 px, a hairline, a soft shadow, dark words. In deep water the glass is blue and thin and the words are light. The menu is one pill of the same glass. One yellow button is the next step, all others are glass.
+- Liquid glass (user, 24 December, with a picture): the 3D canvas bends and blurs what lies behind menu, buttons and cards; CSS draws tint, bright rim and shadow. Menu and buttons bend strongly, cards have the same rim and a calmer middle. Words follow the scene: dark on sky and sea, white under water. The menu has drawn icons and a dark pill that slides to the open part. This replaces the clear glass above; the light version uses the blur of the browser.
+- Sound (user, 24 December): on from the first visit, which in most browsers means from the first tap, click or key. Sea at a third of its first loudness. Five water drops for buttons, made with ElevenLabs, free plan: non-commercial, with credit.
+- Loading page: only the washing machine, no words on it. Footer: only Privasi and Kredit.
 - If a font lacks a needed letter or is hard to read small, use the text font for everything.
 - Sea blue #2c9fd6 to #0b62a8, machine turquoise #69d2db, shirt pink, laundry yellow #ffd766, dark ink #12395c for text. Text contrast at least 4.5 to 1.
 

@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 
-/* The interface is clear glass that floats over the sea. Words stand on it in a thin type; only the name, the titles of
+/* The interface is liquid glass that floats over the sea. Here it gets its colour, its bright edge and its shadow; the 3D canvas
+   bends and blurs the picture behind it (src/world/glass.ts). Words stand on it in a thin type; only the name, the titles of
    the scenes and the big kilos are in the fat one. One yellow button is the next step.
    Sizes grow and shrink with the window: --s is one design pixel (phone 360 x 672, desktop 1440 x 810).
    DT Getai Grotesk Display by Sylvester Tan, Death of Typography, SIL Open Font License. Loaded in src/loader/loader.css. Credits: README.md and page footer. */
@@ -14,33 +15,36 @@
   --tepi: calc(20 * var(--s));
   /* Free space around the glass, height of the menu, and all the room the menu takes at the bottom. */
   --sela: 10px;
-  --pil: 54px;
+  --pil: 62px;
   --menu: calc(var(--pil) + 2 * var(--sela));
   --aman: env(safe-area-inset-bottom, 0px);
   --lengkung: calc(24 * var(--s));
   --halus: cubic-bezier(0.16, 1, 0.3, 1);
   --kata: var(--tinta);
 }
-/* Clear glass. In deep water it is thinner, and its words are light. */
+/* Colour of the glass. Light from the top left runs along the edge and leaves on the other side. In deep water its words are light. */
 :root, .panggung, .menu, .lapis {
-  --kaca: linear-gradient(135deg, rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.36));
-  --tepi-kaca: inset 0 0 0 1px rgb(255 255 255 / 0.42), inset 1.5px 1.5px 1px rgb(255 255 255 / 0.7), 0 16px 44px rgb(6 50 100 / 0.16);
-  --isi: rgb(255 255 255 / 0.36);
-  --isi-garis: rgb(255 255 255 / 0.62);
+  --kaca: linear-gradient(135deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.3));
+  --sinar: inset 2.2px 2.2px 1px -0.6px #fff, inset -2px -2px 1px -0.6px rgb(255 255 255 / 0.92), inset 0 0 0 1px rgb(255 255 255 / 0.42);
+  --tepi-kaca: var(--sinar), inset 0 0 18px rgb(255 255 255 / 0.24), 0 14px 38px rgb(6 50 100 / 0.18);
+  --isi: rgb(255 255 255 / 0.22);
   --garis: rgb(13 49 88 / 0.18);
 }
+.menu { --kaca: linear-gradient(135deg, rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.24)); }
 .bawah-laut, .menu[data-dalam] {
   --kata: var(--krem);
-  --kaca: linear-gradient(135deg, rgb(255 255 255 / 0.17), rgb(255 255 255 / 0.06)), rgb(5 48 108 / 0.62);
-  --tepi-kaca: inset 0 0 0 1px rgb(255 255 255 / 0.2), inset 1.5px 1.5px 1px rgb(255 255 255 / 0.32), 0 16px 44px rgb(3 24 60 / 0.24);
+  --kaca: linear-gradient(135deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.03)), rgb(5 48 108 / 0.5);
+  --sinar: inset 2.2px 2.2px 1px -0.6px rgb(255 255 255 / 0.8), inset -2px -2px 1px -0.6px rgb(255 255 255 / 0.62), inset 0 0 0 1px rgb(255 255 255 / 0.2);
+  --tepi-kaca: var(--sinar), inset 0 0 18px rgb(255 255 255 / 0.1), 0 14px 38px rgb(3 24 60 / 0.26);
   --isi: rgb(255 255 255 / 0.12);
-  --isi-garis: rgb(255 255 255 / 0.3);
   --garis: rgb(255 255 255 / 0.24);
 }
-.kaca { color: var(--kata); background: var(--kaca); box-shadow: var(--tepi-kaca); backdrop-filter: blur(20px) saturate(1.25); }
+.kaca { color: var(--kata); background: var(--kaca); box-shadow: var(--tepi-kaca); }
+/* No canvas in the light version: there the browser blurs the picture. */
+[data-mode='light'] :is(.kaca, .t-lepas) { backdrop-filter: blur(14px) saturate(1.3); }
 @media (min-width: 600px) and (max-width: 999px) { :root { --s: clamp(0.85px, 0.125svh, 1.35px); --tepi: 32px; } }
 @media (min-width: 1000px) {
-  :root { --s: clamp(0.7px, min(0.1235vh, 0.0694vw), 1.4px); --tepi: calc(40 * var(--s)); --sela: calc(20 * var(--s)); --pil: max(52px, 58 * var(--s)); --lengkung: calc(28 * var(--s)); }
+  :root { --s: clamp(0.7px, min(0.1235vh, 0.0694vw), 1.4px); --tepi: calc(40 * var(--s)); --sela: calc(20 * var(--s)); --pil: max(60px, 66 * var(--s)); --lengkung: calc(28 * var(--s)); }
 }
 
 @layer base {
@@ -54,7 +58,7 @@
 }
 
 /* Cut to capitals and baseline, so that a word stands in the middle of its button. */
-.tajuk, h3, .tombol > span:not(.sr-only), .menu a > span, .kaki h2 { display: block; line-height: 1; text-box: trim-both cap alphabetic; }
+.tajuk, h3, .tombol > span:not(.sr-only), .menu a > span, .menu button > span, .kaki h2 { display: block; line-height: 1; text-box: trim-both cap alphabetic; }
 .tajuk { font-weight: 500; }
 h2.tajuk { font-weight: 400; }
 /* Getai says it is lower than it is, so its lines sit too high. */
@@ -73,13 +77,11 @@ h2.tajuk { font-weight: 400; }
 [data-mode='light'] .bawah-laut { background: linear-gradient(#0f6fb6, #084a86); }
 .gambar { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; }
 
-/* src/trip/spots.ts says whose turn it is: nanti (later), ada (here), lewat (over). Words come slowly and go quickly.
-   The blur is on the piece that fades itself: glass inside something half clear has nothing behind it to blur. */
-[data-mode='3d'] [data-hadir] { --naik: 26px; opacity: 0; transform: translateY(var(--naik)); pointer-events: none; transition: opacity 0.28s ease-out, transform 0.45s ease-out, backdrop-filter 0s 0.28s; }
+/* src/trip/spots.ts says whose turn it is: nanti (later), ada (here), lewat (over). Words come slowly and go quickly, and the lens behind them with them. */
+[data-mode='3d'] [data-hadir] { --naik: 26px; opacity: 0; transform: translateY(var(--naik)); pointer-events: none; transition: opacity 0.28s ease-out, transform 0.45s ease-out; }
 [data-mode='3d'] [data-kini='lewat'] { transform: translateY(calc(var(--naik) * -0.7)); }
 [data-mode='3d'] [data-kini='ada'] { opacity: 1; transform: none; pointer-events: auto; transition: opacity 0.75s var(--tunda, 0.08s) ease-out, transform 1.15s var(--tunda, 0.08s) var(--halus); }
 [data-mode='3d'] .kaca[data-hadir] { --tunda: 0.2s; }
-[data-mode='3d'] .kaca[data-hadir]:not([data-kini='ada']) { backdrop-filter: none; }
 /* The first words wait until the door of the loading screen is open. */
 [data-muat]:not([data-muat='siap']) [data-mode='3d'] [data-hadir] { opacity: 0; transform: translateY(26px); }
 [data-muat='siap'] [data-mode='3d'] [data-kini='ada'] { --tunda: 0.75s; }
@@ -116,10 +118,10 @@ h2.tajuk { font-weight: 400; }
 .tombol > span:not(.sr-only) { line-height: 1.15; }
 .tombol:active { transform: scale(0.97); }
 .tombol[aria-disabled='true'] { opacity: 0.45; cursor: default; }
-.t-kuning { background: rgb(255 215 102 / 0.95); color: var(--tinta); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5), 0 6px 18px rgb(120 84 10 / 0.16); }
-.t-garis { background-color: var(--isi); box-shadow: inset 0 0 0 1px var(--isi-garis); }
+.t-kuning { background: rgb(255 215 96 / 0.95); color: var(--tinta); box-shadow: var(--sinar), inset 0 0 12px rgb(255 247 214 / 0.7), 0 6px 18px rgb(120 84 10 / 0.18); }
+.t-garis { background-color: var(--isi); box-shadow: var(--sinar), 0 4px 14px rgb(6 50 100 / 0.1); }
 /* On the sea itself, without glass around it. */
-.t-lepas { background-color: rgb(255 255 255 / 0.62); color: var(--tinta); }
+.t-lepas { background-color: rgb(255 255 255 / 0.4); color: var(--tinta); }
 @media (hover: hover) {
   .t-kuning:hover { background-color: #ffe08a; }
   .t-garis:not([aria-disabled='true']):hover { background-color: color-mix(in srgb, var(--isi), #fff 34%); }
@@ -129,31 +131,31 @@ h2.tajuk { font-weight: 400; }
 .tautan { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; cursor: pointer; }
 @media (min-width: 1000px) { .tombol { gap: 10px; min-height: max(44px, 48 * var(--s)); padding-inline: calc(22 * var(--s)); font-size: max(14.5px, 16 * var(--s)); } .pasangan { gap: 10px; } }
 
-/* ---------- menu: one pill of glass ---------- */
-.menu { position: fixed; z-index: 30; inset: auto var(--sela) calc(var(--sela) + var(--aman)); display: flex; align-items: center; gap: 6px; height: var(--pil); padding: 0 5px 0 calc(20 * var(--s)); border-radius: 99px; transition: color 0.4s; }
-.menu ul { display: flex; flex: 1; gap: calc(18 * var(--s)); margin: 0; padding: 0; list-style: none; }
-.menu a { position: relative; display: flex; align-items: center; height: var(--pil); font-size: max(14px, 14.5 * var(--s)); text-decoration: none; }
-.menu li a::before { content: ''; position: absolute; inset: 0 calc(-8 * var(--s)); }
-.menu li a::after { content: ''; position: absolute; inset: auto 0 calc(50% - 15px); height: 2px; border-radius: 2px; background: currentColor; scale: 0 1; transition: scale 0.6s var(--halus); }
-.menu li a[aria-current]::after { scale: 1; }
-.menu .merek { display: none; font-family: var(--judul); }
-.bundar { position: relative; flex: none; width: 44px; min-height: 44px; padding: 0; }
-.bundar > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.bundar[aria-pressed='true'] { background-color: rgb(255 215 102 / 0.95); color: var(--tinta); }
+/* ---------- menu: one pill of liquid glass, and in it a dark drop that slides to where the visitor is ---------- */
+.menu { position: fixed; z-index: 30; inset: auto var(--sela) calc(var(--sela) + var(--aman)); display: flex; align-items: stretch; height: var(--pil); padding: 0 5px; border-radius: 99px; transition: color 0.4s, opacity 0.25s; }
+.menu ul { position: relative; flex: 3 1 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.menu :is(li a, button) { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; height: 100%; padding: 1px 0 0; border: 0; border-radius: 99px; background: none; color: inherit; font: 500 max(11.5px, 11.5 * var(--s)) / 1 var(--teks); text-decoration: none; white-space: nowrap; cursor: pointer; transition: color 0.35s, transform 0.4s var(--halus); }
+.menu :is(li a, button):active { transform: scale(0.94); }
+.menu :is(a, button):focus-visible { outline-offset: -5px; }
+.menu li a[aria-current] { color: #fff; }
+.menu button { flex: 1 1 0; width: 0; min-width: 0; }
+.menu .merek { display: none; align-items: center; color: inherit; font-family: var(--judul); text-decoration: none; }
+/* --ke: which link, 0 to 2. The side that goes first is quick, the other one follows: the drop gets long on the way. */
+.tetes { --cepat: 0.34s cubic-bezier(0.3, 0.9, 0.35, 1); --lambat: 0.72s cubic-bezier(0.25, 1.25, 0.4, 1); position: absolute; inset: 5px calc((2 - var(--ke)) * 100% / 3) 5px calc(var(--ke) * 100% / 3); border-radius: 99px; background: linear-gradient(160deg, rgb(8 30 62 / 0.62), rgb(8 34 70 / 0.74)); box-shadow: inset 1.2px 1.2px 1px -0.4px rgb(255 255 255 / 0.5), inset -1.2px -1.2px 1px -0.4px rgb(255 255 255 / 0.34), 0 3px 10px rgb(4 24 60 / 0.22); opacity: 0; scale: 0.6 0.4; transition: opacity 0.3s, scale 0.5s var(--halus); pointer-events: none; }
+.tetes[data-ada] { opacity: 1; scale: 1; }
+.tetes[data-arah='kanan'] { transition: opacity 0.3s, scale 0.5s var(--halus), right var(--cepat), left var(--lambat); }
+.tetes[data-arah='kiri'] { transition: opacity 0.3s, scale 0.5s var(--halus), left var(--cepat), right var(--lambat); }
 /* The scene has its own WhatsApp button: the same thing twice would only stand in the way. */
-.menu [data-hilang] { overflow: clip; transition: max-width 0.6s var(--halus), margin 0.6s var(--halus), opacity 0.3s, visibility 0s; max-width: 170px; }
-.menu [data-hilang='ya'] { visibility: hidden; opacity: 0; max-width: 0; margin-left: -6px; padding: 0; transition: max-width 0.6s var(--halus), margin 0.6s var(--halus), padding 0.6s var(--halus), opacity 0.2s, visibility 0s 0.6s; }
-/* Until somebody has tried the sound, its button waves three times. */
-[data-ajak]::before { content: ''; position: absolute; inset: 0; border-radius: inherit; border: 2px solid currentColor; opacity: 0; animation: ajak 1.8s 3s ease-out 3; pointer-events: none; }
-@keyframes ajak { from { opacity: 0.6; transform: scale(1); } to { opacity: 0; transform: scale(1.35); } }
+.menu [data-hilang] { overflow: clip; transition: flex-grow 0.6s var(--halus), min-width 0.6s var(--halus), opacity 0.3s, visibility 0s, transform 0.4s var(--halus); }
+.menu [data-hilang='ya'] { visibility: hidden; opacity: 0; flex-grow: 0.0001; min-width: 0; transition: flex-grow 0.6s var(--halus), min-width 0.6s var(--halus), opacity 0.2s, visibility 0s 0.6s; }
 @media (min-width: 1000px) {
-  .menu { inset: auto auto var(--sela) 50%; translate: -50% 0; gap: 8px; width: max-content; padding: 0 calc(7 * var(--s)) 0 calc(26 * var(--s)); }
-  .menu .merek { display: flex; margin-right: calc(30 * var(--s)); font-size: max(18px, 20 * var(--s)); }
-  .menu ul { gap: calc(30 * var(--s)); margin-right: calc(22 * var(--s)); }
-  .menu li a { font-size: max(14.5px, 15.5 * var(--s)); }
-  .menu li a::before { inset-inline: calc(-15 * var(--s)); }
-  .bundar { width: auto; min-height: calc(var(--pil) - 14 * var(--s)); padding: 0 18px 0 14px; font-size: max(14px, 14.5 * var(--s)); }
-  .menu .bundar > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .menu { --butir: max(88px, 98 * var(--s)); inset: auto auto var(--sela) 50%; translate: -50% 0; width: max-content; padding: 0 6px 0 calc(28 * var(--s)); }
+  .menu .merek { display: flex; margin-right: calc(24 * var(--s)); font-size: max(18px, 20 * var(--s)); white-space: nowrap; }
+  .menu ul { flex: none; grid-template-columns: repeat(3, var(--butir)); }
+  .menu :is(li a, button) { gap: 7px; font-size: max(12.5px, 13 * var(--s)); }
+  .menu button { flex: 0 0 auto; width: auto; min-width: var(--butir); }
+  .menu [data-hilang='ya'] { width: 0; min-width: 0; }
+  .menu .ikon { width: max(20px, 22 * var(--s)); height: max(20px, 22 * var(--s)); }
 }
 .lewati { position: fixed; z-index: 50; top: 8px; left: 8px; translate: 0 -200%; }
 .lewati:focus { translate: 0 0; }
@@ -373,14 +375,16 @@ h2.tajuk { font-weight: 400; }
 @media (max-width: 999px) { [data-mode='light'] #harga .lembar { margin-top: 42svh; } }
 
 /* ---------- what opens over the page: a larger piece of the same glass ---------- */
-.lapis { --kaca: linear-gradient(135deg, rgb(255 255 255 / 0.84), rgb(236 248 253 / 0.72)); width: calc(100% - 2 * var(--sela)); max-width: none; max-height: calc(100dvh - 2 * var(--sela)); margin: auto var(--sela) calc(var(--sela) + var(--aman)); padding: calc(24 * var(--s)) calc(20 * var(--s)) calc(18 * var(--s)); border: 0; border-radius: var(--lengkung); color: var(--tinta); background: var(--kaca); box-shadow: var(--tepi-kaca); backdrop-filter: blur(26px) saturate(1.25); overflow: auto; }
-.lapis::backdrop { background: rgb(8 58 110 / 0.22); }
+.lapis { --kaca: linear-gradient(135deg, rgb(255 255 255 / 0.74), rgb(240 249 253 / 0.62)); width: calc(100% - 2 * var(--sela)); max-width: none; max-height: calc(100dvh - 2 * var(--sela)); margin: auto var(--sela) calc(var(--sela) + var(--aman)); padding: calc(24 * var(--s)) calc(20 * var(--s)) calc(18 * var(--s)); border: 0; border-radius: var(--lengkung); overflow: auto; }
+/* The foot of the page is no part of the 3D picture, so over it the browser has to blur. */
+[data-mode='3d'] .lapis[data-di-kaki] { backdrop-filter: blur(20px); }
+.lapis::backdrop { background: rgb(8 58 110 / 0.13); }
 .lapis[open] { animation: naik 0.8s var(--halus); }
 .lapis[open]::backdrop { animation: muncul 0.4s; }
 @keyframes naik { from { opacity: 0; transform: translateY(40px); } }
 @keyframes muncul { from { opacity: 0; } }
 /* The words of the scene make room for it. */
-:root:has(.lapis[open]) [data-mode='3d'] .lembar[data-hadir] { opacity: 0; transition: opacity 0.25s; }
+:root:has(.lapis[open]) [data-mode='3d'] :is(.lembar[data-hadir], .kepala, .menu, .cap-tempat, #layanan h2, .rambu[data-hadir]) { opacity: 0; transition: opacity 0.25s; }
 .lapis h2 { font-size: calc(36 * var(--s)); line-height: 1; margin-left: -0.03em; text-box: trim-both cap alphabetic; }
 .lapis > p { margin-top: calc(15 * var(--s)); font-size: max(14px, 14.5 * var(--s)); text-wrap: balance; }
 .pemilih ul { margin: calc(18 * var(--s)) 0 0; padding: 0; list-style: none; }
@@ -389,7 +393,6 @@ h2.tajuk { font-weight: 400; }
 .pemilih li p:not(.tajuk) { margin-top: 10px; font-size: max(14px, 14.5 * var(--s)); }
 .pemilih li .tajuk { margin: calc(12 * var(--s)) 0 calc(15 * var(--s)); font-size: max(14.5px, 14.5 * var(--s)); }
 .pemilih > .tombol { width: 100%; }
-.lapis .t-garis { box-shadow: inset 0 0 0 1px rgb(13 49 88 / 0.22); }
 @media (min-width: 600px) and (max-width: 999px) { .lapis { width: 580px; margin-inline: auto; } }
 @media (min-width: 1000px) {
   .lapis { display: none; width: calc(100% - 2 * var(--tepi)); margin: auto var(--tepi) var(--tepi); grid-template-columns: 1fr calc(880 * var(--s)); column-gap: 24px; padding: calc(44 * var(--s)); }
@@ -437,12 +440,11 @@ h2.tajuk { font-weight: 400; }
 }
 
 /* ---------- foot of the page ---------- */
-.kaki { position: relative; z-index: 10; display: grid; gap: 28px 24px; padding: 44px var(--tepi) calc(var(--menu) + var(--aman) + 40px); background: rgb(48 42 112); color: var(--krem); font-size: 15px; --kata: var(--krem); --isi: rgb(255 255 255 / 0.12); --isi-garis: rgb(255 255 255 / 0.3); --garis: rgb(255 255 255 / 0.24); }
+.kaki { position: relative; z-index: 10; display: grid; gap: 28px 24px; padding: 44px var(--tepi) calc(var(--menu) + var(--aman) + 40px); background: rgb(48 42 112); color: var(--krem); font-size: 15px; --kata: var(--krem); --garis: rgb(255 255 255 / 0.24); }
 .kaki > div { padding-top: 22px; border-top: 1px solid var(--garis); }
 .kaki h2 { margin-bottom: 14px; font: 500 18px / 1 var(--teks); }
 .kaki a { text-decoration: underline; text-underline-offset: 3px; }
-.kaki .tombol { margin-top: 18px; }
-@media (min-width: 1000px) { .kaki { grid-template-columns: repeat(3, 1fr); padding-top: 64px; } }
+@media (min-width: 1000px) { .kaki { grid-template-columns: 1fr 1fr; column-gap: calc(64 * var(--s)); padding-top: 64px; } }
 
 @media (max-width: 344px) { .pembuka .tombol, .penutup .t-kuning { gap: 6px; padding-inline: 7px; font-size: 14px; } }
 /* Big letters: a phone zoomed to 130 % and more is this narrow. Things stand below each other, and nothing leaves the screen. */
@@ -465,9 +467,7 @@ h2.tajuk { font-weight: 400; }
   .penghitung > .tombol { font-size: 15px; }
   .rambu { grid-template-columns: 22vw minmax(0, 1fr); gap: 10px 12px; padding: 14px; }
   .rambu img { width: 100%; margin: 0; }
-  .menu { gap: 2px; padding-left: 14px; }
-  .menu ul { gap: 10px; min-width: 0; }
-  .menu a { font-size: 13px; }
+  .menu :is(li a, button) { font-size: 10.5px; }
   .judul-tabung, #cabang h2 { font-size: 10vw; }
 }
 
@@ -480,9 +480,9 @@ h2.tajuk { font-weight: 400; }
 
 /* A phone on its side: words on the right, the toy stays free on the left. */
 @media (max-height: 560px) and (min-aspect-ratio: 4/3) and (max-width: 999px) {
-  :root { --s: 0.9px; --pil: 46px; --sela: 8px; --tepi: 24px; }
+  :root { --s: 0.9px; --pil: 54px; --sela: 8px; --tepi: 24px; }
   .menu { left: auto; width: min(400px, 52vw); }
-  .bundar { width: 38px; min-height: 38px; }
+  .menu :is(li a, button) { gap: 5px; font-size: 11px; }
   .lembar, [data-mode='3d'] .rambu { width: min(400px, 52vw); margin-inline: auto var(--sela); }
   [data-mode='3d'] .rambu { left: auto; margin-inline: 0; }
   [data-mode='3d'] .toko .lembar { left: auto; margin-inline: 0; right: var(--sela); }
@@ -506,7 +506,7 @@ h2.tajuk { font-weight: 400; }
 
 /* Calm wish of the visitor: words only fade, with a very small rise. */
 @media (prefers-reduced-motion: reduce) {
-  .logo, .lapis[open], .lapis[open]::backdrop, [data-ajak]::before { animation: none; }
-  .tombol, .cabang-pilih label::after { transition: none; }
+  .logo, .lapis[open], .lapis[open]::backdrop { animation: none; }
+  .tombol, .tetes[data-arah], .cabang-pilih label::after { transition: none; }
   [data-mode='3d'] [data-hadir] { --naik: 10px; }
 }

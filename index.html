@@ -30,7 +30,7 @@
         const load = (link) => document.head.append(Object.assign(document.createElement('link'), link, { crossOrigin: 'anonymous' }))
         load({ rel: 'preload', as: 'fetch', href: light ? './models-hp.kl' : './models.kl' })
         // The door appears in one piece, not part by part.
-        const pictures = ['muka', 'tabung', 'ombak-depan', 'ombak-belakang', 'gelembung', 'layar']
+        const pictures = ['muka', 'tabung', 'ombak-depan', 'ombak-belakang', 'gelembung']
         const wide = is('(min-width: 1000px), (orientation: landscape)')
         // The app waits for this (src/main.ts): it keeps a slow phone busy, and the door has to be there and moving before that.
         window.pintu = Promise.allSettled(pictures.map((name) => {
@@ -57,11 +57,10 @@
         <i class="m-muka"></i>
       </div>
       <div class="m-kata">
-        <p class="m-layar" role="status"><span class="m-isi">Mesin diisi air</span><span class="m-siap">Siap</span><span class="m-gagal">Gagal dimuat</span></p>
-        <p class="m-merek">Kilo Laundry</p>
+        <p class="m-baca" role="status">Halaman sedang dimuat</p>
         <!-- Works before the app is there. When it is, src/loader/loader.ts takes over the first button. -->
         <button type="button" class="m-tombol m-ringan" data-ringan onclick="try { localStorage.setItem('kilo-laundry-tampilan', 'light') } catch {} location.reload()">Pakai versi ringan</button>
-        <button type="button" class="m-tombol m-ulang" onclick="location.reload()">Muat ulang</button>
+        <button type="button" class="m-tombol m-ulang" onclick="location.reload()">Gagal dimuat, coba lagi</button>
       </div>
     </div>
     <div id="root"></div>

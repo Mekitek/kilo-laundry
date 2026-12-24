@@ -24,7 +24,7 @@ export function Counter({ mode }: { mode: Mode }) {
         <Sheet side="kanan" className="penghitung kaca" {...stand(SPOTS.harga)}>
           <h2 id="harga-judul" tabIndex={-1} className="tajuk">{mode === '3d' ? 'Putar' : 'Geser'}, lihat kilonya.</h2>
           {service && (
-            <button type="button" className="tombol t-garis layanan" aria-haspopup="dialog" onClick={() => setListing('kilo')}>
+            <button type="button" className="tombol t-garis layanan" data-bunyi="buka" aria-haspopup="dialog" onClick={() => setListing('kilo')}>
               <span className="sr-only">Ganti layanan, sekarang </span><span>{service.name}</span> <b>{formatRupiah(termsAt(service, shopId).pricePerKilo)}/kg</b>
             </button>
           )}
@@ -37,7 +37,7 @@ export function Counter({ mode }: { mode: Mode }) {
                 </>
               ) : <p className="belum">Harga lewat WhatsApp</p>}
             </div>
-            {PIECES.length > 0 && <button type="button" className="tautan satuan" aria-haspopup="dialog" onClick={() => setListing('piece')}>Harga satuan</button>}
+            {PIECES.length > 0 && <button type="button" className="tautan satuan" data-bunyi="buka" aria-haspopup="dialog" onClick={() => setListing('piece')}>Harga satuan</button>}
           </KiloControl>
           <fieldset className="cabang-pilih">
             <legend className="sr-only">Pilih cabang</legend>

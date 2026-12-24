@@ -4,6 +4,8 @@ import { setDaylight } from './daylight.ts'
 import { createEngine, type Engine, type Level, type Rest } from './engine.ts'
 import { clock } from './materials.ts'
 import type { Shapes } from './models.ts'
+import type { Lens } from '../lib/lens.ts'
+import { createGlass } from './glass.ts'
 import { createPost } from './post.ts'
 import { createRig, setAt, type Free, type Place, type Rig } from './rig.ts'
 import { dropRing, seaHeight, swell, waveAt } from './sea.ts'
@@ -23,11 +25,15 @@ export type Input = {
   lean: { x: number; y: number }
   /** 0 to 1: water over the whole screen, for jumps from the menu. */
   cover: number
+  /** Glass of the page that lies over the picture. */
+  lenses: readonly Lens[]
 }
 export type PointName = 'shirt' | 'buoyA' | 'buoyB' | 'display' | 'knob'
 
 /** How often the start rests: 4 in build, 6 in the sea, 1 each in drum and deep, 6 in warm. */
 const RESTS = 18
+/** A card, the menu and a button, to have the glass ready and counted before any is seen. */
+const SAMPLE: Lens[] = [[10, 200, 340, 380, 24, 1], [10, 600, 340, 60, 30, 0], [28, 520, 300, 48, 24, 0]].map(([x, y, w, h, round, soft]) => ({ x, y, w, h, round, rim: 22, bend: 30, soft, alpha: 1 }))
 
 /** Builds the world in small steps. onPart hears 0 to 1, stopped() ends the work early. */
 export async function createWorld(canvas: HTMLCanvasElement, shapes: Shapes, level: Level, aspect: number, onPart: (part: number) => void, stopped: () => boolean) {
@@ -58,7 +64,7 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
   const deep = await createDeep(engine, shapes, aspect, rest)
   await rest()
   const scenes: Record<Place, THREE.Scene> = { sea: sea.scene, drum: drum.scene, deep: deep.scene }
-  const post = level === 'full' ? createPost(engine) : null, wipe = createWipe(engine)
+  const post = level === 'full' ? createPost(engine) : null, wipe = createWipe(engine), glass = createGlass(engine)
   if (post) {
     sea.uniforms.tScene.value = post.below.texture
     sea.uniforms.tDepth.value = post.depthBelow
@@ -102,12 +108,13 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
       ratio = w / h
       camera.aspect = ratio
       post?.resize(size.w, size.h)
+      glass.resize(w, h, size)
       sea.uniforms.uRes.value.set(size.w, size.h)
       sea.lens.uniforms.uAspect.value = ratio
       rig?.dispose()
       rig = createRig({ aspect: ratio, ...free })
     },
-    frame(t: number, dt: number, { progress: p, kilo, display, open, lean: want, cover }: Input) {
+    frame(t: number, dt: number, { progress: p, kilo, display, open, lean: want, cover, lenses }: Input) {
       if (!rig) return
       const s = rig.at(p), ease = 1 - Math.exp(-dt * 3)
       lean.x += (want.x - lean.x) * ease
@@ -161,6 +168,7 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
       }
       const line = Math.max(s.line, -0.2 + cover * 1.45)
       wipe.draw(line, s.veil, s.tone, ratio)
+      glass.draw(lenses)
     },
     /** Rings on the sea where the screen is touched, x and y from -1 to 1. */
     touch(x: number, y: number, strength: number) {
@@ -204,7 +212,7 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
       }
       for (const o of hidden) o.visible = false
       for (const progress of [2.4, 4.2, input.progress]) {
-        world.frame(4, 0.016, { ...input, progress })
+        world.frame(4, 0.016, { ...input, progress, lenses: SAMPLE })
         if (progress !== input.progress) wipe.draw(0.5, 1, 1, ratio)
         await rest()
       }
@@ -216,7 +224,7 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
         let best = Infinity
         for (let i = 0; i < 5; i++) {
           const start = performance.now()
-          world.frame(4, 0.016, input)
+          world.frame(4, 0.016, { ...input, lenses: SAMPLE })
           gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel)
           if (i) best = Math.min(best, performance.now() - start)
         }

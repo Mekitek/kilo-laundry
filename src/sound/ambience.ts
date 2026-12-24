@@ -5,7 +5,8 @@ import { mixAt, type Mix } from './mix.ts'
 const TONES = [277.2, 293.7, 329.6, 415.3, 440, 554.4, 587.3]
 /** Bars in Bali are tuned in pairs, a few Hz apart. The slow beating between the two is called "ombak", wave. */
 const OMBAK = 5.5
-const LOUD = 0.42
+/** Quiet: it lies behind the page, nobody should have to reach for the volume. */
+const LOUD = 0.14
 
 /** Soft noise with less treble, 5 s, and an end that fades into its own beginning. */
 function makeNoise(ctx: BaseAudioContext, random: () => number) {

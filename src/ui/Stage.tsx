@@ -14,6 +14,7 @@ import { useOrder } from '../state/order.ts'
 import { knobLive } from '../trip/progress.ts'
 import { onJump, tripProgress } from '../trip/trip.ts'
 import type { Free, Input, Level, World } from '../world/world.ts'
+import { createLenses } from './lenses.ts'
 import { createStandIn } from './standin.ts'
 import { Still } from './Still.tsx'
 
@@ -80,7 +81,7 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
     let world: World | null = null, stopped = false, frame = 0, newSize = false
     let sharpness = createSharpness(limits.most, limits)
     let time = 4, last = 0, p = tripProgress(), kilo = latest.current.order.kilo, width = 0, height = 0
-    const lean = { x: 0, y: 0 }
+    const lean = { x: 0, y: 0 }, lenses = createLenses()
     let cover = 0, coverTo = 0, covered: (() => void) | null = null
     let drag: { id: number; x: number; y: number; raw: number } | null = null
     let lastRing = 0
@@ -101,7 +102,7 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
     const input = (cover: number): Input => {
       const { order: o } = latest.current, price = o.service && estimate(o.service, o.kilo, o.shop)
       return {
-        progress: p, kilo, lean, cover, display: { kilo: `${formatKilo(o.kilo)} KG`, line: price ? formatRupiah(price.total) : '' },
+        progress: p, kilo, lean, cover, lenses: lenses(performance.now()), display: { kilo: `${formatKilo(o.kilo)} KG`, line: price ? formatRupiah(price.total) : '' },
         open: [shopStatus(SHOPS[0], o.now).open, shopStatus(SHOPS[1], o.now).open],
       }
     }

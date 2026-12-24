@@ -89,6 +89,14 @@ Tim melihat gambar 3D kami kotak-kotak, sedangkan igloo.inc tetap tajam. AI meng
 - **Aturan baru.** Di komputer gambar 3D tidak pernah lebih kasar dari layar biasa. Kalau terlalu berat, efeknya yang diringankan. Kalau lancar, ketajamannya naik sendiri, dan turun lagi kalau ternyata jadi tersendat.
 - **Detail.** Tulisan di layar mesin dibuat lebih besar dan tajam, kerah baju diwarnai per titik, kaus mendapat tekstur rajut halus, dan busanya tidak lagi bulat sempurna. Tekstur rajut pertama terlalu kasar dan justru terlihat kotak-kotak, jadi dibuat ulang.
 
+## Dari kaca bening menjadi kaca cair
+
+Tim mengirim contoh gambar kaca cair dan meminta empat hal: kaca seperti di gambar, bunyi saat tombol ditekan, layar muat tanpa tulisan, dan kaki halaman yang hanya berisi Privasi dan Kredit. Sebelum mengerjakan, AI mengajukan pertanyaan. Tim memilih tulisan yang berganti warna mengikuti adegan, kaca kuat di menu dan tombol tetapi tenang di kartu, ikon dengan pil yang meluncur, bunyi tetes air, dan suara laut yang jauh lebih pelan.
+
+- CSS tidak bisa membelokkan gambar di semua browser. Karena itu dunia 3D sendiri yang menggambar kacanya: gambar yang sudah jadi disalin, diburamkan, lalu dibelokkan di tepi tiap kartu. Biayanya sekitar 0,6 milidetik per gambar di GTX 750 Ti pada 1920 x 1080.
+- AI membuat 12 contoh bunyi dengan ElevenLabs dan memilih lima dari kurva nadanya. AI tidak bisa mendengar, jadi telinga tim yang memutuskan.
+- Suara laut diturunkan menjadi sepertiganya.
+
 ## Yang salah dan cara memperbaikinya
 
 - **Lisensi huruf.** AI awalnya mencatat DT Strait Sans sebagai huruf berlisensi terbuka. Saat diperiksa ulang ke situs pembuatnya sebelum rilis, ternyata lisensinya komersial. Huruf itu dihapus dari kode dan dari riwayat Git, dan tidak pernah dipublikasikan.

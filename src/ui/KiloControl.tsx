@@ -42,7 +42,7 @@ export function KiloControl({ children }: { children?: React.ReactNode }) {
       </label>
       {children}
       <div className="putaran">
-        <button type="button" className="tombol t-garis bulat" aria-label="Kurangi setengah kilo" aria-disabled={kilo <= min} onClick={() => choose(kilo - STEP_KILO)}><Minus /></button>
+        <button type="button" className="tombol t-garis bulat" data-nada="kurang" aria-label="Kurangi setengah kilo" aria-disabled={kilo <= min} onClick={() => choose(kilo - STEP_KILO)}><Minus /></button>
         <div className="mistar" style={{ '--isi-mistar': at / STEPS }}>
           <div className="skala" aria-hidden="true">{MARKS.map((height, i) => <i key={i} className={i > at ? undefined : 'terisi'} style={{ '--di': i / STEPS, height }} />)}</div>
           <div aria-hidden="true">{NUMBERS.map((n) => <span key={n} style={{ '--di': (n - MIN_KILO) / (MAX_KILO - MIN_KILO) }}>{n}</span>)}</div>
@@ -52,7 +52,7 @@ export function KiloControl({ children }: { children?: React.ReactNode }) {
             onPointerDown={() => (before.current = kilo)} onPointerCancel={() => choose(before.current)} />
           <img src={file('tanda/geser.webp')} alt="" width="48" height="48" />
         </div>
-        <button type="button" className="tombol t-garis bulat" aria-label="Tambah setengah kilo" aria-disabled={kilo >= MAX_KILO} onClick={() => choose(Math.min(MAX_KILO, kilo + STEP_KILO))}><Plus /></button>
+        <button type="button" className="tombol t-garis bulat" data-nada="tambah" aria-label="Tambah setengah kilo" aria-disabled={kilo >= MAX_KILO} onClick={() => choose(Math.min(MAX_KILO, kilo + STEP_KILO))}><Plus /></button>
       </div>
       <p className="kecil catatan" role="status">
         {overMax(asked, kilo) ? 'Paling banyak 30 kg. Lebih dari itu, tulis di pesan.' : `${min > MIN_KILO ? `Mulai dari ${formatKilo(min)} kg.` : 'Perkiraan.'} Berat dan harga pasti dihitung di toko.`}

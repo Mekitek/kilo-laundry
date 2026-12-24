@@ -29,7 +29,7 @@ export function Hero({ mode, onSwitch }: { mode: Mode; onSwitch?: () => void }) 
               e.preventDefault()
               void jumpTo('harga')
             }}><span>Hitung harga</span></a>
-            <button type="button" className="tombol t-garis t-lepas" onClick={() => setPicking(true)}><Chat /><span>Pesan lewat <br />WhatsApp</span></button>
+            <button type="button" className="tombol t-garis t-lepas" data-bunyi="buka" onClick={() => setPicking(true)}><Chat /><span>Pesan lewat <br />WhatsApp</span></button>
           </div>
         </Sheet>
       </div>

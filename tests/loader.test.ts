@@ -79,12 +79,22 @@ test('loader style: nothing in it is slow to draw', () => {
   // Blur, glow and round gradients cost a slow phone more than a second before the first picture. They are baked into pictures (npm run door).
   for (const slow of ['radial-gradient', 'filter', 'text-shadow', 'box-shadow', 'mask', 'clip-path']) assert.ok(!css.includes(slow), slow)
 })
+test('loading screen: only the machine is seen, words are for screen readers or for when something goes wrong', () => {
+  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8'), box = html.slice(html.indexOf('<div class="muat">'), html.indexOf('<div id="root">'))
+  assert.ok(!/Mesin diisi air|Kilo Laundry/.test(box))
+  const rule = (name: string) => new RegExp(`(?:^|[},])\\s*\\.${name}\\{([^}]*)\\}`).exec(css)?.[1] ?? ''
+  assert.match(rule('m-baca'), /opacity:0/)
+  assert.match(rule('m-tombol'), /visibility:hidden/)
+  // Every word stands in one of these two.
+  const words = box.replace(/<!--[\s\S]*?-->/g, '').replace(/<(p|button)[^>]*class="m-(?:baca|tombol)[^>]*>[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, '').trim()
+  assert.equal(words, '')
+})
 test('loader: page, style and pictures belong together', () => {
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8')
   const used = new Set([...css.matchAll(/\.(m-[\w-]+)/g)].map((m) => m[1])), there = new Set([...html.matchAll(/class="([^"]+)"/g)].flatMap((m) => m[1].split(' ')).filter((c) => c.startsWith('m-')))
   assert.deepEqual([...used].sort(), [...there].sort())
   const pictures = [...css.matchAll(/url\(\.\/(muat\/[\w-]+\.webp)\)/g)].map((m) => m[1])
-  assert.ok(pictures.length >= 6)
+  assert.ok(pictures.length >= 5)
   const list = /pictures = \[([^\]]+)\]/.exec(html)?.[1] ?? ''
   for (const picture of pictures) {
     assert.ok(list.includes(picture.slice(5, -5).replace(/-(tegak|lebar)$/, '')), `${picture} is not waited for`)

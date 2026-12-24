@@ -37,7 +37,7 @@ export default function App() {
         <Shops mode={mode} />
         <End mode={mode} />
       </main>
-      <Footer switchLabel={mode === '3d' ? 'Pakai versi ringan' : 'Pakai versi 3D'} onSwitch={switchMode} />
+      <Footer />
       <Menu />
       <ShopPicker />
       <PriceList />

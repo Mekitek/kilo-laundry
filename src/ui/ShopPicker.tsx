@@ -24,7 +24,7 @@ export function ShopPicker() {
           </li>
         ))}
       </ul>
-      <button type="button" className="tombol t-garis" onClick={() => setPicking(false)}><span>Batal</span></button>
+      <button type="button" className="tombol t-garis" data-bunyi="tutup" onClick={() => setPicking(false)}><span>Batal</span></button>
     </Dialog>
   )
 }

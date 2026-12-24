@@ -28,7 +28,7 @@ export function PriceList() {
               const small = termsText(s, shopId)
               return (
                 <li key={s.id}>
-                  <button type="button" aria-pressed={s.id === service?.id} onClick={() => {
+                  <button type="button" data-bunyi="tutup" aria-pressed={s.id === service?.id} onClick={() => {
                     setService(s.id)
                     close()
                   }}>
@@ -49,7 +49,7 @@ export function PriceList() {
       </div>
       <div className="langkah">
         <a className="tombol t-kuning" target="_blank" rel="noopener" href={waLink(shop, pieceMessage(shop))}><Chat /><span>Pesan satuan <br />ke {shop.name}</span></a>
-        <button type="button" className="tombol t-garis" onClick={close}><span>Tutup</span></button>
+        <button type="button" className="tombol t-garis" data-bunyi="tutup" onClick={close}><span>Tutup</span></button>
       </div>
     </Dialog>
   )

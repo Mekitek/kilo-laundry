@@ -6,7 +6,7 @@ import { build, type Rolldown } from 'vite'
 import { insideFiles } from './inside.ts'
 
 const [target = 'Kilo-Laundry.html'] = process.argv.slice(2)
-const TYPES: Record<string, string> = { '.webp': 'image/webp', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.kl': 'application/octet-stream' }
+const TYPES: Record<string, string> = { '.webp': 'image/webp', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.kl': 'application/octet-stream', '.mp3': 'audio/mpeg' }
 const data = (name: string) => `data:${TYPES[path.extname(name)]};base64,${fs.readFileSync(path.join('public', name)).toString('base64')}`
 /** Text that stands in a script tag may not look like one. */
 const inScript = (code: string) => code.replace(/<(?=\/?script|!--)/gi, '\\x3C')

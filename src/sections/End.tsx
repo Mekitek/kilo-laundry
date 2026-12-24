@@ -39,7 +39,7 @@ export function End({ mode }: { mode: Mode }) {
           </ul>
           <p className="kecil">Rating Google, {FACTS_DATE}</p>
           <div className="pasangan">
-            <button type="button" className="tombol t-kuning" onClick={() => setPicking(true)}><Chat /><span>Pesan lewat WhatsApp</span></button>
+            <button type="button" className="tombol t-kuning" data-bunyi="buka" onClick={() => setPicking(true)}><Chat /><span>Pesan lewat WhatsApp</span></button>
             <a className="tombol t-garis" target="_blank" rel="noopener" href={INSTAGRAM}><Instagram /><span className="nama-ig">Instagram</span></a>
           </div>
         </Sheet>

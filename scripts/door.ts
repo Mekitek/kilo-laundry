@@ -72,9 +72,6 @@ ${['m-krem', 'm-b', 'm-a', 'm-c', 'm-d'].map((id) => fill(ring(137) + ring(100),
 ${shine(arc(123, 190, 298), 'url(#m-sinar)', 3.2, 1)}<path d="${arc(130, -24, 30)}" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity=".4"/>
 ${handle ? `<g transform="translate(118.5 0)">${[6, 4, 2].map((w) => `<rect x="${-6.5 - w / 2}" y="${-24 - w / 2}" width="${19 + w}" height="${62 + w}" rx="${9 + w / 2}" fill="#6b3518" opacity=".2"/>`).join('')}<rect x="-8.5" y="-30" width="17" height="60" rx="7" fill="#c9583f"/><rect x="-8.5" y="-30" width="17" height="58" rx="7" fill="url(#m-gagang)"/>${shine('M-4.5-22V16', '#fff', 1.6, 0.7)}</g>` : ''}</svg>`
 
-/** The display above the door, 236 x 64 with 4 around it. */
-const display = '<div style="margin:4px;width:236px;height:64px;border-radius:16px;background:linear-gradient(112deg,rgb(160 215 255/.17) 0,rgb(160 215 255/.07) 33%,transparent 33.4%),linear-gradient(180deg,#050f2c,#0a1f4e);box-shadow:inset 0 0 0 2.5px #1d4288,inset 3px 4px 2px 1px rgb(1 5 20/.75),inset 4px 7px 10px rgb(0 0 0/.5),0 0 0 1px rgb(0 70 84/.5),1px 2px 0 1px rgb(255 255 255/.75)"></div>'
-
 /** name, drawing, width, height, dots per pixel, quality */
 const PICTURES: [string, string, number, number, number, number][] = [
   ['muka-tegak', door(224.72, 516.85, false), 400, 920, 1.7, 0.66],
@@ -83,7 +80,6 @@ const PICTURES: [string, string, number, number, number, number][] = [
   ['ombak-depan', nearWave, 560, 220, 1.7, 0.72],
   ['ombak-belakang', farWave, 560, 72, 1.5, 0.8],
   ['gelembung', bubble, 48, 48, 1, 0.8],
-  ['layar', display, 244, 72, 2.5, 0.8],
 ]
 await withBrowser(1200, 1000, 1, async ({ send, run }) => {
   await send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } })
