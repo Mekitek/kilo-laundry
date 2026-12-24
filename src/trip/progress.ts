@@ -10,3 +10,9 @@ export function progressAt(scrollY: number, tops: number[], heights: number[], v
   const length = i === last ? end - tops[i] : heights[i]
   return i + Math.min(1, Math.max(0, (scrollY - tops[i]) / length))
 }
+
+/** Scene to show after switching between 3D and light. Scene 1, the dive, exists in 3D only. */
+export function sceneAt(progress: number): number {
+  const i = Math.min(6, Math.floor(progress + 0.1))
+  return i === 1 ? 2 : i
+}

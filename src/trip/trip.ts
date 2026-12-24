@@ -1,7 +1,7 @@
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useEffect, useRef } from 'react'
-import { progressAt } from './progress.ts'
+import { progressAt, sceneAt } from './progress.ts'
 
 gsap.registerPlugin(ScrollTrigger)
 // The browser bar of a phone slides in and out while scrolling. That must not move the scenes.
@@ -70,6 +70,12 @@ export function startTrip(): () => void {
     resized.disconnect()
     trigger.kill()
   }
+}
+
+/** 3D and light have different heights. Call right after switching, before the browser paints. */
+export function keepPlace() {
+  const i = sceneAt(progress)
+  scrollTo({ top: i ? document.getElementById(SCENES[i])!.getBoundingClientRect().top + scrollY : 0, behavior: 'instant' })
 }
 
 export async function jumpTo(id: SceneId) {

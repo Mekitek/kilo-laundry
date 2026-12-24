@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { Counter } from './sections/Counter.tsx'
 import { Drum } from './sections/Drum.tsx'
 import { End } from './sections/End.tsx'
@@ -6,7 +6,7 @@ import { Hero } from './sections/Hero.tsx'
 import { Services } from './sections/Services.tsx'
 import { Shops } from './sections/Shops.tsx'
 import { useMode } from './state/mode.ts'
-import { startTrip } from './trip/trip.ts'
+import { keepPlace, startTrip } from './trip/trip.ts'
 import { Footer } from './ui/Footer.tsx'
 import { Menu } from './ui/Menu.tsx'
 import { ShopPicker } from './ui/ShopPicker.tsx'
@@ -14,6 +14,12 @@ import { Stage } from './ui/Stage.tsx'
 
 export default function App() {
   const { mode, can3d, setMode, fail } = useMode()
+  const shown = useRef(mode)
+  useLayoutEffect(() => {
+    if (shown.current === mode) return
+    shown.current = mode
+    keepPlace()
+  }, [mode])
   useEffect(() => startTrip(), [mode])
   return (
     <div data-mode={mode}>

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { decideMode } from '../src/state/decideMode.ts'
-import { progressAt } from '../src/trip/progress.ts'
+import { progressAt, sceneAt } from '../src/trip/progress.ts'
 import { drift, stampAt } from '../src/trip/drift.ts'
 
 const heights = [1000, 1500, 1500, 1200, 2000, 1800, 1000]
@@ -55,4 +55,15 @@ test('stamp is not there early, lands flat and stays', () => {
   assert.equal(stampAt(0).opacity, 0)
   assert.deepEqual(stampAt(1), { scale: 1, opacity: 1 })
   assert.ok(stampAt(0.3).scale > 1)
+})
+
+test('switching between 3D and light stays at the scene the visitor sees', () => {
+  assert.equal(sceneAt(0), 0)
+  assert.equal(sceneAt(3.3), 3)
+  assert.equal(sceneAt(3.95), 4)
+  assert.equal(sceneAt(7), 6)
+})
+test('the dive has no place in the light version, so it becomes the drum', () => {
+  assert.equal(sceneAt(1), 2)
+  assert.equal(sceneAt(1.6), 2)
 })

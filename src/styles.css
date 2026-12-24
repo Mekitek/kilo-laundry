@@ -31,6 +31,8 @@
 .adegan { position: relative; }
 .panggung { position: relative; min-height: 100svh; padding: clamp(28px, 5vw, 56px) var(--tepi) calc(96px + env(safe-area-inset-bottom)); }
 .gelap { color: #fff; }
+/* Water behind the title is bright near the surface: a soft deep blue shade keeps it readable. */
+.gelap h2 { text-shadow: 0 0.03em 0.12em rgb(3 52 110 / 0.75), 0 0 0.5em rgb(3 52 110 / 0.6), 0 0 1.2em rgb(3 52 110 / 0.45); }
 [data-mode='3d'] .adegan { height: calc(var(--panjang) * 100lvh); }
 [data-mode='3d'] .panggung { position: sticky; top: 0; height: 100svh; min-height: 0; overflow: clip; }
 [data-mode='3d'] .bebas { height: auto; }
@@ -55,8 +57,10 @@
 @keyframes buka { 99% { opacity: 0; transform: scale(2.6); visibility: visible; } to { opacity: 0; visibility: hidden; } }
 @media (min-width: 1000px) { .pintu { inset: auto 0 18%; } }
 
+@media (max-width: 999px) { html { scroll-padding-bottom: 100px; } }
+
 /* A phone on its side is too low for a pinned card: let it scroll. */
-@media (max-height: 560px) { [data-mode='3d'] :is(#harga, #selesai) .panggung { position: relative; height: auto; min-height: 100%; overflow: visible; } }
+@media (max-height: 560px) { [data-mode='3d'] :is(#harga, #selesai) .panggung { position: relative; height: auto; min-height: 100%; overflow: visible; } [data-mode='3d'] .hanyut > li { left: 70%; } }
 
 /* ---------- cloth care label: flat cloth, dark ink, stitched edge ---------- */
 .kain { position: relative; background: var(--kain); color: var(--tinta); border-radius: 5px; }
