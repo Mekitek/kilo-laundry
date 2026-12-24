@@ -46,12 +46,15 @@ void main(){
   #ifdef INSIDE
     N = -N;
   #endif
-  float a = acos(clamp(dot(d, uTouch), -1., 1.));
-  float pressed = uDent*5.*exp(-a*a*2.6) + uStir*.2*sin(a*8. - uPhase)*exp(-a*.7); // a pressed film has other colours
+  // A pressed film has other colours: rainbow rings around the finger, and light on the waves that run away from it. At rest none of this is counted.
+  float pressed = 0.; vec4 rings = vec4(0.);
+  if (abs(uDent) + uStir > .004) {
+    float a = acos(clamp(dot(d, uTouch), -1., 1.)), ripple = sin(a*8. - uPhase)*exp(-a*.8)*uStir, wave = max(0., ripple), edge = a - .5, near = clamp(uDent/${DENT}, 0., 1.);
+    pressed = uDent*5.*exp(-a*a*2.6) + ripple*.2;
+    rings = vec4(filmColour(a*2.4 - uTime*.25), .5)*(near*(.5*exp(-edge*edge*70.) + .2*exp(-a*a*9.)) + .55*wave*wave);
+  }
   vec4 c = filmAt(N, V, uTime, uSeed, pressed, vec3(-.80,.92,-.10), vec4(.26,.40,.2,.3), vec2(.10,.14));
-  // Rainbow rings around the finger, and light on the waves that run away from it.
-  float wave = max(0., sin(a*8. - uPhase))*exp(-a*.9)*uStir, edge = a - .5, near = clamp(uDent/${DENT}, 0., 1.);
-  c += vec4(filmColour(a*2.4 - uTime*.25), .5)*(near*(.5*exp(-edge*edge*70.) + .2*exp(-a*a*9.)) + .55*wave*wave);
+  c += rings;
   c += vec4(mix(vec3(1.), filmColour(d.x*1.4 + d.y*2.4 + uTime*.4), .62), .7)*min(1., lip)*.72;
   #ifdef INSIDE
     c *= .55;

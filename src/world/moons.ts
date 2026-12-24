@@ -20,7 +20,8 @@ export function createMoons(engine: Engine, { shapes, materials, add }: Maker, l
       const { shape, skin } = cloths[i]()
       shape.computeBoundingSphere()
       const { x, y, z } = shape.boundingSphere!.center
-      add(cloth, shape, skin, [-x, -y, -z])
+      // Nothing stands in their shadow.
+      add(cloth, shape, skin, [-x, -y, -z]).castShadow = false
       cloth.scale.setScalar(spot.scale)
       group.add(cloth)
     }

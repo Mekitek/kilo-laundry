@@ -126,6 +126,15 @@ Tim mengirim rekaman sebuah situs pemenang penghargaan dan meminta AI menganalis
 - **Pertanyaan yang muncul.** Apa yang terjadi kalau 3D gagal? Sekarang dunia yang berhenti dibuat ulang di tempat yang sama, lalu dengan bentuk yang lebih sederhana. Perangkat yang sangat lambat mendapat gambar yang lebih lembut. Browser tanpa 3D mendapat satu kartu kecil dengan kedua cabang dan tombol WhatsApp. Semuanya dicoba dengan sengaja: chip grafis dimatikan, berkas dihilangkan, dan gambar diperlambat.
 - **Halaman yang diterjemahkan.** Saat menguji, halaman ternyata hilang seluruhnya kalau browser menerjemahkannya lalu pengunjung menekan "Cari yang terdekat". Penyebabnya: browser membungkus setiap teks, dan React tidak bisa lagi menghapus kata "disarankan". Turis di Bali sering memakai terjemahan, jadi setiap teks yang bisa berubah sekarang punya elemen sendiri. Judul di dalam 3D juga ikut diterjemahkan.
 
+## Gelembung yang bisa dipecahkan
+
+Tim menilai adegan terakhir terasa kosong dan ingin gelembungnya bereaksi saat disentuh, dengan animasi saat diklik. Cara bereaksinya diserahkan ke AI.
+
+- **Satu hitungan, banyak gambar.** Waktu robek, putaran kaus, warna baru, selaput baru, dan cap ditentukan di satu berkas tanpa 3D, dengan tesnya sendiri. Klik kedua di tengah animasi tidak mengulangnya, sesuai permintaan tim untuk cipratan air.
+- **Cap di kain.** Dulu tulisan "BERSIH" adalah teks HTML yang melayang di atas gambar. Sekarang capnya tercetak di kain, jadi ikut berputar, terlipat, dan terkena cahaya yang sama.
+- **Yang ditemukan sambil jalan.** Bagian dalam kerah terlihat bergerigi, puncak Gunung Agung berdiri tepat di belakang kerah seperti topi, dan di ponsel kecil laut berakhir sebelum tepi bawah layar. Ketiganya diperbaiki; yang terakhir punya tes.
+- **Biaya.** Diukur bergantian dengan versi sebelumnya di GTX 750 Ti: di desktop waktu gambarnya sama, di ukuran ponsel sekitar 1 milidetik lebih lama, hanya di adegan ini.
+
 ## Yang salah dan cara memperbaikinya
 
 - **Lisensi huruf.** AI awalnya mencatat DT Strait Sans sebagai huruf berlisensi terbuka. Saat diperiksa ulang ke situs pembuatnya sebelum rilis, ternyata lisensinya komersial. Huruf itu dihapus dari kode dan dari riwayat Git, dan tidak pernah dipublikasikan.
