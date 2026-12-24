@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { createRig, CUTS, setAt } from '../src/world/rig.ts'
+import { knobTurn } from '../src/lib/knob.ts'
+import { createGuard } from '../src/lib/guard.ts'
+
+const views = {
+  phone: { aspect: 390 / 844, counter: { x: 0, y: 0.45, w: 1, h: 0.42 }, end: { x: 0, y: 0.45, w: 1, h: 0.5 } },
+  small: { aspect: 360 / 640, counter: { x: 0, y: 0.7, w: 1, h: 0.28 }, end: { x: 0, y: 0.6, w: 1, h: 0.4 } },
+  desk: { aspect: 16 / 9, counter: { x: -0.35, y: 0, w: 0.62, h: 1 }, end: { x: 0.35, y: 0, w: 0.62, h: 1 } },
+}
+
+test('the picture changes place only while water or foam covers the screen', () => {
+  for (const view of Object.values(views)) {
+    const rig = createRig(view)
+    for (const cut of CUTS) for (const p of [cut - 0.004, cut, cut + 0.004]) {
+      const s = rig.at(p)
+      assert.ok(s.line >= 1.12 || s.veil >= 0.995, `open screen at ${p}: line ${s.line}, veil ${s.veil}`)
+    }
+  }
+})
+test('every section starts with a clear screen', () => {
+  const rig = createRig(views.phone)
+  for (const p of [0, 1, 2.1, 2.5, 3, 3.4, 4, 4.5, 5, 5.5, 6, 7]) {
+    const s = rig.at(p)
+    assert.ok(s.line <= -0.1 && s.veil <= 0.01, `covered at ${p}: line ${s.line}, veil ${s.veil}`)
+  }
+})
+test('places: sea, drum, sea, under water, sea', () => {
+  assert.deepEqual([0, 1.5, 2.1, 2.6, 3, 3.5, 4, 4.6, 5, 7].map(setAt), ['sea', 'sea', 'drum', 'drum', 'sea', 'sea', 'deep', 'deep', 'sea', 'sea'])
+})
+test('a jump gives the same shot as scrolling there', () => {
+  const walked = createRig(views.desk)
+  for (let p = 0; p <= 7; p += 0.05) walked.at(p)
+  for (const p of [6.2, 3, 0.4, 5.5, 1.7]) {
+    const a = { ...walked.at(p) }, b = { ...createRig(views.desk).at(p) }
+    for (const k of Object.keys(a) as (keyof typeof a)[]) assert.ok(Math.abs(a[k] - b[k]) < 1e-6, `${k} at ${p}: ${a[k]} and ${b[k]}`)
+  }
+})
+test('no value of the camera is ever NaN', () => {
+  for (const view of Object.values(views)) { const rig = createRig(view); for (let p = 0; p <= 7; p += 0.03) for (const [k, v] of Object.entries(rig.at(p))) assert.ok(Number.isFinite(v), `${k} at ${p}`) }
+})
+
+test('knob: right and up add, left and down take away', () => {
+  assert.ok(knobTurn({ x: 0, y: 0 }, { x: 10, y: 0 }) > 0)
+  assert.ok(knobTurn({ x: 0, y: 0 }, { x: 0, y: -10 }) > 0)
+  assert.ok(knobTurn({ x: 0, y: 0 }, { x: -10, y: 0 }) < 0)
+})
+test('knob: turning like a real knob, clockwise adds everywhere', () => {
+  for (let a = 0; a < 6.28; a += 0.3) assert.ok(knobTurn({ x: Math.cos(a) * 30, y: Math.sin(a) * 30 }, { x: -Math.sin(a) * 6, y: Math.cos(a) * 6 }) > 0, `angle ${a}`)
+})
+
+const run = (guard: ReturnType<typeof createGuard>, fps: number, seconds: number) => {
+  const out: string[] = []
+  for (let i = 0; i < fps * seconds; i++) { const r = guard(1 / fps); if (r) out.push(r) }
+  return out
+}
+test('guard: a fast phone keeps full sharpness', () => assert.deepEqual(run(createGuard(), 60, 30), []))
+test('guard: a slow phone gets less sharpness first, then the light version', () => {
+  const said = run(createGuard(), 15, 30)
+  assert.equal(said[0], 'softer')
+  assert.equal(said.at(-1), 'light')
+  assert.equal(said.filter((s) => s === 'light').length, 1)
+})
+test('guard: 30 frames a second is lowered but stays 3D', () => {
+  const said = run(createGuard(), 30, 60)
+  assert.ok(said.includes('softer') && !said.includes('light'))
+})
+test('guard: one long pause, like switching apps, does not count', () => {
+  const guard = createGuard()
+  run(guard, 60, 5)
+  assert.equal(guard(8), null)
+  assert.deepEqual(run(guard, 60, 10), [])
+})

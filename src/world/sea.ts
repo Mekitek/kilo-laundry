@@ -1,0 +1,70 @@
+// One sea for JavaScript (floating things) and GLSL (the water itself). Both read the same numbers.
+import * as THREE from 'three'
+
+// direction x, direction z, height, waves per unit, speed
+const WAVES = [
+  [0.95, 0.3, 0.2, 0.95, 0.9],
+  [0.6, -0.8, 0.13, 1.6, 1.25],
+  [-0.35, 0.93, 0.08, 2.6, 1.6],
+  [0.99, -0.12, 0.05, 4.1, 2.1],
+]
+const RING_LIFE = 4
+/** Rings that spread where the sea is touched: x, z, start time, strength. */
+export const rings = Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, -99, 0))
+let nextRing = 0
+export function dropRing(x: number, z: number, time: number, strength: number) {
+  rings[nextRing].set(x, z, time, strength)
+  nextRing = (nextRing + 1) % rings.length
+}
+
+/** 1 = the waves of the hero, lower = calmer water. */
+export const swell = { value: 1 }
+
+export function seaHeight(x: number, z: number, t: number): number {
+  let h = 0.95 * Math.sin(0.4 * x - 0.95 + 0.12 * z + 0.22 * Math.sin(t * 0.45))
+  for (const [dx, dz, a, k, s] of WAVES) h += a * (Math.exp(Math.sin((x * dx + z * dz) * k + t * s) - 1) * 2 - 0.9)
+  const far = Math.min(1, Math.max(0, (z + 24) / 18))
+  h *= (0.25 + 0.75 * far * far * (3 - 2 * far)) * swell.value
+  for (const ring of rings) {
+    const age = t - ring.z
+    if (age <= 0 || age > RING_LIFE) continue
+    const q = Math.hypot(x - ring.x, z - ring.y) - age * 1.9
+    h += ring.w * Math.sin(q * 5.2) * Math.exp(-q * q * 1.3) * Math.exp(-age * 1.05) * (1 - Math.exp(-age * 6))
+  }
+  return h
+}
+
+const f = (n: number) => n.toFixed(4)
+export const SEA_GLSL = /* glsl */ `
+uniform float uSwell;
+uniform float uTime; uniform vec4 uRing[4];
+float ringWave(vec2 p, float t){
+  float h = 0.0;
+  for (int i=0;i<4;i++){ float a = t-uRing[i].z; if (a<=0.0 || a>${f(RING_LIFE)}) continue;
+    float q = length(p-uRing[i].xy)-a*1.9; h += uRing[i].w*sin(q*5.2)*exp(-q*q*1.3)*exp(-a*1.05)*(1.0-exp(-a*6.0)); }
+  return h;
+}
+float seaHeight(vec2 p, float t){
+  float h = 0.95*sin(0.4*p.x - 0.95 + 0.12*p.y + 0.22*sin(t*0.45));
+  ${WAVES.map(([dx, dz, a, k, s]) => `h += ${f(a)}*(exp(sin((p.x*${f(dx)}+p.y*${f(dz)})*${f(k)}+t*${f(s)})-1.0)*2.0-0.9);`).join('\n  ')}
+  h *= (0.25+0.75*smoothstep(-24.0,-6.0,p.y))*uSwell;
+  return h + ringWave(p, t);
+}
+vec3 seaNormal(vec2 p, float t){
+  float e=0.03, h=seaHeight(p,t);
+  return normalize(vec3(h-seaHeight(p+vec2(e,0.),t), e, h-seaHeight(p+vec2(0.,e),t)));
+}`
+
+export type Float = { x: number; z: number; draft: number; tilt: number; rest: [number, number, number]; reach: number }
+const normal = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), slope = new THREE.Quaternion(), pose = new THREE.Quaternion(), euler = new THREE.Euler()
+
+/** Lets a thing ride the height and slope of the sea. calm 1 = it hardly moves, for reading and turning the knob. */
+export function floatOn(obj: THREE.Object3D, t: number, { x, z, draft, tilt, rest, reach }: Float, calm = 0, lean = 0) {
+  const right = seaHeight(x + reach, z, t), left = seaHeight(x - reach, z, t), front = seaHeight(x, z + reach, t), back = seaHeight(x, z - reach, t)
+  const h = (right + left + front + back + seaHeight(x, z, t) * 2) / 6, k = tilt * (1 - calm * 0.86)
+  obj.position.set(x, h - draft, z)
+  normal.set((left - right) * k, 2 * reach, (back - front) * k).normalize()
+  slope.setFromUnitVectors(up, normal)
+  pose.setFromEuler(euler.set(rest[0] * (1 - calm) + lean, rest[1] + Math.sin(t * 0.35 + x) * 0.07 * (1 - calm), rest[2] * (1 - calm)))
+  obj.quaternion.copy(slope).multiply(pose)
+}

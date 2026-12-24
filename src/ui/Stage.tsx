@@ -1,0 +1,243 @@
+import { useEffect, useRef, useState } from 'react'
+import { SHOPS } from '../data/shops.ts'
+import { createGuard } from '../lib/guard.ts'
+import { shopStatus } from '../lib/hours.ts'
+import { formatKilo, toKilo } from '../lib/kilo.ts'
+import { knobTurn } from '../lib/knob.ts'
+import { estimate, formatRupiah } from '../lib/price.ts'
+import { useOrder } from '../state/order.ts'
+import { onJump, tripProgress } from '../trip/trip.ts'
+import type { Free, Level, World } from '../world/world.ts'
+import { Door } from './Door.tsx'
+import { Still } from './Still.tsx'
+
+const MODELS = `${import.meta.env.BASE_URL}models.kl`
+const TOUCHABLE = 'a, button, input, select, label, summary, dialog, .kain'
+const PIXELS_PER_KILO = 20
+type Load = typeof import('../world/world.ts')
+type Shapes = Awaited<ReturnType<Load['loadShapes']>>
+/** Kept between mounts: switching to the light version and back does not load everything again. */
+let loading: Promise<[Load, Shapes]> | null = null
+let tellPart: (part: number) => void = () => {}
+const load = () => (loading ??= Promise.all([
+  import('../world/world.ts').then(async (code) => [code, await code.loadShapes(MODELS, (part) => tellPart(0.15 + part * 0.6))] as [Load, Shapes]),
+  document.fonts.load('400 150px Getai', '0123456789,KG'),
+  document.fonts.load('700 46px Strait', 'Rp'),
+]).then(([loaded]) => loaded, (error) => {
+  loading = null
+  throw error
+}))
+
+const startLevel = (): Level => (matchMedia('(pointer: coarse)').matches || innerWidth < 900 || (navigator.hardwareConcurrency ?? 8) < 6 ? 'phone' : 'full')
+const sharpness = (level: Level) => Math.min(devicePixelRatio, level === 'phone' ? 1.6 : 1.5)
+
+/** Part of the screen that the card of a section leaves free, once that section stands still. */
+function freeBeside(selector: string, w: number, h: number): Free {
+  const card = document.querySelector<HTMLElement>(selector)
+  if (!card) return { x: 0, y: 0, w: 1, h: 1 }
+  const box = card.getBoundingClientRect(), panel = card.parentElement!.getBoundingClientRect()
+  const left = box.left - panel.left, top = box.top - panel.top, right = left + box.width
+  if (box.width > w * 0.62) { // card across the screen: free above it
+    const free = Math.max(0.16, (top - 8) / h)
+    return { x: 0, y: 1 - free, w: 1, h: free }
+  }
+  const before = left > w - right, from = before ? 0 : right, to = before ? left : w
+  return { x: (from + to) / w - 1, y: 0, w: (to - from) / w, h: 1 }
+}
+
+export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => void }) {
+  const holder = useRef<HTMLDivElement>(null)
+  const order = useOrder()
+  const latest = useRef({ order, onFail })
+  useEffect(() => {
+    latest.current = { order, onFail }
+  })
+  const [part, setPart] = useState(0.05)
+  const [ready, setReady] = useState(false)
+  const [level, setLevel] = useState(startLevel)
+  const [tall, setTall] = useState(() => innerWidth / innerHeight < 0.85)
+
+  useEffect(() => {
+    const box = holder.current!
+    const canvas = document.createElement('canvas')
+    canvas.className = 'kanvas'
+    canvas.setAttribute('aria-hidden', 'true')
+    const root = document.documentElement
+    const guard = createGuard(), slowMotion = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.15 : 1
+    let world: World | null = null, stopped = false, frame = 0
+    let dpr = sharpness(level), softer = 0
+    let time = 4, last = 0, p = tripProgress(), kilo = latest.current.order.kilo, width = 0, height = 0
+    const lean = { x: 0, y: 0 }
+    let cover = 0, coverTo = 0, covered: (() => void) | null = null
+    let drag: { id: number; x: number; y: number; raw: number } | null = null
+    let lastRing = 0
+    const fail = () => {
+      if (!stopped) latest.current.onFail()
+    }
+
+    const measure = () => {
+      width = innerWidth
+      height = canvas.clientHeight || innerHeight
+      world?.resize(width, height, dpr, { counter: freeBeside('#harga .kain', width, height), end: freeBeside('#selesai .kain', width, height) })
+      setTall(innerWidth / innerHeight < 0.85)
+    }
+    const at = (e: { clientX: number; clientY: number }) => [(e.clientX / width) * 2 - 1, 1 - (e.clientY / height) * 2] as const
+    const onStage = (target: EventTarget | null) => target instanceof Element && !target.closest(TOUCHABLE)
+
+    const draw = (now: number) => {
+      frame = requestAnimationFrame(draw)
+      if (!world) return
+      const real = last ? (now - last) / 1000 : 0.016, dt = Math.min(0.05, real)
+      last = now
+      time += dt * slowMotion
+      const { order: o } = latest.current
+      const goal = tripProgress()
+      p = Math.abs(goal - p) > 1.2 || cover > 0.98 ? goal : p + (goal - p) * (1 - Math.exp(-dt * 9))
+      kilo += (o.kilo - kilo) * (1 - Math.exp(-dt * 14))
+      cover = coverTo > cover ? Math.min(1, cover + dt / 0.3) : Math.max(0, cover - dt / 0.5)
+      if (cover === 1 && covered) {
+        covered()
+        covered = null
+      }
+      const price = o.service && estimate(o.service, o.kilo, o.shop)
+      world.frame(time, dt, {
+        progress: p, kilo, lean, cover: cover * cover * (3 - 2 * cover),
+        display: { kilo: `${formatKilo(o.kilo)} KG`, line: price ? formatRupiah(price.total) : '' },
+        open: [shopStatus(SHOPS[0], o.now).open, shopStatus(SHOPS[1], o.now).open],
+      })
+      if (p > 5.7) {
+        const spot = world.point('shirt')
+        if (spot) {
+          root.style.setProperty('--cap-x', `${((spot.x + 1) / 2) * width}px`)
+          root.style.setProperty('--cap-y', `${((1 - spot.y) / 2) * height}px`)
+          root.style.setProperty('--cap-besar', `${spot.unit * height * 0.5 * 0.36}px`)
+        }
+      }
+      const says = document.hidden ? null : guard(real)
+      if (says === 'light') fail()
+      if (says === 'softer') {
+        if (level === 'full' && ++softer === 2) setLevel('phone')
+        else {
+          dpr = Math.max(0.6, dpr * 0.82)
+          measure()
+        }
+      }
+    }
+
+    const down = (e: PointerEvent) => {
+      if (!world || !onStage(e.target)) return
+      const [x, y] = at(e)
+      if (world.knobAt(x, y)) {
+        drag = { id: e.pointerId, x: e.clientX, y: e.clientY, raw: latest.current.order.kilo }
+        document.body.dataset.putar = 'ya'
+      } else world.touch(x, y, 0.17)
+    }
+    const move = (e: PointerEvent) => {
+      if (!world) return
+      if (drag?.id === e.pointerId) {
+        const knob = world.point('knob')
+        if (!knob) return
+        const from = { x: drag.x - ((knob.x + 1) / 2) * width, y: drag.y - ((1 - knob.y) / 2) * height }
+        drag.raw = Math.min(31, Math.max(0, drag.raw + knobTurn(from, { x: e.clientX - drag.x, y: e.clientY - drag.y }) / PIXELS_PER_KILO))
+        drag.x = e.clientX
+        drag.y = e.clientY
+        latest.current.order.setKilo(toKilo(drag.raw))
+        return
+      }
+      if (e.pointerType !== 'mouse') return
+      const [x, y] = at(e)
+      lean.x = x
+      lean.y = y
+      const free = onStage(e.target)
+      document.body.style.cursor = free && world.knobAt(x, y) ? 'grab' : ''
+      if (free && e.timeStamp - lastRing > 220) {
+        lastRing = e.timeStamp
+        world.touch(x, y, 0.05)
+      }
+    }
+    const release = (e: PointerEvent) => {
+      if (drag?.id !== e.pointerId) return
+      drag = null
+      delete document.body.dataset.putar
+    }
+    // A finger on the knob turns it and must not scroll the page.
+    const hold = (e: TouchEvent) => {
+      const finger = e.touches[0]
+      if (world && e.touches.length === 1 && onStage(e.target) && world.knobAt(...at(finger))) e.preventDefault()
+    }
+    const lost = (e: Event) => {
+      e.preventDefault()
+      fail()
+    }
+
+    tellPart = setPart
+    const undoJump = onJump(() => new Promise((done) => {
+      if (!world) return done()
+      coverTo = 1
+      const finish = () => {
+        done()
+        // Two frames later the page has moved and the new place can be shown.
+        setTimeout(() => void (coverTo = 0), 60)
+      }
+      covered = finish
+      setTimeout(() => {
+        if (covered !== finish) return
+        covered = null
+        finish()
+      }, 900)
+    }))
+    load().then(async ([code, shapes]) => {
+      if (stopped) return
+      setPart(0.8)
+      box.append(canvas)
+      canvas.addEventListener('webglcontextlost', lost)
+      world = code.createWorld(canvas, shapes, level, innerWidth / innerHeight)
+      if (import.meta.env.DEV) Object.assign(window, { world })
+      measure()
+      await world.warm()
+      if (stopped) return
+      setPart(1)
+      p = tripProgress()
+      frame = requestAnimationFrame(draw)
+      canvas.dataset.siap = 'ya'
+      setReady(true)
+    }).catch((error: unknown) => {
+      console.warn('3D could not start', error)
+      fail()
+    })
+
+    const sizes = new ResizeObserver(measure)
+    sizes.observe(box)
+    for (const card of document.querySelectorAll('#harga .kain, #selesai .kain')) sizes.observe(card)
+    addEventListener('pointerdown', down)
+    addEventListener('pointermove', move)
+    addEventListener('pointerup', release)
+    addEventListener('pointercancel', release)
+    addEventListener('touchstart', hold, { passive: false })
+    return () => {
+      stopped = true
+      cancelAnimationFrame(frame)
+      covered?.()
+      undoJump()
+      sizes.disconnect()
+      removeEventListener('pointerdown', down)
+      removeEventListener('pointermove', move)
+      removeEventListener('pointerup', release)
+      removeEventListener('pointercancel', release)
+      removeEventListener('touchstart', hold)
+      canvas.removeEventListener('webglcontextlost', lost)
+      document.body.style.cursor = ''
+      delete document.body.dataset.putar
+      world?.dispose()
+      canvas.remove()
+    }
+  }, [level, tall])
+
+  return (
+    <>
+      <div className="laut-awal" aria-hidden="true"><Still name="beranda" first /></div>
+      <div ref={holder} className="kanvas" />
+      <Door part={part} open={ready} onLight={onLight} />
+    </>
+  )
+}

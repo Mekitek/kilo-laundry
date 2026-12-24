@@ -38,7 +38,22 @@
 [data-mode='light'] .hanya-3d { display: none; }
 [data-mode='light'] .adegan { overflow: clip; }
 .gambar { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; }
-.kanvas { position: fixed; inset: 0 0 auto; width: 100%; height: 100lvh; touch-action: pan-y; }
+.kanvas { position: fixed; inset: 0 0 auto; width: 100%; height: 100lvh; }
+.kanvas > .kanvas { position: absolute; opacity: 0; transition: opacity 0.5s; }
+.kanvas > .kanvas[data-siap] { opacity: 1; }
+.laut-awal { position: fixed; inset: 0 0 auto; height: 100lvh; background: linear-gradient(#cdeef3, #fdeee2 42%, #8fd3ec 56%, var(--laut)); isolation: isolate; }
+[data-putar] { cursor: grabbing; user-select: none; }
+
+/* ---------- loading door ---------- */
+.pintu { position: fixed; z-index: 20; inset: auto 0 calc(150px + env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 8px; pointer-events: none; }
+.pintu p { padding: 3px 12px; border-radius: 5px; background: var(--kain); font-weight: 700; }
+.pintu button { pointer-events: auto; }
+.pintu-air { transition: transform 0.5s cubic-bezier(0.3, 0, 0.3, 1); }
+.pintu-ombak { animation: ombak 1.6s linear infinite; }
+.pintu[data-buka='true'] { animation: buka 0.55s cubic-bezier(0.6, 0, 0.9, 0.4) forwards; }
+@keyframes ombak { to { transform: translateX(120px); } }
+@keyframes buka { 99% { opacity: 0; transform: scale(2.6); visibility: visible; } to { opacity: 0; visibility: hidden; } }
+@media (min-width: 760px) { .pintu { inset: auto 0 18%; } }
 
 /* ---------- cloth care label: flat cloth, dark ink, stitched edge ---------- */
 .kain { position: relative; background: var(--kain); color: var(--tinta); border-radius: 5px; }
@@ -70,7 +85,10 @@
 
 /* ---------- hero ---------- */
 .judul { font-size: clamp(60px, 19.4vw, 118px); line-height: 0.86; margin-left: -0.03em; }
-@media (min-width: 760px) { .judul { font-size: clamp(92px, 10.6vw, 190px); } }
+@media (min-width: 760px) { .judul { font-size: clamp(84px, min(9.2vw, 17svh), 180px); } }
+.semboyan { margin-top: 16px; }
+/* Wide screens: the slogan stands beside the first word, so the sea and the machine stay free. */
+@media (min-width: 1000px) { .semboyan { position: absolute; margin: 0; left: calc(var(--tepi) + clamp(84px, min(9.2vw, 17svh), 180px) * 2.62); top: calc(clamp(28px, 5vw, 56px) + clamp(84px, min(9.2vw, 17svh), 180px) * 0.14); } }
 .huruf { display: inline-block; animation: apung 5.5s ease-in-out infinite; animation-delay: calc(var(--i) * -0.62s); }
 @keyframes apung { 0%, 100% { transform: translateY(0) rotate(-0.7deg); } 50% { transform: translateY(0.055em) rotate(0.9deg); } }
 
@@ -103,7 +121,9 @@
 [data-mode='light'] .hanyut > li:nth-child(odd) { rotate: -1.4deg; }
 
 /* ---------- stamp ---------- */
-.cap { display: inline-block; padding: 0.12em 0.3em 0.06em; border: 0.08em solid currentColor; border-radius: 0.12em; color: #0b62a8; font: 400 clamp(46px, 9vw, 104px)/1 'Getai', sans-serif; rotate: -9deg; }
+.cap-tempat { font: 400 clamp(46px, 9vw, 104px)/1 'Getai', sans-serif; }
+[data-mode='3d'] .cap-tempat { position: absolute; left: var(--cap-x, 50%); top: var(--cap-y, 30%); translate: -50% -50%; font-size: var(--cap-besar, 60px); }
+.cap { display: inline-block; padding: 0.12em 0.3em 0.06em; border: 0.08em solid currentColor; border-radius: 0.12em; color: #0b62a8; font: inherit; text-transform: uppercase; rotate: -9deg; }
 
 /* ---------- dialog ---------- */
 .pemilih { width: min(94vw, 520px); max-height: 92svh; margin: auto; padding: 30px 26px 24px; border: 0; color: var(--tinta); background: var(--kain); overflow: auto; }
@@ -113,7 +133,7 @@
 @keyframes naik { from { transform: translateY(26px); opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .huruf, .pemilih[open] { animation: none; }
+  .huruf, .pemilih[open], .pintu-ombak { animation: none; }
   .tombol { transition: none; }
 }
 

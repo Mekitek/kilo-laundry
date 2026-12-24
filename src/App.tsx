@@ -10,13 +10,15 @@ import { startTrip } from './trip/trip.ts'
 import { Footer } from './ui/Footer.tsx'
 import { Menu } from './ui/Menu.tsx'
 import { ShopPicker } from './ui/ShopPicker.tsx'
+import { Stage } from './ui/Stage.tsx'
 
 export default function App() {
-  const { mode, can3d, setMode } = useMode()
+  const { mode, can3d, setMode, fail } = useMode()
   useEffect(() => startTrip(), [mode])
   return (
     <div data-mode={mode}>
       <a className="tombol tombol-kecil lewati" href="#harga">Langsung ke hitung harga</a>
+      {mode === '3d' && <Stage onFail={fail} onLight={() => setMode('light')} />}
       <main className="relative z-10">
         <Hero mode={mode} />
         <Drum mode={mode} />
