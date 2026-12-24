@@ -41,7 +41,7 @@ Look: **B, glossy toy with the blue sea (decided).** Source: `mockups/hero-looks
 All text below is real HTML on top of the 3D canvas, never drawn inside it. Page language is Indonesian (call). Final wording is the builder's, in short friendly Indonesian.
 
 0. **Loading.** A washing machine door fills with water as files load. A link "Versi ringan" is there from the first moment.
-1. **Hero.** Look B: machine, shirt and basket float on the waving sea. Title "Kilo Laundry", slogan "Hemat - Bersih - Harum", buttons "Pesan lewat WhatsApp" and "Hitung harga". Touching the sea sends rings across the water. Title letters bob a little, as if they float.
+1. **Hero.** Look B: machine, shirt and basket float on the waving sea. The logo of the shop is the title (it carries the name and the slogan), buttons "Pesan lewat WhatsApp" and "Hitung harga". Touching the sea sends rings across the water. The logo bobs a little, as if it floats.
 2. **Dive.** The machine leans back a little first, the door opens, the camera goes through it and water fills the screen.
 3. **Inside the drum.** Message: "Satu mesin, satu customer." One customer's clothes tumble as the visitor scrolls, never mixed with others.
 4. **Price counter.** The camera faces the machine panel. See 5.1. This is the heart of the page.
@@ -122,7 +122,7 @@ Reviews: only the Google rating with date and link. No reviewer names or photos.
 
 - Allowed now: name, slogan, "laundry kiloan", addresses, hours, numbers, rating, "satu mesin satu customer" (the shop's own words).
 - Not allowed until the shop confirms: prices, list of services, pickup or delivery, drying and ironing method. The old opening promo from 2022 is never shown.
-- The team asks the shop for permission to use its name and logo. The page uses the name as text; the logo is added only after permission.
+- The team asks the shop for permission to use its name and logo. The logo stands in the hero since the team asked for it on 24 December 2026.
 
 ## 11. Contest hand-in
 

@@ -151,27 +151,22 @@
 .lewati:focus { translate: 0 0; }
 
 /* ---------- hero ---------- */
-.nama { display: block; margin-left: -0.012em; }
-.kata-besar { display: block; line-height: 1; white-space: nowrap; margin-left: -0.05em; text-box: trim-both cap alphabetic; }
-.kata-besar:first-child { font-size: min(42vw, 21.5svh); }
-.kata-besar:last-child { margin-top: min(3.5vw, 1.8svh); font-size: min(18.6vw, 9.52svh); }
-.huruf { display: inline-block; animation: apung 5.5s ease-in-out infinite; animation-delay: calc(var(--i) * -0.62s); }
-@keyframes apung { 0%, 100% { transform: translateY(0) rotate(-0.5deg); } 50% { transform: translateY(0.035em) rotate(0.6deg); } }
+/* The logo of the shop is the title. What it shows floats below it, in 3D. */
+.logo { display: block; width: min(74vw, 34svh); height: auto; margin-inline: auto; animation: apung 7s ease-in-out infinite; }
+@media (min-width: 600px) and (max-width: 999px) { .logo { width: 28svh; } }
+@keyframes apung { 0%, 100% { transform: translateY(0) rotate(-0.4deg); } 50% { transform: translateY(1.6%) rotate(0.4deg); } }
 .semboyan { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: calc(8 * var(--s)) 12px; margin-bottom: calc(16 * var(--s)); font-size: max(14px, 14.5 * var(--s)); line-height: 1.4; }
-.tiga { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; font-size: max(15.5px, 17 * var(--s)); }
-.tiga i { flex: 1; height: 1.5px; background: currentColor; opacity: 0.45; }
+.semboyan .tajuk { grid-column: 1 / -1; font-size: min(5.7vw, max(19px, 21.5 * var(--s))); }
 .semboyan .tautan { position: relative; min-height: 0; }
 .semboyan .tautan::after { content: ''; position: absolute; inset: -14px -8px; }
 .pembuka { --lunak: calc(96 * var(--s)); }
 .pembuka .tombol { flex: 1 1 auto; padding-inline: min(3.2vw, 13 * var(--s)); }
 .pembuka .t-garis { text-align: left; }
 @media (min-width: 1000px) {
-  .nama { display: flex; }
-  .kata-besar:is(:first-child, :last-child) { margin-top: 0; font-size: min(13.45vw, 27vh); }
-  .kata-besar:last-child { margin-left: 0.15em; }
+  .logo { width: min(27vw, 47vh); }
   .pembuka { --lunak: calc(170 * var(--s)); display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: flex-end; gap: 48px; }
   .semboyan { width: calc(464 * var(--s)); min-width: 372px; margin: 0; font-size: max(15px, 17 * var(--s)); }
-  .tiga { gap: 14px; font-size: max(17px, 20 * var(--s)); }
+  .semboyan .tajuk { font-size: max(21px, 29 * var(--s)); }
   .pembuka .tombol { flex: none; padding-inline: calc(28 * var(--s)); }
   .pembuka .t-garis br { display: none; }
 }
@@ -458,9 +453,9 @@
   .pasangan { flex-wrap: wrap; }
   .pembuka .tombol, .toko .tombol { flex: 1 1 100%; }
   .semboyan, .cabang-pilih { display: block; }
+  .semboyan .tajuk { margin-bottom: 9px; }
   .cabang-pilih label { display: block; margin-top: 12px; }
-  .tiga { flex-wrap: wrap; gap: 6px 14px; }
-  .tiga i, .mistar span:nth-child(even) { display: none; }
+  .mistar span:nth-child(even) { display: none; }
   .penghitung { grid-template-columns: minmax(0, 1fr); }
   .penghitung > .harga { grid-area: auto; justify-self: start; margin-top: 12px; text-align: left; }
   .penghitung .harga ~ :is(.satuan, .catatan) { grid-column: 1; justify-self: start; margin: 0; }
@@ -489,9 +484,7 @@
   .lembar { width: min(400px, 52vw); margin-inline: auto var(--tepi); }
   .lembar::before { inset-inline: -130px calc(-1 * var(--tepi)); mask: linear-gradient(to right, transparent, rgb(0 0 0 / 0.55) 70px, #000 130px); }
   #harga .lembar::before { bottom: -60px; mask: linear-gradient(to right, transparent, rgb(0 0 0 / 0.55) 70px, #000 130px), linear-gradient(to top, transparent, #000 100px); mask-composite: intersect; }
-  .nama { display: flex; }
-  .kata-besar:is(:first-child, :last-child) { margin-top: 0; font-size: 25svh; }
-  .kata-besar:last-child { margin-left: 0.15em; }
+  .logo { width: 43svh; margin-left: 7vw; }
   #layanan h2 { top: 24px; bottom: auto; font-size: 15svh; }
   [data-mode='light'] #layanan h2 { top: 24px; }
   [data-mode='light'] .hanyut { padding-top: 38svh; }
@@ -513,6 +506,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .huruf, .lapis[open], .lapis[open]::backdrop, [data-ajak]::before { animation: none; }
+  .logo, .lapis[open], .lapis[open]::backdrop, [data-ajak]::before { animation: none; }
   .tombol, .cabang-pilih label::after { transition: none; }
 }

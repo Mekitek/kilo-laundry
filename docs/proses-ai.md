@@ -31,6 +31,10 @@ Catatan jujur tentang cara halaman ini dibuat: apa yang diputuskan tim, apa yang
 
 Tampilan D ditolak tim karena lautnya realistis, sedangkan bendanya terlihat seperti dibuat dari kertas. Pelajarannya: benda dan dunianya harus memakai satu gaya. Karena itu laut di halaman ini digambar dengan gaya yang sama seperti mesin cucinya.
 
+## Logo sebagai judul
+
+Tim meminta logo asli Kilo Laundry di halaman pembuka, karena logo itu jati diri usahanya. Gambar yang ada kecil dan buram, jadi AI menggambarnya ulang sebagai vektor: titiknya diukur dari gambar asli, lalu keduanya ditumpuk untuk melihat selisihnya. Percobaan pertama menaruh logo di samping judul besar, tetapi namanya muncul dua kali dan saling berebut perhatian. Karena itu logonya sendiri yang menjadi judul. Mesin, kaus, dan keranjang di logo lalu mengapung sebagai benda 3D tepat di bawahnya.
+
 ## Antarmuka yang dibuat ulang
 
 Setelah dunia 3D jadi, tim menilai tombol dan kartunya masih terlihat murah. Kritik itu benar: kartu krem dengan garis putus-putus terlihat seperti kupon kertas yang ditempel di atas laut. AI membuat tiga rancangan baru yang bisa dicoba, lalu tiga penilai AI terpisah memberi nilai dari sudut yang berbeda: pemilik usaha, juri lomba, dan pengguna ponsel.

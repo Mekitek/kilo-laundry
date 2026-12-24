@@ -3,6 +3,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { build, type Rolldown } from 'vite'
+import { insideFiles } from './inside.ts'
 
 const [target = 'Kilo-Laundry.html'] = process.argv.slice(2)
 const TYPES: Record<string, string> = { '.webp': 'image/webp', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.kl': 'application/octet-stream' }
@@ -14,7 +15,7 @@ const { output } = await build({ logLevel: 'warn', build: { write: false, module
 const code = output.filter((file) => file.type === 'chunk'), css = output.find((file) => file.fileName.endsWith('.css')), page = output.find((file) => file.fileName === 'index.html')
 if (code.length !== 1 || css?.type !== 'asset' || page?.type !== 'asset') throw new Error(`unexpected build: ${output.map((file) => file.fileName).join(', ')}`)
 
-const files = ['models.kl', 'models-hp.kl', ...['stills', 'tanda'].flatMap((folder) => fs.readdirSync(`public/${folder}`).map((name) => `${folder}/${name}`))]
+const files = insideFiles()
 const doors = fs.readdirSync('public/muat')
 let html = String(page.source)
 /** Replaces one part of the page. Stops when the page has changed and the part is not there exactly once. */
