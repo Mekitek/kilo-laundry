@@ -47,6 +47,21 @@ const THINGS: Record<string, { build: (maker: Maker) => THREE.Object3D; from: [n
       return g
     },
   },
+  // A peg that holds the shop cards on the rope.
+  jepit: {
+    size: 168, view: 2.6, from: [0.9, 0.7, 6], build: (maker) => {
+      const g = new THREE.Group(), wood = maker.materials.vinyl('#ffc98a'), steel = maker.materials.vinyl('#5f7f9d')
+      for (const back of [0, 1]) {
+        const leg = maker.add(g, new RoundedBoxGeometry(0.5, 2.1, 0.17, 5, 0.075), wood, [0, 0, 0.13 - back * 0.26])
+        leg.rotation.x = back ? 0.05 : -0.05
+      }
+      // Notches in the wood, and the spring that goes round it.
+      for (const y of [-0.62, 0.2]) maker.add(g, new THREE.CylinderGeometry(0.05, 0.05, 0.46, 12).rotateZ(Math.PI / 2), maker.materials.vinyl('#d9964f'), [0, y, 0.215])
+      for (const x of [-0.32, 0.32]) maker.add(g, new THREE.TorusGeometry(0.15, 0.045, 12, 28).rotateY(Math.PI / 2), steel, [x, -0.2, 0.02])
+      maker.add(g, new THREE.CapsuleGeometry(0.045, 0.62, 6, 12).rotateZ(Math.PI / 2), steel, [0, -0.2, 0.25])
+      return g
+    },
+  },
   keranjang: { size: 460, view: 3.15, from: [-3.4, 3.6, 8], build: (maker) => buildBasket(maker, waterLine()).translateY(-1.15) },
   // The clothes that tumble behind the door of the loading screen.
   cucian: {

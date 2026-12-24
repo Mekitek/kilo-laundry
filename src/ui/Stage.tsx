@@ -14,8 +14,10 @@ import { followSea } from '../sound/sound.ts'
 import { useOrder } from '../state/order.ts'
 import { knobLive } from '../trip/progress.ts'
 import { onJump, tripProgress } from '../trip/trip.ts'
-import type { Free, Input, Level, World } from '../world/world.ts'
+import type { Free, Input, Level, PointName, World } from '../world/world.ts'
+import { createHangs } from './hang.ts'
 import { createLenses } from './lenses.ts'
+import { ropeLine } from '../lib/hang.ts'
 import { createStir, inCanvas } from '../lib/words.ts'
 import { createStandIn } from './standin.ts'
 import { Still } from './Still.tsx'
@@ -84,7 +86,7 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
     let world: World | null = null, stopped = false, frame = 0, newSize = false
     let sharpness = createSharpness(limits.most, limits)
     let time = 4, last = 0, p = tripProgress(), kilo = latest.current.order.kilo, width = 0, height = 0
-    const lean = { x: 0, y: 0 }, lenses = createLenses()
+    const lean = { x: 0, y: 0 }, hangs = createHangs(calm), lenses = createLenses(hangs.hungOf)
     const flood = createFlood(), titles = createWords(), stir = createStir()
     let drag: { id: number; x: number; y: number; raw: number } | null = null
     let push = false, place: ReturnType<World['info']>['place'] = 'sea'
@@ -92,7 +94,13 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
       if (!stopped) latest.current.onFail()
     }
 
+    let wind = 0
+    const pageOf = (name: PointName) => {
+      const at = world!.point(name)
+      return at && ([((at.x + 1) / 2) * width, ((1 - at.y) / 2) * height] as const)
+    }
     const measure = () => {
+      hangs.fresh()
       width = innerWidth
       height = canvas.clientHeight || innerHeight
       world?.resize(width, height, sharpness.now, { counter: freeBeside('#harga .lembar', width, height), end: freeBeside('#selesai .lembar', width, height) })
@@ -116,7 +124,8 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
       titles.air(written && !!canvas.dataset.siap)
       const { order: o } = latest.current, price = o.service && estimate(o.service, o.kilo, o.shop)
       return {
-        progress: p, kilo, lean, push, hand: handFlow(calm), flood: flood.now, keep: flood.wanted, calm, words: { places: written ? places : [], stroke, steps: stir.pass(dt * handFlow(calm)), strength: stir.strength }, lenses: lenses(now), display: { kilo: `${formatKilo(o.kilo)} KG`, line: price ? formatRupiah(price.total) : '' },
+        progress: p, kilo, lean, push, hand: handFlow(calm), flood: flood.now, keep: flood.wanted, calm, words: { places: written ? places : [], stroke, steps: stir.pass(dt * handFlow(calm)), strength: stir.strength }, lenses: lenses(now),
+        ropes: hangs.ropes(width < 1000 || !world ? [] : [pageOf('ringA'), pageOf('ringB')].filter((ring) => !!ring), width).map(({ points, sags }) => ropeLine(points, sags)), display: { kilo: `${formatKilo(o.kilo)} KG`, line: price ? formatRupiah(price.total) : '' },
         open: [shopStatus(SHOPS[0], o.now).open, shopStatus(SHOPS[1], o.now).open],
       }
     }
@@ -134,7 +143,12 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
       const { order: o } = latest.current
       const goal = tripProgress()
       flood.pass(dt)
+      const before = p
       p = Math.abs(goal - p) > 1.2 || flood.now ? goal : p + (goal - p) * (1 - Math.exp(-dt * 9))
+      // Scrolling is a wind for the cards on the rope.
+      const speed = flood.now ? 0 : (p - before) / dt
+      wind += (Math.max(-0.22, Math.min(0.22, -speed * 0.42)) - wind) * (1 - Math.exp(-dt * 7))
+      hangs.frame(dt, Math.abs(wind) < 0.004 ? 0 : wind)
       kilo += (o.kilo - kilo) * (1 - Math.exp(-dt * 14))
       world.frame(time, dt, input(dt))
       flood.kept()
@@ -164,6 +178,7 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
     }
 
     const down = (e: PointerEvent) => {
+      hangs.tap(e.target, e.clientX)
       if (!world || !onStage(e.target)) return
       stir.tap(e.clientX, e.clientY)
       const [x, y] = at(e)
@@ -186,6 +201,7 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
       }
       if (e.pointerType !== 'mouse') return
       stir.move(e.clientX, e.clientY)
+      hangs.brush(e.target, e.movementX, e.movementY)
       const [x, y] = at(e)
       lean.x = x
       lean.y = y
@@ -287,6 +303,7 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
         standIn.leave(copyOf(canvas))
       }
       titles.air(false)
+      hangs.stop()
       world?.dispose()
       canvas.remove()
     }

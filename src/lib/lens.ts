@@ -1,10 +1,11 @@
 // Liquid glass. A lens is a piece of the page that bends the 3D picture behind it: src/ui/lenses.ts finds them, src/world/glass.ts
 // draws them on the canvas. Colour, bright edge and shadow of the glass are in styles.css.
+import type { Turn } from './hang.ts'
 
 /** kartu: a card to read on, calm in the middle. tetes: menu and buttons, clear like a drop of water. */
 export type Look = 'kartu' | 'tetes'
 /** In CSS pixels from the top left of the screen. rim: how wide the bent edge is. bend: how far it moves the picture. soft: 1 = frosted. */
-export type Lens = { x: number; y: number; w: number; h: number; round: number; rim: number; bend: number; soft: number; alpha: number }
+export type Lens = { x: number; y: number; w: number; h: number; round: number; rim: number; bend: number; soft: number; alpha: number; /** on a card that swings */ turn?: Turn }
 export const MOST_LENSES = 24
 /** Milliseconds that words need to fade out, a little more than in styles.css. */
 const FADED = 400

@@ -1,5 +1,6 @@
 import { FACTS_DATE, SHOPS } from '../data/shops.ts'
 import { distanceKm, formatKm } from '../lib/distance.ts'
+import { file } from '../lib/file.ts'
 import { orderMessage, waLink } from '../lib/whatsapp.ts'
 import type { Mode } from '../state/decideMode.ts'
 import { useOrder, type LocateState } from '../state/order.ts'
@@ -36,6 +37,7 @@ export function Shops({ mode }: { mode: Mode }) {
         {SHOPS.map((shop, i) => (
           <div key={shop.id} className="toko">
             <Sheet as="article" className="kaca" side={i ? 'kanan' : 'kiri'} {...stand(SPOTS.cabang, SPOTS.toko[i])} aria-labelledby={`${shop.id}-nama`}>
+              {['kiri', 'kanan'].map((side) => <img key={side} className={`jepit jepit-${side}`} src={file('tanda/jepit.webp')} alt="" width="56" height="56" />)}
               <h3 id={`${shop.id}-nama`}>{shop.name}</h3>
               <p className="tajuk"><Status shop={shop} /></p>
               <address>

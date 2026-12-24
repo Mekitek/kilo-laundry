@@ -12,6 +12,7 @@ import type { WordPicture, WordPlace } from '../ui/words.ts'
 import { createFloodPass } from './flood.ts'
 import { createGlass } from './glass.ts'
 import { createPost } from './post.ts'
+import { createRope } from './rope.ts'
 import { createRig, setAt, type Free, type Place, type Rig } from './rig.ts'
 import { createRingField } from './rings.ts'
 import { seaUnder, swell, waveAt } from './sea.ts'
@@ -44,8 +45,10 @@ export type Input = {
   words: { places: readonly WordPlace[]; stroke: Stroke | null; steps: number; strength: number }
   /** Glass of the page that lies over the picture. */
   lenses: readonly Lens[]
+  /** Ropes over it, as points with x, y and how clear. */
+  ropes: readonly (readonly (readonly number[])[])[]
 }
-export type PointName = 'shirt' | 'buoyA' | 'buoyB' | 'display' | 'knob'
+export type PointName = 'shirt' | 'buoyA' | 'buoyB' | 'ringA' | 'ringB' | 'display' | 'knob'
 
 /** How often the start rests: 4 in build, 6 in the sea, 1 each in drum and deep, 6 in warm. */
 const RESTS = 18
@@ -81,7 +84,7 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
   const deep = await createDeep(engine, shapes, aspect, rest)
   await rest()
   const scenes: Record<Place, THREE.Scene> = { sea: sea.scene, drum: drum.scene, deep: deep.scene }
-  const post = level === 'full' ? createPost(engine) : null, wipe = createWipe(engine), glass = createGlass(engine), field = createRingField(engine), flooding = createFloodPass(engine), letters = createWordPass(engine)
+  const post = level === 'full' ? createPost(engine) : null, wipe = createWipe(engine), glass = createGlass(engine), field = createRingField(engine), flooding = createFloodPass(engine), letters = createWordPass(engine), rope = createRope(engine)
   if (post) {
     sea.uniforms.tScene.value = post.below.texture
     sea.uniforms.tDepth.value = post.depthBelow
@@ -135,12 +138,13 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
       glass.resize(w, h, size)
       flooding.resize(size.w, size.h)
       letters.resize(w, h)
+      rope.resize(w, h, size.w / w)
       sea.uniforms.uRes.value.set(size.w, size.h)
       sea.lens.uniforms.uAspect.value = ratio
       rig?.dispose()
       rig = createRig({ aspect: ratio, ...free })
     },
-    frame(t: number, dt: number, { progress: p, kilo, display, open, lean: want, push, hand, flood, keep, calm, words, lenses }: Input) {
+    frame(t: number, dt: number, { progress: p, kilo, display, open, lean: want, push, hand, flood, keep, calm, words, lenses, ropes }: Input) {
       if (!rig) return
       const s = rig.at(p), ease = 1 - Math.exp(-dt * 3)
       lean.x += (want.x - lean.x) * ease
@@ -203,6 +207,7 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
       if (flood) flooding.draw(floodLine(flood.at, flood.way), flood.way, flood.at, calm)
       if (keep) flooding.keep()
       glass.draw(lenses)
+      if (ropes.length) rope.draw(ropes)
     },
     setWords: (titles: readonly WordPicture[]) => letters.set(titles),
     /** Rings on the sea where the screen is touched, x and y from -1 to 1. */
@@ -249,7 +254,7 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
       field.draw(0, 0)
       letters.warm(engine.foam)
       for (const progress of [2.4, 4.2, input.progress]) {
-        world.frame(4, 0.016, { ...input, progress, lenses: SAMPLE, keep: true })
+        world.frame(4, 0.016, { ...input, progress, lenses: SAMPLE, ropes: [[[0, 0, 1], [9, 9, 1]]], keep: true })
         flooding.draw(0.5, 'up', 0.5, false)
         if (progress !== input.progress) wipe.draw(0.5, 1, 1, ratio)
         await rest()

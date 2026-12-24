@@ -1,6 +1,7 @@
 // Liquid glass of the page. The finished picture is copied, blurred in two strengths, and drawn again inside every lens:
 // bent and split into colours at the edge, calm in the middle. In the canvas it works in every browser, on phones too.
 import * as THREE from 'three'
+import { EYE } from '../lib/hang.ts'
 import { MOST_LENSES, type Lens } from '../lib/lens.ts'
 import type { Engine } from './engine.ts'
 import { FULLSCREEN_VERT } from './glsl.ts'
@@ -23,24 +24,28 @@ export function createGlass({ keep, blit, renderer }: Engine) {
     blit(material, to)
   }
 
-  const boxes = new THREE.InstancedBufferAttribute(new Float32Array(MOST_LENSES * 4), 4), looks = new THREE.InstancedBufferAttribute(new Float32Array(MOST_LENSES * 4), 4), lights = new THREE.InstancedBufferAttribute(new Float32Array(MOST_LENSES), 1)
+  const boxes = new THREE.InstancedBufferAttribute(new Float32Array(MOST_LENSES * 4), 4), looks = new THREE.InstancedBufferAttribute(new Float32Array(MOST_LENSES * 4), 4), lights = new THREE.InstancedBufferAttribute(new Float32Array(MOST_LENSES), 1), turns = new THREE.InstancedBufferAttribute(new Float32Array(MOST_LENSES * 4), 4)
   const shape = keep(new THREE.InstancedBufferGeometry()), square = new THREE.PlaneGeometry(2, 2)
   shape.setIndex(square.index)
   shape.setAttribute('position', square.getAttribute('position'))
-  for (const [name, values] of [['aBox', boxes], ['aLook', looks], ['aLight', lights]] as const) shape.setAttribute(name, values.setUsage(THREE.DynamicDrawUsage))
+  for (const [name, values] of [['aBox', boxes], ['aLook', looks], ['aLight', lights], ['aTurn', turns]] as const) shape.setAttribute(name, values.setUsage(THREE.DynamicDrawUsage))
   const uniforms = { tPicture: { value: picture as THREE.Texture }, tClear: { value: clear.texture }, tSoft: { value: soft.texture }, uPage: { value: new THREE.Vector2(1, 1) }, uDots: { value: 1 } }
   const material = keep(new THREE.ShaderMaterial({
     uniforms, transparent: true, depthTest: false, depthWrite: false, toneMapped: false, side: THREE.DoubleSide,
-    vertexShader: /* glsl */ `attribute vec4 aBox, aLook; attribute float aLight; uniform vec2 uPage;
-      varying vec2 vAt, vMiddle; flat varying vec2 vHalf; flat varying vec4 vLook; flat varying float vLight;
+    vertexShader: /* glsl */ `attribute vec4 aBox, aLook, aTurn; attribute float aLight; uniform vec2 uPage;
+      varying vec2 vAt; flat varying vec2 vHalf; flat varying vec4 vLook; flat varying float vLight; flat varying mat3 vLay;
       void main(){
-        vHalf = aBox.zw*.5; vLook = aLook; vLight = aLight; vMiddle = aBox.xy + vHalf;
+        vHalf = aBox.zw*.5; vLook = aLook; vLight = aLight;
         vAt = position.xy*(vHalf + 1.);
-        vec2 p = (vMiddle + vAt)/uPage; gl_Position = vec4(p.x*2.-1., 1.-p.y*2., 0., 1.);
+        // From the middle of the lens to the page, as layDown in src/lib/hang.ts: turned about aTurn.xy, seen from ${EYE} pixels away.
+        vec2 d = aBox.xy + vHalf - aTurn.xy; float ca = cos(aTurn.z), sa = sin(aTurn.z)/${EYE}., cs = cos(aTurn.w), ss = sin(aTurn.w);
+        mat3 turned = mat3(cs, ss*ca, -ss*sa, -ss, cs*ca, -cs*sa, 0., 0., 1.);
+        vLay = mat3(1./uPage.x, 0., 0., 0., 1./uPage.y, 0., aTurn.xy/uPage, 1.)*turned*mat3(1., 0., 0., 0., 1., 0., d, 1.);
+        vec3 p = vLay*vec3(vAt, 1.); gl_Position = vec4(p.x*2.-p.z, p.z-p.y*2., 0., p.z);
       }`,
-    fragmentShader: /* glsl */ `uniform sampler2D tPicture, tClear, tSoft; uniform vec2 uPage; uniform float uDots;
-      varying vec2 vAt, vMiddle; flat varying vec2 vHalf; flat varying vec4 vLook; flat varying float vLight;
-      vec2 on(vec2 p){ p = (vMiddle + p)/uPage; return vec2(p.x, 1.-p.y); }
+    fragmentShader: /* glsl */ `uniform sampler2D tPicture, tClear, tSoft; uniform float uDots;
+      varying vec2 vAt; flat varying vec2 vHalf; flat varying vec4 vLook; flat varying float vLight; flat varying mat3 vLay;
+      vec2 on(vec2 at){ vec3 p = vLay*vec3(at, 1.); return vec2(p.x, p.z-p.y)/p.z; }
       void main(){
         float corner = vLook.x, rim = vLook.y, bend = vLook.z, soft = vLook.w;
         vec2 q = abs(vAt) - vHalf + corner;
@@ -88,8 +93,9 @@ export function createGlass({ keep, blit, renderer }: Engine) {
         boxes.setXYZW(i, l.x, l.y, l.w, l.h)
         looks.setXYZW(i, l.round, l.rim, l.bend, l.soft)
         lights.setX(i, l.alpha)
+        turns.setXYZW(i, l.turn?.x ?? 0, l.turn?.y ?? 0, l.turn?.a ?? 0, l.turn?.s ?? 0)
       })
-      boxes.needsUpdate = looks.needsUpdate = lights.needsUpdate = true
+      boxes.needsUpdate = looks.needsUpdate = lights.needsUpdate = turns.needsUpdate = true
       shape.instanceCount = lenses.length
       renderer.setRenderTarget(null)
       renderer.copyFramebufferToTexture(picture)

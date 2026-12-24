@@ -321,6 +321,13 @@ h2.tajuk { font-weight: 400; }
 .status { display: inline-flex; align-items: center; gap: 9px; }
 .status::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 2px #b5432c; }
 .status[data-buka='true']::before { background: #0b8a5f; box-shadow: 0 0 0 3px rgb(11 138 95 / 0.2); }
+/* They hang on a rope: src/ui/hang.ts swings them, the canvas draws the rope. */
+.jepit { --b: 46px; position: absolute; z-index: 1; top: calc(var(--b) * -0.55); width: var(--b); max-width: none; height: var(--b); pointer-events: none; }
+.jepit-kiri { left: calc(14% - var(--b) / 2); }
+.jepit-kanan { left: calc(86% - var(--b) / 2); }
+@media (min-width: 1000px) { .jepit { --b: 56px; } }
+[data-mode='3d'] .toko .lembar[data-hadir] { transform: none; transform-origin: 50% 0; transition-property: opacity; }
+[data-mode='light'] .toko .lembar::before { content: ''; position: absolute; inset: -3px -100vw auto; height: 6px; background: linear-gradient(rgb(255 255 255 / 0.25), transparent 40%, rgb(90 60 40 / 0.35)), repeating-linear-gradient(118deg, #9f8263 0 1px, #f3e4cb 2px 5px, #cdb594 7px 8px); }
 [data-mode='3d'] .toko { display: contents; }
 [data-mode='3d'] .toko .lembar { position: absolute; bottom: 0; left: 0; right: 0; }
 @media (max-width: 999px) {
@@ -336,6 +343,9 @@ h2.tajuk { font-weight: 400; }
   .terdekat { width: calc(400 * var(--s)); min-width: 320px; margin-top: 0; }
   .terdekat p { max-width: none; font-size: max(14px, 15 * var(--s)); }
   .toko { display: contents; }
+  /* The rope ends behind the inner peg, so that it does not cross the buoys of the picture. */
+  [data-mode='light'] .toko .lembar-kiri::before { right: 12%; }
+  [data-mode='light'] .toko .lembar-kanan::before { left: 12%; }
   .toko .lembar, [data-mode='3d'] .toko .lembar { position: absolute; bottom: 0; width: calc(400 * var(--s)); min-width: 350px; }
   [data-mode] .toko .lembar-kiri { left: 0; right: auto; }
   [data-mode] .toko .lembar-kanan { left: auto; right: 0; --tunda: 0.32s; }
