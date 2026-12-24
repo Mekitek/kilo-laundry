@@ -97,6 +97,19 @@ Tim mengirim contoh gambar kaca cair dan meminta empat hal: kaca seperti di gamb
 - AI membuat 12 contoh bunyi dengan ElevenLabs dan memilih lima dari kurva nadanya. AI tidak bisa mendengar, jadi telinga tim yang memutuskan.
 - Suara laut diturunkan menjadi sepertiganya.
 
+## Air yang mulus
+
+Tim mengirim dua rekaman layar: air di maket terasa mulus, air di halaman terasa tersendat, dan cipratan mengulang saat diklik lagi. Dugaan pertama "kartu grafis kurang cepat" ternyata salah: maket malah menggambar lebih sedikit gambar per detik. Rekaman dan kodenya diperiksa satu per satu, dan sebabnya ada empat.
+
+- **Cincin air terpotong.** Hanya ada empat tempat untuk cincin, dipakai bersama oleh klik dan gerakan mouse. Klik kelima menghapus cincin pertama di tengah jalan. Sekarang setiap cincin berjalan sampai selesai. Semua cincin digambar ke satu gambar kecil dari atas, dan laut membacanya sekali, berapa pun jumlahnya.
+- **Mouse membuat riak terus.** Setiap 0,2 detik satu cincin. Sekarang hanya satu cekungan lembut yang meluncur mengikuti mouse, seperti di maket.
+- **Laut terlalu cepat.** Ombak besar terlihat berat kalau pelan. Waktu laut diperlambat, klik tetap cepat.
+- **Jarak antar gambar tidak rata.** Layar 100 Hz menerima gambar setelah 1, 2, 1, lalu 3 ketukan. Kalau itu sering terjadi, halaman menggambar di setiap ketukan kedua: lebih sedikit gambar, tetapi jaraknya sama. Di GTX 750 Ti pada 1920 x 1080 dengan mouse diam, dulu 60 gambar per detik dan hanya 67% berjarak sama, sekarang 50 gambar per detik dan semuanya berjarak sama. Kalau komputernya hanya sibuk sebentar, kecepatan penuh dicoba lagi sendiri.
+
+Tesnya ditulis dulu dan dibiarkan gagal, baru kodenya: cincin tidak pernah terpotong, permukaan air tidak pernah melompat, dan hasilnya sama di 30 dan 100 gambar per detik. Rekaman klik cepat dari versi lama dan baru lalu dibandingkan gambar demi gambar.
+
+Dua agen pemeriksa membaca kode barunya dan menemukan yang terlewat. Cipratan dan cekungan muncul sampai 200 piksel dari mouse, karena tinggi air diukur di satu titik yang jauh. Halaman juga tetap di kecepatan setengah setelah komputer sibuk sebentar. Setiap temuan dibuatkan tes yang gagal dulu, baru diperbaiki.
+
 ## Yang salah dan cara memperbaikinya
 
 - **Lisensi huruf.** AI awalnya mencatat DT Strait Sans sebagai huruf berlisensi terbuka. Saat diperiksa ulang ke situs pembuatnya sebelum rilis, ternyata lisensinya komersial. Huruf itu dihapus dari kode dan dari riwayat Git, dan tidak pernah dipublikasikan.

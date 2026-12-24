@@ -1,5 +1,6 @@
 import { OUT_GLSL, SKY_GLSL } from './glsl.ts'
 import { SEA_GLSL } from './sea.ts'
+import { TOUCH_GLSL } from './touch.ts'
 
 /** Up to three things float in the water. Each is two rounded boxes: enough for shadow, foam and mirror image. */
 const THINGS_GLSL = /* glsl */ `
@@ -25,10 +26,11 @@ void main(){
 }`
 
 export const WATER_FRAG = /* glsl */ `
-uniform float uTime, uNear, uFar, uDay; uniform vec2 uRes; uniform mat4 uVP; uniform vec4 uRing[4];
+uniform float uTime, uNear, uFar, uDay; uniform vec2 uRes; uniform mat4 uVP;
 uniform sampler2D tScene, tDepth, tFoam, tRipple;
 uniform vec3 uSun, uSunCol, uDeep, uBody, uLite, uFloor, uFoamLo, uFoamHi;
 varying vec3 vW, vN; varying float vZ;
+${TOUCH_GLSL}
 ${SKY_GLSL}
 ${THINGS_GLSL}
 float sceneZ(vec2 uv){ float z = texture2D(tDepth, uv).r; return uNear*uFar/(uFar - z*(uFar-uNear)); }
@@ -61,10 +63,8 @@ void main(){
     #endif
   }
   float ring = cos(d*9.0 - uTime*2.4)*exp(-d*1.5)*smoothstep(0.0,0.25,d)*0.26;
-  vec2 touch = vec2(0.); float crestLine = 0.;
-  for (int i=0;i<4;i++){ float a=uTime-uRing[i].z; if (a<=0. || a>4. || uRing[i].w==0.) continue; vec2 r=vW.xz-uRing[i].xy; float l=length(r)+1e-4, q=l-a*1.9, env=exp(-q*q*1.3)*exp(-a*1.05)*uRing[i].w;
-    touch += r/l*cos(q*5.2)*env*5.0; crestLine += smoothstep(.55,1.,sin(q*5.2))*env*7.0; }
-  vec3 N = normalize(vN + vec3(rp.x,0.,rp.y)*mix(0.03,0.27,nearK) - vec3(grad.x,0.,grad.y)*ring - vec3(touch.x,0.,touch.y)*.35);
+  vec4 touched = ringsAt(vW.xz);
+  vec3 N = normalize(vN + vec3(rp.x,0.,rp.y)*mix(0.03,0.27,nearK) - vec3(grad.x,0.,grad.y)*ring - vec3(touched.y,0.,touched.z)*.35);
   float NV = max(dot(N,V), 0.0);
   float F = 0.03 + 0.97*pow(1.0-NV, 4.2); F = min(F, mix(0.52, 0.80, nearK));
 
@@ -136,7 +136,7 @@ void main(){
   float vein = (1.0-smoothstep(0.0, 0.055, abs(n1-0.52)))*smoothstep(0.35,0.62,n2), inView = smoothstep(22.,13.,dist);
   cover = max(cover, 0.36*vein*inView);
   cover = max(cover, 0.34*smoothstep(1.15,1.7,vW.y+1.1*n2-0.45)*inView);
-  cover = max(cover, min(crestLine, .42));
+  cover = max(cover, min(touched.w, .42));
   float foam = smoothstep(0.98, 1.06, suds + cover), puff = clamp((suds + cover - 0.98)*1.6, 0., 1.), lit = clamp(dot(N, uSun)*.55+.5, 0., 1.);
   c = mix(c, mix(uFoamLo, uFoamHi, lit*mix(.55,1.,sh)*mix(.8,1.,ao)*mix(.62,1.,puff)), foam*0.94*(1.0-smoothstep(16.0,30.0,dist)*0.7));
 

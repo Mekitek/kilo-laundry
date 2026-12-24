@@ -6,7 +6,7 @@ import { shopStatus } from '../lib/hours.ts'
 import { formatKilo, toKilo } from '../lib/kilo.ts'
 import { knobTurn } from '../lib/knob.ts'
 import { startLevel } from '../lib/level.ts'
-import { skipFrame } from '../lib/pace.ts'
+import { createPacer, flow, handFlow, skipFrame } from '../lib/pace.ts'
 import { theLoader } from '../loader/loader.ts'
 import { estimate, formatRupiah } from '../lib/price.ts'
 import { followSea } from '../sound/sound.ts'
@@ -76,7 +76,7 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
     const canvas = document.createElement('canvas')
     canvas.className = 'kanvas'
     canvas.setAttribute('aria-hidden', 'true')
-    const limits = sharpLimits(level, devicePixelRatio), guard = createGuard(() => sharpness.room), slowMotion = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.5 : 1
+    const limits = sharpLimits(level, devicePixelRatio), guard = createGuard(() => sharpness.room), calm = matchMedia('(prefers-reduced-motion: reduce)').matches, pacer = createPacer()
     // A new size empties the canvas, so it is set right before the next picture is drawn, never after one.
     let world: World | null = null, stopped = false, frame = 0, newSize = false
     let sharpness = createSharpness(limits.most, limits)
@@ -84,7 +84,7 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
     const lean = { x: 0, y: 0 }, lenses = createLenses()
     let cover = 0, coverTo = 0, covered: (() => void) | null = null
     let drag: { id: number; x: number; y: number; raw: number } | null = null
-    let lastRing = 0
+    let push = false, place: ReturnType<World['info']>['place'] = 'sea'
     const fail = () => {
       if (!stopped) latest.current.onFail()
     }
@@ -102,21 +102,21 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
     const input = (cover: number): Input => {
       const { order: o } = latest.current, price = o.service && estimate(o.service, o.kilo, o.shop)
       return {
-        progress: p, kilo, lean, cover, lenses: lenses(performance.now()), display: { kilo: `${formatKilo(o.kilo)} KG`, line: price ? formatRupiah(price.total) : '' },
+        progress: p, kilo, lean, push, hand: handFlow(calm), cover, lenses: lenses(performance.now()), display: { kilo: `${formatKilo(o.kilo)} KG`, line: price ? formatRupiah(price.total) : '' },
         open: [shopStatus(SHOPS[0], o.now).open, shopStatus(SHOPS[1], o.now).open],
       }
     }
 
     const draw = (now: number) => {
       frame = requestAnimationFrame(draw)
-      if (!world || (level === 'phone' && skipFrame(now - last))) return
+      if (!world || (level === 'phone' && skipFrame(now - last)) || !pacer.draw(now)) return
       const real = last ? (now - last) / 1000 : 0.016, dt = Math.min(0.05, real)
       last = now
       if (newSize) {
         newSize = false
         measure()
       }
-      time += dt * slowMotion
+      time += dt * flow(place, calm)
       const { order: o } = latest.current
       const goal = tripProgress()
       p = Math.abs(goal - p) > 1.2 || cover > 0.98 ? goal : p + (goal - p) * (1 - Math.exp(-dt * 9))
@@ -127,12 +127,16 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
         covered = null
       }
       world.frame(time, dt, input(cover * cover * (3 - 2 * cover)))
+      if (place !== world.info().place) {
+        place = world.info().place
+        pacer.again(now)
+      }
       if (p > 5.7) {
         // Set on the stamp itself: on the root of the page it would restyle everything in every picture.
-        const spot = world.point('shirt'), place = document.querySelector<HTMLElement>('.cap-tempat'), stamp = place?.style
+        const spot = world.point('shirt'), mark = document.querySelector<HTMLElement>('.cap-tempat'), stamp = mark?.style
         if (spot && stamp) {
           // The panel moves up when the foot of the page comes, the shirt does not.
-          const top = place!.parentElement!.getBoundingClientRect().top
+          const top = mark!.parentElement!.getBoundingClientRect().top
           stamp.setProperty('--cap-x', `${(((spot.x + 1) / 2) * width).toFixed(1)}px`)
           stamp.setProperty('--cap-y', `${(((1 - spot.y) / 2) * height - top).toFixed(1)}px`)
           stamp.setProperty('--cap-besar', `${(spot.unit * height * 0.5 * 0.36).toFixed(1)}px`)
@@ -143,6 +147,7 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
       if (says === 'softer' && level === 'full' && sharpness.lowest) setLevel('phone')
       else if (says === 'softer' || says === 'sharper') {
         sharpness[says]()
+        pacer.fresh()
         newSize = true
       }
     }
@@ -171,13 +176,10 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
       const [x, y] = at(e)
       lean.x = x
       lean.y = y
-      const free = onStage(e.target)
-      document.body.style.cursor = free && onKnob(e) ? 'grab' : ''
-      if (free && e.timeStamp - lastRing > 220) {
-        lastRing = e.timeStamp
-        world.touch(x, y, 0.05)
-      }
+      push = onStage(e.target)
+      document.body.style.cursor = push && onKnob(e) ? 'grab' : ''
     }
+    const leave = () => void (push = false)
     const release = (e: PointerEvent) => {
       if (drag?.id !== e.pointerId) return
       drag = null
@@ -246,6 +248,7 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
     for (const card of document.querySelectorAll('#harga .lembar, #selesai .lembar')) sizes.observe(card)
     addEventListener('pointerdown', down)
     addEventListener('pointermove', move)
+    document.documentElement.addEventListener('pointerleave', leave)
     addEventListener('pointerup', release)
     addEventListener('pointercancel', release)
     addEventListener('touchstart', hold, { passive: false })
@@ -258,6 +261,7 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
       sizes.disconnect()
       removeEventListener('pointerdown', down)
       removeEventListener('pointermove', move)
+      document.documentElement.removeEventListener('pointerleave', leave)
       removeEventListener('pointerup', release)
       removeEventListener('pointercancel', release)
       removeEventListener('touchstart', hold)

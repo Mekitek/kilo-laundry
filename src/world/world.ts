@@ -8,10 +8,12 @@ import type { Lens } from '../lib/lens.ts'
 import { createGlass } from './glass.ts'
 import { createPost } from './post.ts'
 import { createRig, setAt, type Free, type Place, type Rig } from './rig.ts'
-import { dropRing, seaHeight, swell, waveAt } from './sea.ts'
+import { createRingField } from './rings.ts'
+import { seaUnder, swell, waveAt } from './sea.ts'
 import { createDeep } from './sets/deep.ts'
 import { createDrum } from './sets/drum.ts'
 import { createSea } from './sets/sea.ts'
+import { aimPush, dropRing, moveTouch, stillWater } from './touch.ts'
 import { createWipe } from './wipe.ts'
 
 export { loadShapes } from './models.ts'
@@ -23,6 +25,10 @@ export type Input = {
   open: [first: boolean, second: boolean]
   /** Mouse, -1 to 1, for a slight lean of the camera. */
   lean: { x: number; y: number }
+  /** The mouse is on the water, not on a card or button: it pushes the sea down a little. */
+  push: boolean
+  /** How fast splashes and the hollow run, 1 = normal. */
+  hand: number
   /** 0 to 1: water over the whole screen, for jumps from the menu. */
   cover: number
   /** Glass of the page that lies over the picture. */
@@ -64,7 +70,7 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
   const deep = await createDeep(engine, shapes, aspect, rest)
   await rest()
   const scenes: Record<Place, THREE.Scene> = { sea: sea.scene, drum: drum.scene, deep: deep.scene }
-  const post = level === 'full' ? createPost(engine) : null, wipe = createWipe(engine), glass = createGlass(engine)
+  const post = level === 'full' ? createPost(engine) : null, wipe = createWipe(engine), glass = createGlass(engine), field = createRingField(engine)
   if (post) {
     sea.uniforms.tScene.value = post.below.texture
     sea.uniforms.tDepth.value = post.depthBelow
@@ -73,7 +79,7 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
   let rig: Rig | null = null, place: Place = 'sea', shadowsOf: Place | null = null, shown = '', ratio = aspect, size = { w: 1, h: 1 }
   const lean = { x: 0, y: 0 }
   const from = new THREE.Vector3(), to = new THREE.Vector3(), eye = new THREE.Vector3(), rideTurn = new THREE.Quaternion(), freeTurn = new THREE.Quaternion(), look = new THREE.Matrix4(), up = new THREE.Vector3(0, 1, 0)
-  const ray = new THREE.Raycaster(), spot = new THREE.Vector2(), ball = new THREE.Sphere(), hit = new THREE.Vector3(), flat = new THREE.Plane(up, 0)
+  const ray = new THREE.Raycaster(), spot = new THREE.Vector2(), ball = new THREE.Sphere(), hit = new THREE.Vector3()
 
   const placeCamera = (s: ReturnType<Rig['at']>) => {
     camera.fov = s.fov
@@ -98,6 +104,13 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
     camera.updateMatrixWorld()
   }
 
+  /** The place on the water under x, y of the screen, -1 to 1. */
+  const onWater = (x: number, y: number) => {
+    ray.setFromCamera(spot.set(x, y), camera)
+    return seaUnder(ray.ray.origin, ray.ray.direction, clock.uTime.value)
+  }
+  stillWater()
+
   const world = {
     level,
     resize(w: number, h: number, dpr: number, free: { counter: Free; end: Free }) {
@@ -114,12 +127,13 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
       rig?.dispose()
       rig = createRig({ aspect: ratio, ...free })
     },
-    frame(t: number, dt: number, { progress: p, kilo, display, open, lean: want, cover, lenses }: Input) {
+    frame(t: number, dt: number, { progress: p, kilo, display, open, lean: want, push, hand, cover, lenses }: Input) {
       if (!rig) return
       const s = rig.at(p), ease = 1 - Math.exp(-dt * 3)
       lean.x += (want.x - lean.x) * ease
       lean.y += (want.y - lean.y) * ease
       clock.uTime.value = t
+      moveTouch(dt * hand)
       swell.value = s.swell
       place = setAt(p)
       sea.lens.uniforms.uLean.value.set(lean.x, lean.y)
@@ -136,7 +150,11 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
         placeCamera(s)
         project(s.sx, s.sy)
         sea.look(camera, s)
+        const under = push ? onWater(want.x, want.y) : null
+        aimPush(under && under.x, under?.z)
+        field.draw(camera.position.x, camera.position.z - 14)
       } else {
+        aimPush(null)
         camera.fov = rig.fov
         camera.near = 0.12
         const set = place === 'drum' ? drum : deep
@@ -172,10 +190,8 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
     },
     /** Rings on the sea where the screen is touched, x and y from -1 to 1. */
     touch(x: number, y: number, strength: number) {
-      if (place !== 'sea') return
-      ray.setFromCamera(spot.set(x, y), camera)
-      flat.constant = -seaHeight(camera.position.x, camera.position.z - 9, clock.uTime.value)
-      if (ray.ray.intersectPlane(flat, hit) && hit.distanceTo(camera.position) < 30) dropRing(hit.x, hit.z, clock.uTime.value, strength)
+      const under = place === 'sea' ? onWater(x, y) : null
+      if (under) dropRing(under.x, under.z, strength)
     },
     /** How high the wave under the machine stands, about -1 to 1, for the sound. */
     heave: () => waveAt(sea.machine.position.x, sea.machine.position.z, clock.uTime.value) * 2.4 - 0.2,
@@ -211,11 +227,15 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
         await rest()
       }
       for (const o of hidden) o.visible = false
+      // The page may start in a place without a sea.
+      dropRing(0, 0, 0.1)
+      field.draw(0, 0)
       for (const progress of [2.4, 4.2, input.progress]) {
         world.frame(4, 0.016, { ...input, progress, lenses: SAMPLE })
         if (progress !== input.progress) wipe.draw(0.5, 1, 1, ratio)
         await rest()
       }
+      stillWater()
     },
     /** Milliseconds for one picture, now and at half the sharpness. Needs resize() first. Reading a pixel back waits until the picture is really done. */
     pace(input: Input) {

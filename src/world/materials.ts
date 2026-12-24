@@ -2,11 +2,13 @@
 import * as THREE from 'three'
 import type { Engine } from './engine.ts'
 import { CARD_GLSL } from './glsl.ts'
-import { SEA_GLSL, rings, swell } from './sea.ts'
+import { ringView } from './rings.ts'
+import { SEA_GLSL, swell } from './sea.ts'
+import { push } from './touch.ts'
 
 /** sea = has a water line. dry = inside the drum. deep = under water, fades into the haze. */
 export type Place = 'sea' | 'dry' | 'deep'
-export const clock = { uTime: { value: 0 }, uRing: { value: rings }, uSwell: swell }
+export const clock = { uTime: { value: 0 }, uSwell: swell, uPush: { value: push }, ...ringView }
 export const haze = { uHaze: { value: new THREE.Color('#1c86c6') } }
 
 /** Flat stand-in for the sea around one thing: height = x + y * worldX + z * worldZ. Used on phones. */

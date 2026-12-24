@@ -1,5 +1,6 @@
 // One sea for JavaScript (floating things) and GLSL (the water itself). Both read the same numbers.
 import * as THREE from 'three'
+import { TOUCH_GLSL, touchHeight } from './touch.ts'
 
 // direction x, direction z, height, waves per unit, speed
 const WAVES = [
@@ -8,14 +9,6 @@ const WAVES = [
   [-0.35, 0.93, 0.08, 2.6, 1.6],
   [0.99, -0.12, 0.05, 4.1, 2.1],
 ]
-const RING_LIFE = 4
-/** Rings that spread where the sea is touched: x, z, start time, strength. */
-export const rings = Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, -99, 0))
-let nextRing = 0
-export function dropRing(x: number, z: number, time: number, strength: number) {
-  rings[nextRing].set(x, z, time, strength)
-  nextRing = (nextRing + 1) % rings.length
-}
 
 /** 1 = the waves of the hero, lower = calmer water. */
 export const swell = { value: 1 }
@@ -26,38 +19,55 @@ export function waveAt(x: number, z: number, t: number): number {
   for (const [dx, dz, a, k, s] of WAVES) h += a * (Math.exp(Math.sin((x * dx + z * dz) * k + t * s) - 1) * 2 - 0.9)
   return h
 }
-export function seaHeight(x: number, z: number, t: number): number {
+/** The sea as if nobody touched it. */
+function calmHeight(x: number, z: number, t: number): number {
   let h = 0.95 * Math.sin(0.4 * x - 0.95 + 0.12 * z + 0.22 * Math.sin(t * 0.45)) + waveAt(x, z, t)
   const far = Math.min(1, Math.max(0, (z + 24) / 18))
-  h *= (0.25 + 0.75 * far * far * (3 - 2 * far)) * swell.value
-  for (const ring of rings) {
-    const age = t - ring.z
-    if (age <= 0 || age > RING_LIFE) continue
-    const q = Math.hypot(x - ring.x, z - ring.y) - age * 1.9
-    h += ring.w * Math.sin(q * 5.2) * Math.exp(-q * q * 1.3) * Math.exp(-age * 1.05) * (1 - Math.exp(-age * 6))
+  return h * (0.25 + 0.75 * far * far * (3 - 2 * far)) * swell.value
+}
+export const seaHeight = (x: number, z: number, t: number) => calmHeight(x, z, t) + touchHeight(x, z, t)
+
+type Point = { x: number; y: number; z: number }
+/**
+ * Where the eye meets the water when it looks that way (length 1). null = sky, or farther than `far`.
+ * Walks along the line, in long steps high above the water and in short ones near it. Rings and hollow are left out: they come from here.
+ */
+export function seaUnder(eye: Point, way: Point, t: number, far = 30): { x: number; z: number } | null {
+  const above = (l: number) => eye.y + way.y * l - calmHeight(eye.x + way.x * l, eye.z + way.z * l, t)
+  let near = 0, gap = above(0)
+  if (gap < 0) return null
+  while (near < far) {
+    let next = near + Math.max(0.06, gap * 0.3)
+    gap = above(next)
+    if (gap > 0) {
+      near = next
+      continue
+    }
+    for (let i = 0; i < 14; i++) {
+      const middle = (near + next) / 2
+      if (above(middle) > 0) near = middle
+      else next = middle
+    }
+    return next < far ? { x: eye.x + way.x * next, z: eye.z + way.z * next } : null
   }
-  return h
+  return null
 }
 
 const f = (n: number) => n.toFixed(4)
 export const SEA_GLSL = /* glsl */ `
 uniform float uSwell;
-uniform float uTime; uniform vec4 uRing[4];
-float ringWave(vec2 p, float t){
-  float h = 0.0;
-  for (int i=0;i<4;i++){ float a = t-uRing[i].z; if (a<=0.0 || a>${f(RING_LIFE)}) continue;
-    float q = length(p-uRing[i].xy)-a*1.9; h += uRing[i].w*sin(q*5.2)*exp(-q*q*1.3)*exp(-a*1.05)*(1.0-exp(-a*6.0)); }
-  return h;
-}
-float seaHeight(vec2 p, float t){
+uniform float uTime;
+${TOUCH_GLSL}
+float waves(vec2 p, float t){
   float h = 0.95*sin(0.4*p.x - 0.95 + 0.12*p.y + 0.22*sin(t*0.45));
   ${WAVES.map(([dx, dz, a, k, s]) => `h += ${f(a)}*(exp(sin((p.x*${f(dx)}+p.y*${f(dz)})*${f(k)}+t*${f(s)})-1.0)*2.0-0.9);`).join('\n  ')}
   h *= (0.25+0.75*smoothstep(-24.0,-6.0,p.y))*uSwell;
-  return h + ringWave(p, t);
+  return h + pushAt(p, t);
 }
+float seaHeight(vec2 p, float t){ return waves(p, t) + ringsAt(p).x; }
 vec3 seaNormal(vec2 p, float t){
-  float e=0.03, h=seaHeight(p,t);
-  return normalize(vec3(h-seaHeight(p+vec2(e,0.),t), e, h-seaHeight(p+vec2(0.,e),t)));
+  float e=0.03, h=waves(p,t);
+  return normalize(vec3(vec2(h-waves(p+vec2(e,0.),t), h-waves(p+vec2(0.,e),t)) - ringsAt(p).yz*e, e).xzy);
 }`
 
 export type Float = { x: number; z: number; draft: number; tilt: number; rest: [number, number, number]; reach: number }
