@@ -9,8 +9,8 @@ export const PREMULTIPLIED = { transparent: true, depthWrite: false, blending: T
 
 export type Bubble = { x: number; z: number; r: number; top: number; seed: number; speed: number; drift: number; /** stays in the foam */ rest?: boolean }
 /** floor: 'sea' starts at the waves, a number starts at that height. */
-export function createBubbles({ keep }: Engine, list: Bubble[], uniforms: Record<string, THREE.IUniform>, floor: 'sea' | number, calmCorner = false, big = false) {
-  const ball = new THREE.SphereGeometry(1, 28, 18), geometry = keep(new THREE.InstancedBufferGeometry())
+export function createBubbles({ keep, level }: Engine, list: Bubble[], uniforms: Record<string, THREE.IUniform>, floor: 'sea' | number, calmCorner = false, big = false) {
+  const ball = level === 'full' || big ? new THREE.SphereGeometry(1, 28, 18) : new THREE.SphereGeometry(1, 20, 13), geometry = keep(new THREE.InstancedBufferGeometry())
   geometry.index = ball.index
   geometry.setAttribute('position', ball.attributes.position)
   geometry.setAttribute('aA', new THREE.InstancedBufferAttribute(Float32Array.from(list.flatMap((b) => [b.x, b.z, b.r, b.top])), 4))

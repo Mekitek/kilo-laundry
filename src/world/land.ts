@@ -4,6 +4,7 @@ import { daylight } from './daylight.ts'
 import type { Engine } from './engine.ts'
 import type { Random } from './foam.ts'
 import { OUT_GLSL, SKY_GLSL } from './glsl.ts'
+import { ball } from './weld.ts'
 
 export function createSky({ keep }: Engine) {
   const dome = new THREE.Mesh(keep(new THREE.SphereGeometry(90, 48, 32)), keep(new THREE.ShaderMaterial({
@@ -22,7 +23,7 @@ export function createClouds({ keep, level }: Engine, random: Random, banks: [x:
     const u = random.range(-1, 1), top = h * (1 - u * u) ** 0.7, r = (0.35 + 0.65 * random.next()) * h * 0.42
     return [x + u * w, Math.max(-0.2, random.next() * (top - r)), z + random.range(-1.2, 1.2), r]
   }))
-  const cloud = keep(new THREE.InstancedMesh(keep(new THREE.IcosahedronGeometry(1, level === 'full' ? 3 : 2)), keep(new THREE.ShaderMaterial({
+  const cloud = keep(new THREE.InstancedMesh(keep(ball(level === 'full' ? 3 : 2)), keep(new THREE.ShaderMaterial({
     uniforms: { ...daylight },
     vertexShader: 'varying vec3 vN, vW; void main(){ vec4 w=instanceMatrix*vec4(position,1.); vW=w.xyz; vN=normalize(position); gl_Position=projectionMatrix*viewMatrix*w; }',
     fragmentShader: /* glsl */ `${SKY_GLSL} varying vec3 vN, vW; uniform vec3 uSun; uniform float uDay;

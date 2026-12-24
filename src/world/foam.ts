@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import type { Engine } from './engine.ts'
 import type { Materials } from './materials.ts'
 import { seaHeight } from './sea.ts'
+import { ball } from './weld.ts'
 
 export function createRandom(seed: number) {
   const next = () => {
@@ -60,7 +61,7 @@ export class Foam {
     return this
   }
   build({ keep, level }: Engine, material: THREE.Material) {
-    this.mesh = keep(new THREE.InstancedMesh(keep(new THREE.IcosahedronGeometry(1, level === 'full' ? 3 : 2)), material, this.balls.length))
+    this.mesh = keep(new THREE.InstancedMesh(keep(ball(level === 'full' ? 3 : 2)), material, this.balls.length))
     this.mesh.castShadow = level === 'full'
     this.mesh.receiveShadow = true
     this.mesh.frustumCulled = false
@@ -82,7 +83,7 @@ export class Foam {
 /** Suds on the water line behind the machine door. */
 export function createSuds({ keep }: Engine, material: THREE.Material, water: THREE.PlaneGeometry, middle: number, random: Random) {
   const list = Array.from({ length: 34 }, () => ({ at: Math.floor(random.range(3, 58)), r: random.range(0.025, 0.075), y: random.range(-0.02, 0.05), z: random.range(0, 0.09), phase: random.next() * 6.3 }))
-  const mesh = keep(new THREE.InstancedMesh(keep(new THREE.IcosahedronGeometry(1, 2)), material, list.length))
+  const mesh = keep(new THREE.InstancedMesh(keep(ball(2)), material, list.length))
   mesh.receiveShadow = true
   mesh.frustumCulled = false
   const line = water.attributes.position

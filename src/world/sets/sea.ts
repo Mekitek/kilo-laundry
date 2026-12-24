@@ -83,7 +83,7 @@ export async function createSea(engine: Engine, shapes: Shapes, aspect: number, 
   const acts = { toys: [M, S, B], shops: [A1, A2, C] }
 
   // The sea itself: a grid shaped like the view, dense near and wide far away.
-  const geometry = keep(new THREE.PlaneGeometry(1, 1, full ? 300 : tall ? 110 : 150, full ? 380 : 230)), grid = geometry.attributes.position
+  const geometry = keep(new THREE.PlaneGeometry(1, 1, full ? 300 : tall ? 84 : 120, full ? 380 : 184)), grid = geometry.attributes.position
   for (let i = 0; i < grid.count; i++) {
     const z = 13.4 - 79 * (grid.getY(i) + 0.5) ** 1.75
     grid.setXYZ(i, grid.getX(i) * 2 * (5.2 + (15 - z) * 0.74), 0, z)

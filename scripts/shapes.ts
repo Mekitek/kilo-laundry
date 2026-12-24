@@ -9,11 +9,11 @@ type V3 = [number, number, number]
 const CORNERS: V3[] = [[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0], [0, 0, 1], [1, 0, 1], [0, 1, 1], [1, 1, 1]]
 const EDGES = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]]
 
-export function meshSdf(sdf: Sdf, min: V3, max: V3, step: number, tint?: Tint): Mesh {
-  const [nx, ny, nz] = [0, 1, 2].map((i) => Math.ceil((max[i] - min[i]) / step) + 1)
+export function meshSdf(sdf: Sdf, min: V3, max: V3, step: number, tint?: Tint, stretch: V3 = [1, 1, 1]): Mesh {
+  const [hx, hy, hz] = stretch.map((s) => s * step), [nx, ny, nz] = [hx, hy, hz].map((h, i) => Math.ceil((max[i] - min[i]) / h) + 1)
   const id = (i: number, j: number, k: number) => i + nx * (j + ny * k)
   const v = new Float32Array(nx * ny * nz)
-  for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) v[id(i, j, k)] = sdf(min[0] + i * step, min[1] + j * step, min[2] + k * step)
+  for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) v[id(i, j, k)] = sdf(min[0] + i * hx, min[1] + j * hy, min[2] + k * hz)
   const vid = new Int32Array(nx * ny * nz).fill(-1)
   const P: number[] = []
   for (let k = 0; k < nz - 1; k++) for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
@@ -28,7 +28,7 @@ export function meshSdf(sdf: Sdf, min: V3, max: V3, step: number, tint?: Tint): 
     }
     if (!c) continue
     vid[id(i, j, k)] = P.length / 3
-    P.push(min[0] + (i + sx / c) * step, min[1] + (j + sy / c) * step, min[2] + (k + sz / c) * step)
+    P.push(min[0] + (i + sx / c) * hx, min[1] + (j + sy / c) * hy, min[2] + (k + sz / c) * hz)
   }
   const I: number[] = []
   const quad = (a: number, b: number, c: number, d: number, flip: boolean) => void (flip ? I.push(a, c, b, a, d, c) : I.push(a, b, c, a, c, d))
@@ -72,7 +72,7 @@ function polySdf(pts: [number, number][]) {
 }
 
 /** Puffy T-shirt, about 2.5 wide and 2.2 high, front to +z. */
-export function shirt(): Mesh {
+export function shirt(coarse = 1): Mesh {
   const half: [number, number][] = [[0, 1.02], [0.36, 1.04], [0.62, 0.98], [1.3, 0.42], [0.98, 0.04], [0.72, 0.24], [0.7, -0.4], [0.72, -1.08], [0, -1.1]]
   const p2 = polySdf([...half, ...half.slice(1, -1).reverse().map(([x, y]): [number, number] => [-x, y])])
   const T = 0.15, ny = 1.12, nr = 0.36
@@ -94,7 +94,7 @@ export function shirt(): Mesh {
     const rib = Math.hypot(neck(x, y) - 0.035, z - 0.115) - 0.058
     return y < 1.1 ? smin(d, rib, 0.03) : d
   }
-  return meshSdf(sdf, [-1.5, -1.3, -0.42], [1.5, 1.3, 0.42], 0.032, (x, y, z) => {
+  return meshSdf(sdf, [-1.5, -1.3, -0.42], [1.5, 1.3, 0.42], 0.032 * coarse, (x, y, z) => {
     const n = neck(x, y), c = new THREE.Color('#f7d3dc')
     if (y < 0.6) return c
     if (z > 0) c.lerp(new THREE.Color('#ef9fae'), 1 - smooth(0.085, 0.12, n))
@@ -103,7 +103,7 @@ export function shirt(): Mesh {
 }
 
 /** Folded towel, fold to +z. */
-export function towel(w: number, d: number, seed: number): Mesh {
+export function towel(w: number, d: number, seed: number, stretch: V3 = [1, 1, 1]): Mesh {
   const r = 0.062, g = 0.085
   return meshSdf((x, y, z) => {
     const s = y + 0.012 * Math.sin(x * 5 + seed) + 0.01 * Math.sin(z * 6 + seed * 2), zc = d / 2 - g - r
@@ -111,11 +111,11 @@ export function towel(w: number, d: number, seed: number): Mesh {
     u = Math.max(u - r, -(z + d / 2 - 0.02 * Math.sin(x * 4 + seed)))
     const ex = Math.abs(x) - w / 2 + r
     return Math.hypot(Math.max(ex, 0), Math.max(u + r, 0)) - r + Math.min(Math.max(ex, u), 0) * 0.2 + 0.003 * Math.sin(x * 40) * Math.sin(z * 40)
-  }, [-w / 2 - 0.12, -0.24, -d / 2 - 0.12], [w / 2 + 0.12, 0.24, d / 2 + 0.12], 0.046)
+  }, [-w / 2 - 0.12, -0.24, -d / 2 - 0.12], [w / 2 + 0.12, 0.24, d / 2 + 0.12], 0.046, undefined, stretch)
 }
 
 /** Towel that hangs over the front rim of the basket (H high, D deep). */
-export function hangingTowel(H: number, D: number): Mesh {
+export function hangingTowel(H: number, D: number, coarse = 1): Mesh {
   const path = (z: number, y: number) => {
     const zr = D / 2 + 0.05, yr = H + 0.06, r = 0.2
     if (y > yr) return Math.abs(Math.hypot(z - zr, y - yr) - r)
@@ -124,15 +124,15 @@ export function hangingTowel(H: number, D: number): Mesh {
   return meshSdf((x, y, z) => {
     const u = path(z - 0.03 * Math.sin(x * 9) * smooth(H + 0.1, H - 0.5, y), y) - 0.045, ex = Math.abs(x) - 0.3
     return Math.hypot(Math.max(ex + 0.045, 0), Math.max(u + 0.045, 0)) - 0.045
-  }, [-0.45, H - 0.75, D / 2 - 0.3], [0.45, H + 0.45, D / 2 + 0.45], 0.034)
+  }, [-0.45, H - 0.75, D / 2 - 0.3], [0.45, H + 0.45, D / 2 + 0.45], 0.034 * coarse)
 }
 
 /** Bunched cloth that tumbles behind the machine door. */
-export const bundle = (size: number, i: number): Mesh =>
-  meshSdf((x, y, z) => Math.hypot(x, y * 1.25, z) - size - 0.06 * Math.sin(x * 11 + i) * Math.sin(y * 13) - 0.05 * Math.sin(z * 12 + y * 7 + i * 2), [-0.5, -0.5, -0.5], [0.5, 0.5, 0.5], 0.045)
+export const bundle = (size: number, i: number, coarse = 1): Mesh =>
+  meshSdf((x, y, z) => Math.hypot(x, y * 1.25, z) - size - 0.06 * Math.sin(x * 11 + i) * Math.sin(y * 13) - 0.05 * Math.sin(z * 12 + y * 7 + i * 2), [-0.5, -0.5, -0.5], [0.5, 0.5, 0.5], 0.045 * coarse)
 
 /** Sock, toe to +x, about 1.1 long and 1.3 high. Darker cuff, heel and toe. */
-export function sock(): Mesh {
+export function sock(coarse = 1): Mesh {
   const capsule = (x: number, y: number, z: number, a: V3, b: V3, r0: number, r1: number) => {
     const ba = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], pa = [x - a[0], y - a[1], z - a[2]]
     const h = Math.min(1, Math.max(0, (pa[0] * ba[0] + pa[1] * ba[1] + pa[2] * ba[2]) / (ba[0] ** 2 + ba[1] ** 2 + ba[2] ** 2)))
@@ -144,7 +144,7 @@ export function sock(): Mesh {
     if (y > 0.42) d -= 0.026 + 0.009 * Math.sin(Math.atan2(z * 1.35, x) * 22)
     return smax(smax(d, y - 0.7, 0.04), -(Math.hypot(x + 0.05, z * 1.35) - 0.17 + Math.max(0, 0.5 - y) * 2), 0.04)
   }
-  return meshSdf(sdf, [-0.42, -0.78, -0.32], [0.92, 0.84, 0.32], 0.034, (x, y) =>
+  return meshSdf(sdf, [-0.42, -0.78, -0.32], [0.92, 0.84, 0.32], 0.034 * coarse, (x, y) =>
     y > 0.42 || x > 0.52 || Math.hypot(x + 0.14, y + 0.42) < 0.2 ? '#f6ae9f' : '#ffffff')
 }
 

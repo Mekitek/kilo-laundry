@@ -3,15 +3,16 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { mergeGeometries, toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import type { Engine } from './engine.ts'
 import { createMaterials, type WaterLine } from './materials.ts'
+import { weld } from './weld.ts'
 
 export type Shapes = Record<string, THREE.BufferGeometry>
 type Entry = { count: number; min: number[]; max: number[]; position: number; normal: number; color: number | null; index: number; indices: number; wide: boolean }
 
-/** Reads public/models.kl (see scripts/bake.ts) and reports how much has arrived, 0 to 1. */
+/** Reads public/models.kl or models-hp.kl (see scripts/bake.ts) and reports how much has arrived, 0 to 1. */
 export async function loadShapes(url: string, onProgress: (part: number) => void, signal?: AbortSignal): Promise<Shapes> {
   const response = await fetch(url, { signal })
   if (!response.ok || !response.body) throw new Error(`models: ${response.status}`)
-  const total = Number(response.headers.get('content-length')) || 740_000
+  const total = Number(response.headers.get('content-length')) || 500_000
   let seen = 0
   const counted = response.body.pipeThrough(new TransformStream<Uint8Array<ArrayBuffer>, Uint8Array<ArrayBuffer>>({
     transform(chunk, out) {
@@ -86,20 +87,20 @@ export const KNOB_SWEEP = (300 / 180) * Math.PI
 /** Washing machine, origin at the bottom centre, door to +z. */
 export function buildMachine({ materials: m, add, shapes, engine }: Maker, line: WaterLine): Machine {
   const { width: W, body: H, depth: D, door: R, panelY, front: zf, middle: cy } = MACHINE
-  const g = new THREE.Group() as Machine
+  const g = new THREE.Group() as Machine, phone = engine.level === 'phone'
   const { vinyl, toy, cloth } = m
   const shape = roundRect(new THREE.Shape(), W - 0.12, H - 0.12, 0.12, 0, cy)
   const hole = new THREE.Path()
   hole.absarc(0, cy, R + 0.05, 0, TAU, true)
   shape.holes.push(hole)
-  const body = new THREE.ExtrudeGeometry(shape, { depth: D - 0.12, bevelSize: 0.06, bevelThickness: 0.06, bevelSegments: 5, curveSegments: 48 })
+  const body = new THREE.ExtrudeGeometry(shape, { depth: D - 0.12, bevelSize: 0.06, bevelThickness: 0.06, bevelSegments: phone ? 3 : 5, curveSegments: phone ? 32 : 48 })
   body.translate(0, 0, -D / 2 + 0.06)
   pillow(body, [0, cy, 0], [cy, cy, zf], 0.2)
-  add(g, body, vinyl('#69d2db', {}, { line }))
-  add(g, new THREE.BoxGeometry(W - 0.16, 0.14, D - 0.16), vinyl('#f3a79c', { roughness: 0.6 }, { line }), [0, H + 0.02, 0])
+  const shell = [add(g, body, vinyl('#69d2db', {}, { line }))]
+  const slab = add(g, new THREE.BoxGeometry(W - 0.16, 0.14, D - 0.16), vinyl('#f3a79c', { roughness: 0.6 }, { line }), [0, H + 0.02, 0])
   const panel = new RoundedBoxGeometry(W, 0.56, D, 6, 0.09)
   pillow(panel, [0, 0, 0], [cy, 0.28, zf], 0.18)
-  add(g, panel, vinyl('#8be2e6', {}, { line }), [0, panelY, 0])
+  shell.push(slab, add(g, panel, vinyl('#8be2e6', {}, { line }), [0, panelY, 0]))
 
   const cream = vinyl('#fff3e6', { side: THREE.DoubleSide }, { line }), navy = vinyl('#2a5a93', { roughness: 0.35 }, { line })
   const knobs = [-0.84, -0.47].map((x) => {
@@ -107,8 +108,8 @@ export function buildMachine({ materials: m, add, shapes, engine }: Maker, line:
     knob.position.set(x, panelY, zf)
     const cap = lathe([[0, 0.14], [0.1, 0.14], [0.13, 0.125], [0.14, 0.1], [0.145, 0.02], [0.17, 0.015], [0.17, 0]], 40)
     cap.rotateX(Math.PI / 2)
-    add(knob, cap, cream)
-    add(knob, new RoundedBoxGeometry(0.03, 0.1, 0.02, 2, 0.008), navy, [0, 0.06, 0.142])
+    const top = add(knob, cap, cream), mark = add(knob, new RoundedBoxGeometry(0.03, 0.1, 0.02, 2, 0.008), navy, [0, 0.06, 0.142])
+    if (phone) weld(knob, [top, mark], engine.keep).castShadow = false
     g.add(knob)
     return knob
   })
@@ -142,7 +143,8 @@ export function buildMachine({ materials: m, add, shapes, engine }: Maker, line:
   g.show('5 KG', '')
   g.display = add(g, new THREE.PlaneGeometry(0.72, 0.27), engine.keep(new THREE.MeshBasicMaterial({ map: texture, color: new THREE.Color(1.15, 1.15, 1.15) })), [0.64, panelY, zf + 0.012])
   g.display.castShadow = false
-  add(g, new RoundedBoxGeometry(0.8, 0.35, 0.04, 3, 0.02), navy, [0.64, panelY, zf - 0.01])
+  shell.push(add(g, new RoundedBoxGeometry(0.8, 0.35, 0.04, 3, 0.02), navy, [0.64, panelY, zf - 0.01]))
+  if (phone) weld(g, shell, engine.keep)
 
   // Door on its hinge at the left.
   g.door = new THREE.Group()
@@ -151,8 +153,9 @@ export function buildMachine({ materials: m, add, shapes, engine }: Maker, line:
   const hinge = R + 0.16
   const ring = lathe([[R - 0.06, 0.02], [R - 0.05, 0.11], [R - 0.02, 0.145], [R + 0.04, 0.16], [R + 0.11, 0.145], [R + 0.15, 0.1], [R + 0.165, 0.04], [R + 0.165, -0.01], [R - 0.06, 0.02]], 80)
   ring.rotateX(Math.PI / 2)
-  add(g.door, ring, vinyl('#fff1e4', { side: THREE.DoubleSide }, { line }), [hinge, 0, 0])
-  add(g.door, new RoundedBoxGeometry(0.12, 0.42, 0.1, 4, 0.045), vinyl('#f6a79b', {}, { line }), [hinge + R + 0.07, 0, 0.17])
+  const frame = add(g.door, ring, vinyl('#fff1e4', { side: THREE.DoubleSide }, { line }), [hinge, 0, 0])
+  const handle = add(g.door, new RoundedBoxGeometry(0.12, 0.42, 0.1, 4, 0.045), vinyl('#f6a79b', {}, { line }), [hinge + R + 0.07, 0, 0.17])
+  if (phone) weld(g.door, [frame, handle], engine.keep)
   const bow = Math.asin((R - 0.05) / 1.35), dome = new THREE.SphereGeometry(1.35, 48, 16, 0, TAU, 0, bow)
   dome.translate(0, -1.35 * Math.cos(bow), 0)
   dome.rotateX(Math.PI / 2)
@@ -191,7 +194,7 @@ export function buildMachine({ materials: m, add, shapes, engine }: Maker, line:
   // Water and clothes behind the glass.
   const N = 60, r = R - 0.08, z0 = zf - 0.1, z1 = zf - 1.35
   const front = new THREE.PlaneGeometry(1, 1, N, 1), top = new THREE.PlaneGeometry(1, 1, N, 1)
-  const wet = (color: string) => engine.keep(new THREE.MeshPhysicalMaterial({ color, roughness: 0.18, transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false }))
+  const wet = (color: string) => engine.keep(new THREE.MeshPhysicalMaterial({ color, roughness: 0.18, transparent: true, opacity: 0.8, side: THREE.DoubleSide, forceSinglePass: true, depthWrite: false })) // two passes would make three.js look up the shader again in every picture
   for (const [geometry, color] of [[front, '#12a6f2'], [top, '#a7ecf2']] as const) {
     const sheet = add(g, geometry, wet(color), [0, cy, 0])
     sheet.castShadow = sheet.receiveShadow = false
@@ -231,12 +234,12 @@ void main(){ vec3 N=normalize(vN), V=normalize(cameraPosition-vW), R=reflect(-V,
 }`
 
 /** Laundry basket with folded towels, origin at the bottom centre. */
-export function buildBasket({ materials: m, add, shapes }: Maker, line: WaterLine): THREE.Group {
-  const g = new THREE.Group(), W = 2.1, H = 1.2, D = 1.45, thick = 0.07
+export function buildBasket({ materials: m, add, shapes, engine }: Maker, line: WaterLine): THREE.Group {
+  const g = new THREE.Group(), W = 2.1, H = 1.2, D = 1.45, thick = 0.07, phone = engine.level === 'phone'
   const wall = (w: number, cols: number) => {
     const s = roundRect(new THREE.Shape(), w, H, 0.06, 0, H / 2), gap = 0.13, cw = (w - 0.26 - gap * (cols - 1)) / cols, ch = (H - 0.34 - gap) / 2
     for (let i = 0; i < cols; i++) for (let j = 0; j < 2; j++) s.holes.push(roundRect(new THREE.Path(), cw, ch, 0.05, -w / 2 + 0.13 + cw / 2 + i * (cw + gap), 0.13 + ch / 2 + j * (ch + gap)))
-    const e = new THREE.ExtrudeGeometry(s, { depth: thick, bevelSize: 0.018, bevelThickness: 0.018, bevelSegments: 3, curveSegments: 6, steps: 1 })
+    const e = new THREE.ExtrudeGeometry(s, { depth: thick, bevelSize: 0.018, bevelThickness: 0.018, bevelSegments: phone ? 1 : 3, curveSegments: phone ? 3 : 6, steps: 1 })
     return e.translate(0, 0, -thick / 2)
   }
   const parts: THREE.BufferGeometry[] = [
@@ -261,14 +264,18 @@ export function buildBasket({ materials: m, add, shapes }: Maker, line: WaterLin
   }
   all.setAttribute('color', new THREE.BufferAttribute(shade, 3))
   pillow(all, [0, 0.6, 0], [1.05, 0.6, 0.72], 0.16)
-  add(g, all, m.vinyl('#4f97f8', { vertexColors: true }, { line }))
+  const frame = add(g, all, m.vinyl('#4f97f8', { vertexColors: true }, { line }))
   const rim = roundRect(new THREE.Shape(), W + 0.3, D + 0.3, 0.2)
   rim.holes.push(roundRect(new THREE.Path(), W - 0.08, D - 0.08, 0.12))
-  add(g, new THREE.ExtrudeGeometry(rim, { depth: 0.1, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 6, curveSegments: 12 }).rotateX(-Math.PI / 2).translate(0, H - 0.02, 0), m.vinyl('#3f8af6', {}, { line }))
+  const edge = add(g, new THREE.ExtrudeGeometry(rim, { depth: 0.1, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 6, curveSegments: 12 }).rotateX(-Math.PI / 2).translate(0, H - 0.02, 0), m.vinyl('#3f8af6', {}, { line }))
+  if (phone) weld(g, [frame, edge], engine.keep)
   const stack: [string, string, number][] = [['#fff6ee', '#ffffff', 0], ['#fbc25a', '#ffe6b0', 0.03], ['#fbc4d2', '#ffe4e8', -0.03], ['#ffd766', '#fff0b0', 0.05], ['#ffe9a4', '#fff4c8', -0.06]]
-  stack.forEach(([color, sheen, yaw], i) => {
-    add(g, shapes[`towel${i}`], m.cloth(color, sheen, { vertexColors: true }, { line, stripe: 1 }), [i % 2 ? 0.03 : -0.03, 0.88 + i * 0.262, 0.02]).rotation.y = yaw
+  const towels = stack.map(([color, sheen, yaw], i) => {
+    const towel = add(g, shapes[`towel${i}`], m.cloth(color, sheen, { vertexColors: true }, { line, stripe: 1 }), [i % 2 ? 0.03 : -0.03, 0.88 + i * 0.262, 0.02])
+    towel.rotation.y = yaw
+    return towel
   })
+  if (phone) weld(g, towels, engine.keep)
   add(g, shapes.hang, m.cloth('#7fd5e2', '#d8fbff', {}, { line, stripe: 2 }), [-0.55, 0, 0])
   return g
 }
@@ -305,14 +312,20 @@ export type Buoy = THREE.Group & { lamp: (on: number) => void }
 /** Toy buoy, origin at the water line. The lamp is lit while the shop is open. */
 export function buildBuoy({ materials: m, add, engine }: Maker, colors: { float: string; tower: string; band: string }, line: WaterLine): Buoy {
   const g = new THREE.Group() as Buoy
-  add(g, lathe([[0, -0.5], [0.72, -0.48], [1.0, -0.3], [1.1, 0], [1.02, 0.27], [0.8, 0.42], [0, 0.46]], 56), m.vinyl(colors.float, {}, { line }))
-  add(g, lathe([[1.075, -0.13], [1.16, -0.1], [1.19, 0], [1.16, 0.1], [1.07, 0.13]], 56), m.vinyl('#fff1e4', { side: THREE.DoubleSide }, { line }))
-  add(g, lathe([[0.62, 0.4], [0.56, 0.6], [0.36, 1.75], [0.33, 1.9], [0, 1.94]], 40), m.vinyl(colors.tower, {}, { line }))
-  add(g, lathe([[0.535, 0.86], [0.565, 0.88], [0.5, 1.26], [0.468, 1.26]], 40), m.vinyl(colors.band, { side: THREE.DoubleSide }, { line }))
-  add(g, lathe([[0.3, 1.9], [0.42, 1.93], [0.44, 2.0], [0.3, 2.06]], 40), m.vinyl('#2a5a93', { side: THREE.DoubleSide }, { line }))
+  const parts = [
+    add(g, lathe([[0, -0.5], [0.72, -0.48], [1.0, -0.3], [1.1, 0], [1.02, 0.27], [0.8, 0.42], [0, 0.46]], 56), m.vinyl(colors.float, {}, { line })),
+    add(g, lathe([[1.075, -0.13], [1.16, -0.1], [1.19, 0], [1.16, 0.1], [1.07, 0.13]], 56), m.vinyl('#fff1e4', { side: THREE.DoubleSide }, { line })),
+    add(g, lathe([[0.62, 0.4], [0.56, 0.6], [0.36, 1.75], [0.33, 1.9], [0, 1.94]], 40), m.vinyl(colors.tower, {}, { line })),
+    add(g, lathe([[0.535, 0.86], [0.565, 0.88], [0.5, 1.26], [0.468, 1.26]], 40), m.vinyl(colors.band, { side: THREE.DoubleSide }, { line })),
+    add(g, lathe([[0.3, 1.9], [0.42, 1.93], [0.44, 2.0], [0.3, 2.06]], 40), m.vinyl('#2a5a93', { side: THREE.DoubleSide }, { line })),
+  ]
   const bulb = engine.keep(new THREE.MeshPhysicalMaterial({ color: '#fff4d8', roughness: 0.25, emissive: new THREE.Color('#ffc94f'), emissiveIntensity: 0 }))
   add(g, new THREE.SphereGeometry(0.27, 32, 20), bulb, [0, 2.22, 0])
-  add(g, new THREE.TorusGeometry(0.17, 0.045, 12, 32), m.vinyl('#2a5a93', {}, { line }), [0, 2.62, 0])
+  parts.push(add(g, new THREE.TorusGeometry(0.17, 0.045, 12, 32), m.vinyl('#2a5a93', {}, { line }), [0, 2.62, 0]))
+  if (engine.level === 'phone') {
+    // Some of the parts are open at the back, so the whole has to show both sides.
+    ;(weld(g, parts, engine.keep).material).side = THREE.DoubleSide
+  }
   const glow = new THREE.Mesh(engine.keep(new THREE.PlaneGeometry(2, 2)), engine.keep(new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uOn: { value: 0 } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv=uv*2.-1.; vec4 c=modelViewMatrix*vec4(0.,0.,0.,1.); c.xyz+=vec3(position.xy*1.15, .35); gl_Position=projectionMatrix*c; }',

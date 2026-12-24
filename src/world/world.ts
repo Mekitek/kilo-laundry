@@ -63,7 +63,7 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
     sea.uniforms.tScene.value = post.below.texture
     sea.uniforms.tDepth.value = post.depthBelow
   }
-  let rig: Rig | null = null, place: Place = 'sea', shown = '', ratio = aspect, size = { w: 1, h: 1 }
+  let rig: Rig | null = null, place: Place = 'sea', shadowsOf: Place | null = null, shown = '', ratio = aspect, size = { w: 1, h: 1 }
   const lean = { x: 0, y: 0 }
   const from = new THREE.Vector3(), to = new THREE.Vector3(), eye = new THREE.Vector3(), rideTurn = new THREE.Quaternion(), freeTurn = new THREE.Quaternion(), look = new THREE.Matrix4(), up = new THREE.Vector3(0, 1, 0)
   const ray = new THREE.Raycaster(), spot = new THREE.Vector2(), ball = new THREE.Sphere(), hit = new THREE.Vector3(), flat = new THREE.Plane(up, 0)
@@ -136,7 +136,10 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
         project(0, 0)
       }
       const scene = scenes[place]
-      renderer.shadowMap.needsUpdate = place !== 'deep'
+      // Phones draw the shadows in every second picture. Things move slowly here, nobody sees it.
+      const fresh = shadowsOf !== place || level === 'full'
+      renderer.shadowMap.needsUpdate = place !== 'deep' && fresh
+      shadowsOf = fresh ? place : null
       if (post) {
         if (place === 'sea') {
           camera.layers.set(0)
@@ -204,6 +207,7 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
       }
     },
     info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, place }),
+    scenes,
     dispose() {
       rig?.dispose()
       engine.dispose()

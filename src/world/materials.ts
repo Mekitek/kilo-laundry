@@ -48,7 +48,7 @@ export function createMaterials(engine: Engine, place: Place) {
     material.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, uniforms)
       s.vertexShader = s.vertexShader
-        .replace('#include <common>', `#include <common>\nvarying vec3 vWp, vLp;\n#ifdef SWAY\nuniform float uTime;\n${SWAY_GLSL}\n#endif`)
+        .replace('#include <common>', `#include <common>\nvarying vec3 vWp, vLp;\n#ifdef WELDED\nattribute vec3 aLocal;\n#endif\n#ifdef SWAY\nuniform float uTime;\n${SWAY_GLSL}\n#endif`)
         .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
           #ifdef SWAY
             vec2 swaySlope; vec2 swayMove = swayOffset(position, swaySlope); objectNormal = normalize(vec3(objectNormal.xy - objectNormal.z*swaySlope, objectNormal.z));
@@ -58,7 +58,11 @@ export function createMaterials(engine: Engine, place: Place) {
             transformed.yz += swayMove;
           #endif`)
         .replace('#include <project_vertex>', `#include <project_vertex>
-          vLp = position;
+          #ifdef WELDED
+            vLp = aLocal;
+          #else
+            vLp = position;
+          #endif
           { vec4 wp4 = vec4(transformed, 1.);
           #ifdef USE_INSTANCING
             wp4 = instanceMatrix*wp4;

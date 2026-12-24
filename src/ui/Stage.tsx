@@ -4,6 +4,7 @@ import { createGuard } from '../lib/guard.ts'
 import { shopStatus } from '../lib/hours.ts'
 import { formatKilo, toKilo } from '../lib/kilo.ts'
 import { knobTurn } from '../lib/knob.ts'
+import { skipFrame } from '../lib/pace.ts'
 import { estimate, formatRupiah } from '../lib/price.ts'
 import { followSea } from '../sound/sound.ts'
 import { useOrder } from '../state/order.ts'
@@ -13,19 +14,20 @@ import type { Free, Input, Level, World } from '../world/world.ts'
 import { Door } from './Door.tsx'
 import { Still } from './Still.tsx'
 
-const MODELS = `${import.meta.env.BASE_URL}models.kl`
+/** Phones get lighter shapes: less to load and less to draw. */
+const MODELS: Record<Level, string> = { full: 'models.kl', phone: 'models-hp.kl' }
 const TOUCHABLE = 'a, button, input, select, label, summary, dialog, .kain'
 const PIXELS_PER_KILO = 20
 type Load = typeof import('../world/world.ts')
 type Shapes = Awaited<ReturnType<Load['loadShapes']>>
 /** Kept between mounts: switching to the light version and back does not load everything again. */
-let loading: Promise<[Load, Shapes]> | null = null
+const loading: Partial<Record<Level, Promise<[Load, Shapes]>>> = {}
 let tellPart: (part: number) => void = () => {}
-const load = () => (loading ??= Promise.all([
-  import('../world/world.ts').then(async (code) => [code, await code.loadShapes(MODELS, (part) => tellPart(0.12 + part * 0.38))] as [Load, Shapes]),
+const load = (level: Level) => (loading[level] ??= Promise.all([
+  import('../world/world.ts').then(async (code) => [code, await code.loadShapes(import.meta.env.BASE_URL + MODELS[level], (part) => tellPart(0.12 + part * 0.38))] as [Load, Shapes]),
   document.fonts.load('400 150px Getai', '0123456789,KG'),
 ]).then(([loaded]) => loaded, (error) => {
-  loading = null
+  delete loading[level]
   throw error
 }))
 
@@ -63,7 +65,6 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
     const canvas = document.createElement('canvas')
     canvas.className = 'kanvas'
     canvas.setAttribute('aria-hidden', 'true')
-    const root = document.documentElement
     const guard = createGuard(), slowMotion = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.15 : 1
     // A new size empties the canvas, so it is set right before the next picture is drawn, never after one.
     let world: World | null = null, stopped = false, frame = 0, newSize = false
@@ -96,7 +97,7 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
 
     const draw = (now: number) => {
       frame = requestAnimationFrame(draw)
-      if (!world) return
+      if (!world || (level === 'phone' && skipFrame(now - last))) return
       const real = last ? (now - last) / 1000 : 0.016, dt = Math.min(0.05, real)
       last = now
       if (newSize) {
@@ -115,11 +116,12 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
       }
       world.frame(time, dt, input(cover * cover * (3 - 2 * cover)))
       if (p > 5.7) {
-        const spot = world.point('shirt')
-        if (spot) {
-          root.style.setProperty('--cap-x', `${((spot.x + 1) / 2) * width}px`)
-          root.style.setProperty('--cap-y', `${((1 - spot.y) / 2) * height}px`)
-          root.style.setProperty('--cap-besar', `${spot.unit * height * 0.5 * 0.36}px`)
+        // Set on the stamp itself: on the root of the page it would restyle everything in every picture.
+        const spot = world.point('shirt'), stamp = document.querySelector<HTMLElement>('.cap-tempat')?.style
+        if (spot && stamp) {
+          stamp.setProperty('--cap-x', `${(((spot.x + 1) / 2) * width).toFixed(1)}px`)
+          stamp.setProperty('--cap-y', `${(((1 - spot.y) / 2) * height).toFixed(1)}px`)
+          stamp.setProperty('--cap-besar', `${(spot.unit * height * 0.5 * 0.36).toFixed(1)}px`)
         }
       }
       const says = document.hidden ? null : guard(real)
@@ -196,7 +198,7 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
         finish()
       }, 900)
     }))
-    load().then(async ([code, shapes]) => {
+    load(level).then(async ([code, shapes]) => {
       if (stopped) return
       box.append(canvas)
       canvas.addEventListener('webglcontextlost', lost)

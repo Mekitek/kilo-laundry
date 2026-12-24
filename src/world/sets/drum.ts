@@ -7,6 +7,7 @@ import { createRandom } from '../foam.ts'
 import { OUT_GLSL } from '../glsl.ts'
 import { clock } from '../materials.ts'
 import { buildShirt, buildSock, buildTowel, createMaker, step, type Shapes } from '../models.ts'
+import { weld } from '../weld.ts'
 import type { RoundedBoxGeometry as Rounded } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
@@ -73,14 +74,15 @@ export async function createDrum(engine: Engine, shapes: Shapes, aspect: number,
   // Raised star in the back wall and three lifters that carry the clothes up.
   const steel = m.vinyl('#d8e8ee', { roughness: 0.28, metalness: 0.35 })
   const lifter: Rounded = new RoundedBoxGeometry(0.62, 0.62, DEEP - 0.3, 5, 0.26)
+  const ribs: THREE.Mesh[] = []
   for (let i = 0; i < 3; i++) {
     const arm = new THREE.Group()
     arm.rotation.z = (i / 3) * Math.PI * 2 + 0.5
-    add(arm, lifter, steel, [0, R - 0.08, 0])
-    add(arm, new RoundedBoxGeometry(0.5, R - 0.7, 0.26, 4, 0.12), steel, [0, R / 2 + 0.15, -DEEP / 2 + 0.06])
+    ribs.push(add(arm, lifter, steel, [0, R - 0.08, 0]), add(arm, new RoundedBoxGeometry(0.5, R - 0.7, 0.26, 4, 0.12), steel, [0, R / 2 + 0.15, -DEEP / 2 + 0.06]))
     drum.add(arm)
   }
-  add(drum, new THREE.SphereGeometry(0.62, 40, 20).scale(1, 1, 0.42), steel, [0, 0, -DEEP / 2 + 0.06])
+  ribs.push(add(drum, new THREE.SphereGeometry(0.62, 40, 20).scale(1, 1, 0.42), steel, [0, 0, -DEEP / 2 + 0.06]))
+  weld(drum, ribs, keep)
 
   // Water in the lower part
   const water = new THREE.Mesh(keep(new THREE.PlaneGeometry(1, 1, 60, 60).rotateX(-Math.PI / 2)), keep(new THREE.ShaderMaterial({
