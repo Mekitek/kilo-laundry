@@ -424,11 +424,17 @@
   .kata-besar:is(:first-child, :last-child) { margin-top: 0; font-size: 25svh; }
   .kata-besar:last-child { margin-left: 0.15em; }
   #layanan h2 { top: 24px; bottom: auto; font-size: 15svh; }
+  [data-mode='light'] #layanan h2 { top: 24px; }
+  [data-mode='light'] .hanyut { padding-top: 38svh; }
+  /* The picture is turned round, so that the shirt stands beside the words. */
+  [data-mode='light'] #selesai .gambar { scale: -1 1; }
+  [data-mode='light'] .cap-tempat { left: calc(50% - 0.165 * max(100vw, 177.8svh)); }
   .judul-akhir { font-size: min(38px, 11svh); }
   .judul-akhir br { display: none; }
   .rating { margin: 16px 0 12px; }
   .penutup .kecil { margin-bottom: 10px; }
-  .bawah-laut::before { inset: 0; background: rgb(7 52 104 / 0.5); }
+  .bawah-laut::before { inset: -46svh 0 0; background: linear-gradient(rgb(7 52 104 / 0), rgb(7 52 104 / 0.24) 23svh, rgb(7 52 104 / 0.5) 46svh); }
+  [data-mode='3d'] .bawah-laut::after { background: linear-gradient(rgb(7 52 104 / 0.5), rgb(7 52 104 / 0.24) 50%, rgb(7 52 104 / 0)); }
   .pemilih { padding: 44px var(--tepi) calc(14px + var(--aman)); }
   .pemilih ul { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 }
