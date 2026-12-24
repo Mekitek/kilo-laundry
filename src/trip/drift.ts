@@ -5,14 +5,14 @@ const ease = (from: number, to: number, x: number) => {
 /** The panel scrolls away after this part of the scene, so all labels have passed by then. */
 const PASS = 0.72
 
-/** Place of label i of n while the services scene runs from 0 to 1. x and turn: 1 = one side, -1 = the other. */
+/** Place of label i of n while the services scene runs from 0 to 1. x: 1 = right, -1 = left. All come from the right and leave to the left, away from the title. */
 export function drift(p: number, i: number, n: number) {
   const s = (p * n) / PASS - i
   const enter = i === 0 ? 1 : ease(-0.02, 0.2, s)
   const leave = i === n - 1 ? 0 : ease(0.82, 1.02, s)
   const side = i % 2 ? -1 : 1
   return {
-    x: side * ((1 - enter) * 0.9 - leave * 0.9),
+    x: (1 - enter) * 0.9 - leave * 0.9,
     y: (1 - enter) * 0.7 - leave * 0.75 + Math.sin(s * 3.1 + i) * 0.03,
     turn: side * (0.16 + (1 - enter) - leave * 0.8) + Math.sin(s * 4 + i * 2) * 0.12,
     opacity: enter * (1 - leave),

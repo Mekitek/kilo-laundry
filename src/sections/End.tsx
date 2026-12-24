@@ -4,10 +4,13 @@ import type { Mode } from '../state/decideMode.ts'
 import { useOrder } from '../state/order.ts'
 import { stampAt } from '../trip/drift.ts'
 import { useTrip } from '../trip/trip.ts'
-import { Chat } from '../ui/icons.tsx'
+import { Chat, Instagram } from '../ui/icons.tsx'
+import { Sheet } from '../ui/Sheet.tsx'
 import { Still } from '../ui/Still.tsx'
 
-export function End({ mode, children }: { mode: Mode; children: React.ReactNode }) {
+const TITLE = <>Giliran <br />cucianmu.</>
+
+export function End({ mode }: { mode: Mode }) {
   const { setPicking } = useOrder()
   const stamp = useRef<HTMLSpanElement>(null)
   useTrip((p) => {
@@ -17,27 +20,28 @@ export function End({ mode, children }: { mode: Mode; children: React.ReactNode 
     stamp.current.style.opacity = String(opacity)
   })
   return (
-    <section id="selesai" className="adegan" style={{ '--panjang': 2.1 }} aria-labelledby="selesai-judul">
-      <div className="panggung flex flex-col">
+    <section id="selesai" className="adegan" style={{ '--panjang': 2.1 }} aria-label="Giliran cucianmu">
+      <div className="panggung">
         {mode === 'light' && <Still name="selesai" />}
         <p className="cap-tempat"><span ref={stamp} key={mode} className="cap">Bersih</span></p>
-        <div className="kain mt-auto w-full max-[999px]:min-[600px]:mx-auto max-[999px]:min-[600px]:w-[520px] px-6 pt-6 pb-5 min-[1000px]:w-[470px]">
-          <h2 id="selesai-judul" tabIndex={-1} className="text-[clamp(34px,3.6vw,50px)]!">Giliran cucianmu.</h2>
-          <ul className="mt-3 list-none p-0">
+        <div className="kepala hanya-meja"><h2 className="judul-akhir">{TITLE}</h2></div>
+        <Sheet mode={mode} stays water="senja" side="kiri" className="penutup">
+          <h2 className="judul-akhir hanya-hp">{TITLE}</h2>
+          <ul className="rating">
             {SHOPS.map((s) => (
-              <li key={s.id} className="flex items-center justify-between gap-3">
-                <span className="whitespace-nowrap"><strong>{s.name}</strong> {s.rating} dari 5</span>
-                <a className="tautan whitespace-nowrap" target="_blank" rel="noopener" href={s.maps}>{s.reviews} ulasan</a>
+              <li key={s.id}>
+                <strong className="tajuk">{s.rating}</strong>
+                <h3>{s.name}</h3>
+                <p>dari 5 (<a target="_blank" rel="noopener" href={s.maps} aria-label={`${s.reviews} ulasan ${s.name} di Google Maps`}>{s.reviews} ulasan</a>)</p>
               </li>
             ))}
           </ul>
-          <p className="text-sm">Rating Google, {FACTS_DATE}.</p>
-          <div className="mt-3 flex flex-wrap items-center gap-x-5">
-            <button type="button" className="tombol tombol-utama max-[999px]:px-4! max-[999px]:text-[17px]! max-[999px]:whitespace-nowrap" onClick={() => setPicking(true)}><Chat /> Pesan lewat WhatsApp</button>
-            <a className="tautan" target="_blank" rel="noopener" href={INSTAGRAM}>Instagram</a>
+          <p className="kecil">Rating Google, {FACTS_DATE}</p>
+          <div className="pasangan">
+            <button type="button" className="tombol t-kuning" onClick={() => setPicking(true)}><Chat /><span>Pesan lewat WhatsApp</span></button>
+            <a className="tombol t-garis" target="_blank" rel="noopener" href={INSTAGRAM}><Instagram /><span className="nama-ig">Instagram</span></a>
           </div>
-        </div>
-        {children}
+        </Sheet>
       </div>
     </section>
   )

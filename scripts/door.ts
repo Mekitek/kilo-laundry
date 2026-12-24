@@ -1,6 +1,6 @@
 // Draws the pictures of the loading screen: npm run door
 // They are pictures and not live SVG, because all this soft light costs a phone more than a second before it can show anything.
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { withBrowser } from './browser.ts'
 
 const f = (n: number) => +n.toFixed(2)
@@ -9,27 +9,36 @@ const f = (n: number) => +n.toFixed(2)
 const TILE = 560, TURN = (Math.PI * 2) / TILE
 const near = (x: number) => 27 + 7 * Math.sin(x * TURN * 2) + 5 * Math.sin(x * TURN + 2)
 const far = (x: number) => 28 + 8 * Math.sin(x * TURN * 2 + 1) + 4 * Math.sin(x * TURN)
-const crest = (wave: (x: number) => number) => {
+const crest = (wave: (x: number) => number, down = 'V200H0Z') => {
   let line = `M0 ${f(wave(0))}`
-  for (let x = 20; x <= TILE; x += 20) line += `L${x} ${f(wave(x))}`
-  return `${line}V90H0Z`
+  for (let x = 10; x <= TILE; x += 10) line += `L${x} ${f(wave(x))}`
+  return line + down
 }
-const row = (id: string, dy: number, fill: string) => `<use href="#${id}" y="${dy}" fill="${fill}"/>`
-/** Foam in clumps, as in the 3D: a few big balls, small ones at the ends, some a little under water. x, radius, depth. */
-const FOAM = [[38, 6, 2], [50, 10, 1], [68, 15, -1], [90, 12, -2], [80, 9, 9], [107, 9, 1], [121, 5, 2], [212, 5, 1], [224, 8, 0], [250, 11, 1], [270, 16, -2], [292, 12, -1], [282, 8, 11], [309, 8, 1], [322, 5, 2], [398, 4, 1], [424, 7, 1], [440, 12, 0], [462, 17, -2], [452, 8, 12], [486, 13, -1], [504, 8, 1], [517, 5, 1]]
-const foam = FOAM.map(([x, r, deep]) => `<use href="#m-bola" transform="translate(${x} ${f(near(x) + deep)})scale(${r})"/>`).join('')
-const farWave = `<svg viewBox="0 0 560 64"><defs><path id="m-jauh" d="${crest(far)}"/></defs>${row('m-jauh', 0, '#8edcf8')}${row('m-jauh', 7, '#6accf3')}</svg>`
-const nearWave = `<svg viewBox="0 0 560 64"><defs><radialGradient id="m-busa" cx=".36" cy=".3" r=".8"><stop offset=".2" stop-color="#fff"/><stop offset=".62" stop-color="#eaf8fb"/><stop offset="1" stop-color="#9fd0e2"/></radialGradient><circle id="m-bola" r="1" fill="url(#m-busa)"/><path id="m-dekat" d="${crest(near)}"/><g id="m-buih">${foam}</g></defs>${row('m-dekat', 0, '#aee9fb')}${row('m-dekat', 3.5, '#54c4f0')}${row('m-dekat', 13, '#40b6ea')}${row('m-buih', 0, '#fff')}</svg>`
+/** The same numbers every time. */
+let seed = 7
+const chance = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+/** Foam in heaps, as in the 3D: big balls in the middle, small ones at the ends and a few lost ones between. Middle, half width, height, balls. */
+const HEAPS = [[78, 62, 13, 46], [262, 46, 9, 30], [452, 84, 17, 66], [170, 60, 0, 7], [350, 50, 0, 6]]
+const foam = HEAPS.flatMap(([middle, half, high, balls]) => Array.from({ length: balls }, () => {
+  const off = (chance() + chance() - 1), much = 1 - Math.abs(off), x = middle + off * half
+  return { x, y: near(x) + 4 - chance() * high * much * 1.4, r: 1.6 + chance() * (high ? 2.5 + high * 0.52 * much * much : 1.6) }
+})).sort((a, b) => a.y - b.y).flatMap(({ x, y, r }) => [x - TILE, x, x + TILE].filter((at) => at > -r && at < TILE + r).map((at) => `<use href="#m-bola" transform="translate(${f(at)} ${f(y)})scale(${f(r)})"/>`)).join('')
+const steps = (list: [number, string, number][]) => list.map(([at, colour, o]) => `<stop offset="${at}" stop-color="${colour}" stop-opacity="${o}"/>`).join('')
+/** Behind: the top of the water, seen a little from above. In front: clear water, so that the clothes can be seen in it. It is solid where .m-air takes over. */
+const farWave = `<svg viewBox="0 0 560 72"><defs><linearGradient id="m-jauh" gradientUnits="userSpaceOnUse" x1="0" y1="8" x2="0" y2="72">${steps([[0.15, '#c9f7ff', 0.95], [0.42, '#8fe2fa', 0.85], [0.7, '#5fcdf2', 0.6], [1, '#5fcdf2', 0]])}</linearGradient></defs><path d="${crest(far)}" fill="url(#m-jauh)"/><path d="${crest(far, '')}" fill="none" stroke="#f0feff" stroke-width="1.6"/></svg>`
+const nearWave = `<svg viewBox="0 -20 560 220"><defs><radialGradient id="m-busa" cx=".36" cy=".3" r=".82"><stop offset=".18" stop-color="#fff"/><stop offset=".58" stop-color="#eefafd"/><stop offset=".86" stop-color="#b9e0ee"/><stop offset="1" stop-color="#8cc4dc"/></radialGradient><circle id="m-bola" r="1" fill="url(#m-busa)"/>
+<linearGradient id="m-dekat" gradientUnits="userSpaceOnUse" x1="0" y1="16" x2="0" y2="200">${steps([[0, '#7fe0fa', 0.62], [0.16, '#3dbdec', 0.66], [0.45, '#219adb', 0.78], [0.8, '#1680c9', 0.94], [1, '#1277c0', 1]])}</linearGradient>
+<linearGradient id="m-bibir" gradientUnits="userSpaceOnUse" x1="0" y1="14" x2="0" y2="62">${steps([[0, '#e9fdff', 0.75], [0.4, '#a4ecff', 0.32], [1, '#a4ecff', 0]])}</linearGradient>
+<linearGradient id="m-pudar" x2="0" y2="1"><stop stop-color="#000"/><stop offset=".2" stop-color="#fff"/><stop offset=".5" stop-color="#777"/><stop offset=".95" stop-color="#000"/></linearGradient><mask id="m-dalam" maskUnits="userSpaceOnUse" x="0" y="0" width="560" height="200"><rect y="30" width="560" height="170" fill="url(#m-pudar)"/></mask>
+<filter id="m-riak" filterUnits="userSpaceOnUse" x="0" y="0" width="560" height="200" color-interpolation-filters="sRGB"><feTurbulence type="turbulence" baseFrequency=".0125 .032" numOctaves="2" seed="11" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .86 0 0 0 0 .99 0 0 0 0 1 -7 0 0 0 1.05"/></filter></defs>
+<path d="${crest(near)}" fill="url(#m-dekat)"/><g mask="url(#m-dalam)"><rect width="560" height="200" filter="url(#m-riak)" opacity=".6"/></g><path d="${crest(near)}" fill="url(#m-bibir)"/><path d="${crest(near, '')}" fill="none" stroke="#f2feff" stroke-width="2.2"/>${foam}</svg>`
 const bubble = '<svg viewBox="0 0 48 48"><defs><radialGradient id="m-kulit" cx=".62" cy=".68" r=".9"><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".78" stop-color="#cdf4ff" stop-opacity=".5"/></radialGradient></defs><circle cx="24" cy="24" r="22.5" fill="url(#m-kulit)" stroke="#def8ff" stroke-opacity=".8" stroke-width="2.4"/><circle cx="15.5" cy="14.5" r="4.6" fill="#fff"/></svg>'
 
-// Drum with real clothes, a little out of focus. The one blur is on this small picture only and is painted once.
+// Drum with the clothes of our own 3D scene (npm run signs takes that picture).
 const line = (id: string, from: string, to: string) => `<linearGradient id="${id}" x1=".1" y1="0" x2=".9" y2="1"><stop stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient>`
 const holes = (r: number, n: number, w: number, o: number) => `<circle r="${r}" stroke-width="${w}" stroke-dasharray="0 ${f((2 * Math.PI * r) / n)}" stroke-opacity="${o}"/>`
-const SHIRT = '<g transform="translate(-26 -40)rotate(-24)scale(1.12)"><path d="M-13-27C-8-19 8-19 13-27L31-19L41-1L28 6L23 0C22 10 24 20 23 29C8 32-8 32-23 29C-24 20-22 10-23 0L-28 6L-41-1L-31-19Z" fill="url(#m-merah)" stroke="#ff9fb1" stroke-width="3" stroke-linejoin="round"/><path d="M-14-27C-8-18 8-18 14-27" fill="none" stroke="#f0728b" stroke-width="4.5" stroke-linecap="round"/><path d="M-13 2C-9 12-12 20-9 28M9-6C5 6 11 14 8 27M-24 0L-20-10M24 0L20-10" fill="none" stroke="#e96a86" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/><path d="M-20-16C-17-6-19 6-18 20" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="5" stroke-linecap="round"/></g>'
-const TOWEL = '<g transform="translate(50 10)rotate(16)scale(1.02)"><path d="M-25-34C-10-40 8-30 24-36C30-14 22 8 29 32C10 38-8 29-28 35C-21 12-30-12-25-34Z" fill="url(#m-kuning)" stroke="#ffd467" stroke-width="3" stroke-linejoin="round"/><path d="M-26 17C-8 12 8 20 27 14M-27 25C-8 20 8 28 28 22" fill="none" stroke="#fff6e2" stroke-width="3.6"/><path d="M-10-34C-14-12-6 8-12 30M10-31C16-10 6 6 13 30" fill="none" stroke="#e09a1c" stroke-opacity=".45" stroke-width="4" stroke-linecap="round"/><path d="M-19-28C-23-8-15 6-19 14" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="5" stroke-linecap="round"/></g>'
-const SOCK = '<g transform="translate(-22 48)rotate(58)scale(.98)"><path d="M-11-30H11V0C11 7 16 9 23 13C34 20 29 36 15 34C0 32-11 22-11 8Z" fill="url(#m-putih)" stroke="#fff6ee" stroke-width="3" stroke-linejoin="round"/><path d="M-12-31H12V-20H-12Z" fill="#f59a84" stroke="#f59a84" stroke-width="3" stroke-linejoin="round"/><path d="M20 12C33 19 30 36 15 35C11 28 13 18 20 12Z" fill="#f59a84"/><path d="M-6-14V6" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/></g>'
-const drum = `<svg viewBox="-100 -100 200 200"><defs>${line('m-merah', '#ffb7c4', '#fb7f99')}${line('m-kuning', '#ffe28c', '#f9b732')}${line('m-putih', '#fffdf9', '#e9d3c3')}<filter id="m-kabur" filterUnits="userSpaceOnUse" x="-92" y="-92" width="184" height="184"><feGaussianBlur stdDeviation="1.5"/></filter><radialGradient id="m-malam"><stop stop-color="#1f669f"/><stop offset=".45" stop-color="#10437c"/><stop offset=".82" stop-color="#082456"/><stop offset="1" stop-color="#051a44"/></radialGradient></defs><circle r="100" fill="url(#m-malam)"/>
-<g fill="none" stroke="#04163c" stroke-linecap="round">${holes(24, 9, 5, 0.5)}${holes(43, 16, 5.6, 0.5)}${holes(63, 23, 6, 0.45)}${holes(84, 30, 6.4, 0.4)}</g><g filter="url(#m-kabur)">${SHIRT}${TOWEL}${SOCK}</g></svg>`
+const drum = `<svg viewBox="-100 -100 200 200"><defs><radialGradient id="m-malam"><stop stop-color="#1f669f"/><stop offset=".45" stop-color="#10437c"/><stop offset=".82" stop-color="#082456"/><stop offset="1" stop-color="#051a44"/></radialGradient></defs><circle r="100" fill="url(#m-malam)"/>
+<g fill="none" stroke="#04163c" stroke-linecap="round">${holes(24, 9, 5, 0.5)}${holes(43, 16, 5.6, 0.5)}${holes(63, 23, 6, 0.45)}${holes(84, 30, 6.4, 0.4)}</g><image href="data:image/png;base64,${readFileSync('scripts/cucian.png', 'base64')}" x="-92" y="-92" width="184" height="184"/></svg>`
 
 // The door: enamel with a real hole, no clip and no mask. The glass is 200 wide, light comes from the top left.
 const ALL = 'M-900-900H900V900H-900Z', ring = (r: number) => `M${r} 0A${r} ${r} 0 1 0-${r} 0A${r} ${r} 0 1 0 ${r} 0Z`
@@ -68,11 +77,11 @@ const display = '<div style="margin:4px;width:236px;height:64px;border-radius:16
 
 /** name, drawing, width, height, dots per pixel, quality */
 const PICTURES: [string, string, number, number, number, number][] = [
-  ['muka-tegak', door(224.72, 516.85, false), 400, 920, 1.8, 0.72],
+  ['muka-tegak', door(224.72, 516.85, false), 400, 920, 1.7, 0.66],
   ['muka-lebar', door(545.45, 227.27, true), 1080, 450, 1.9, 0.72],
-  ['tabung', drum, 360, 360, 1.7, 0.75],
-  ['ombak-depan', nearWave, 560, 64, 2.25, 0.8],
-  ['ombak-belakang', farWave, 560, 64, 2, 0.85],
+  ['tabung', drum, 360, 360, 1.6, 0.72],
+  ['ombak-depan', nearWave, 560, 220, 1.7, 0.72],
+  ['ombak-belakang', farWave, 560, 72, 1.5, 0.8],
   ['gelembung', bubble, 48, 48, 1, 0.8],
   ['layar', display, 244, 72, 2.5, 0.8],
 ]
@@ -81,7 +90,14 @@ await withBrowser(1200, 1000, 1, async ({ send, run }) => {
   for (const [name, drawing, width, height, dots, quality] of PICTURES) {
     await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: dots, mobile: false })
     await run(`document.body.style.cssText = 'margin:0;overflow:hidden';document.body.innerHTML = ${JSON.stringify(`<style>svg{display:block;width:100vw;height:100vh}</style>${drawing}`)};new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))`)
-    const { data } = await send<{ data: string }>('Page.captureScreenshot', { format: 'png' })
+    // The browser paints a heavy drawing piece by piece: it is done when two shots in a row are the same.
+    const shoot = async () => (await send<{ data: string }>('Page.captureScreenshot', { format: 'png' })).data
+    let data = '', next = await shoot()
+    while (next !== data) {
+      data = next
+      await run('new Promise((done) => setTimeout(done, 250))')
+      next = await shoot()
+    }
     const small = await run(`(async () => {
       const picture = new Image()
       picture.src = 'data:image/png;base64,${data}'

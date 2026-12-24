@@ -17,7 +17,7 @@ async function shoot(shape: string, width: number, height: number, scale: number
     }
     // Only the scene, no page on top. The machine says KILO: a number would be wrong as soon as someone picks another weight.
     await run(`(() => {
-      document.head.insertAdjacentHTML('beforeend', '<style>main, footer, .menu, .muat { opacity: 0 !important }</style>')
+      document.head.insertAdjacentHTML('beforeend', '<style>main, footer, .menu, .permukaan, .muat { opacity: 0 !important }</style>')
       const frame = world.frame
       world.frame = (time, dt, input) => frame(time, dt, { ...input, display: { kilo: 'KILO', line: '' } })
     })()`)

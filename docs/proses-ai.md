@@ -31,13 +31,32 @@ Catatan jujur tentang cara halaman ini dibuat: apa yang diputuskan tim, apa yang
 
 Tampilan D ditolak tim karena lautnya realistis, sedangkan bendanya terlihat seperti dibuat dari kertas. Pelajarannya: benda dan dunianya harus memakai satu gaya. Karena itu laut di halaman ini digambar dengan gaya yang sama seperti mesin cucinya.
 
+## Antarmuka yang dibuat ulang
+
+Setelah dunia 3D jadi, tim menilai tombol dan kartunya masih terlihat murah. Kritik itu benar: kartu krem dengan garis putus-putus terlihat seperti kupon kertas yang ditempel di atas laut. AI membuat tiga rancangan baru yang bisa dicoba, lalu tiga penilai AI terpisah memberi nilai dari sudut yang berbeda: pemilik usaha, juri lomba, dan pengguna ponsel.
+
+| | Contoh | Hasil |
+|---|---|---|
+| Lama | ![Antarmuka lama](gambar/antarmuka-lama.webp) | Kartu kertas. **Ditolak tim** |
+| A | ![Antarmuka A](gambar/antarmuka-A.webp) | Panel mesin cuci. Disukai pemilik usaha, terlalu ramai untuk juri |
+| B | ![Antarmuka B](gambar/antarmuka-B.webp) | Tulisan di dalam air. Paling berkesan, tetapi tombolnya sulit dikenali |
+| C | ![Antarmuka C](gambar/antarmuka-C.webp) | Lembar biru dan putih. Paling mudah dipakai, tetapi mirip aplikasi pengiriman |
+| Akhir | ![Antarmuka akhir](gambar/antarmuka-akhir.webp) | Air dari B, tombol yang jelas dari C, kenop dan pintu mesin dari A |
+
+AI sempat memilih dan membangun C lebih dulu. Dua dari tiga penilai menyebut lembarannya kembali terasa seperti kertas di atas laut, jadi bagian itu dibongkar dan diganti dengan campuran di atas. Tanda pada bagian cara pesan juga bukan ikon gambar, melainkan foto dari model 3D halaman ini sendiri.
+
+## Dibuat ringan untuk ponsel
+
+Diukur dengan browser yang diperlambat 6 kali. Ponsel mendapat bentuk 3D yang lebih sederhana, bayangan yang dihitung setiap dua gambar, dan ketajaman yang dipilih sebelum adegan tampil. Hasilnya naik dari sekitar 39 menjadi 68 gambar per detik. Kalau perangkat tetap terlalu lambat, dunia 3D dibuat ulang dengan versi lebih ringan sementara gambar terakhirnya tetap terlihat.
+
 ## Yang salah dan cara memperbaikinya
 
 - **Lisensi huruf.** AI awalnya mencatat DT Strait Sans sebagai huruf berlisensi terbuka. Saat diperiksa ulang ke situs pembuatnya sebelum rilis, ternyata lisensinya komersial. Huruf itu dihapus dari kode dan dari riwayat Git, dan tidak pernah dipublikasikan.
 - **Baju berotot.** Lipatan kain pada baju 3D pertama terlihat seperti otot perut. Arah lipatannya dibuat ulang dari lubang lengan dan dibedakan kiri dan kanan.
 - **Busa seperti batu.** Busa yang menutup layar terlihat seperti batu abu-abu. Bentuknya dibuat bulat dengan bayangan biru muda.
-- **Lompat halaman.** Saat 3D berhenti di tengah jalan, versi ringan muncul di bagian yang salah. Sekarang pengunjung tetap di bagian yang sama dan pilihan kilonya tidak hilang. Ada tes otomatisnya.
+- **Lompat halaman.** Saat 3D berhenti di tengah jalan, versi ringan muncul di bagian yang salah. Sekarang pengunjung tetap di bagian yang sama dan pilihan kilonya tidak hilang. Perhitungan posisinya punya tes otomatis, perpindahannya dicek langsung di browser.
 - **Judul sulit dibaca.** Judul putih di bawah air hilang di pantulan cahaya, jadi diberi bayangan biru tua.
+- **Layar muat.** Versi pertama menumpuk di atas mesin dan tombol, angkanya melompat dari 5 ke 74 ke 100, lalu membeku. Tim menolaknya. Penyebabnya diukur dengan browser yang diperlambat 6 kali: pembuatan dunia 3D menahan halaman 2 detik sekaligus. Pekerjaan itu dipecah menjadi 18 langkah, dan layar muat dibuat baru dari gambar yang tetap bergerak walau halaman sibuk. Percobaan kedua memakai gambar SVG langsung dan butuh lebih dari 1,4 detik untuk muncul, jadi gambarnya dijadikan berkas WebP kecil. Cucian di balik pintunya dipotret dari model 3D yang sama.
 - **Tablet.** Kartu cabang menutupi pelampung. Tablet sekarang memakai tata letak ponsel.
 
 ## Aturan yang dijaga

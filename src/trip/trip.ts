@@ -2,6 +2,7 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useEffect, useRef } from 'react'
 import { progressAt, sceneAt } from './progress.ts'
+import { moveSheets } from './sheets.ts'
 
 gsap.registerPlugin(ScrollTrigger)
 // The browser bar of a phone slides in and out while scrolling. That must not move the scenes.
@@ -52,6 +53,7 @@ export function startTrip(): () => void {
   const update = () => {
     progress = progressAt(scrollY, tops, heights, viewport)
     for (const listener of listeners) listener(progress)
+    moveSheets()
   }
   const trigger = ScrollTrigger.create({
     start: 0,

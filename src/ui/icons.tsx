@@ -1,36 +1,22 @@
-// Drawn for this page. No icon pack.
-const line = { fill: 'none', stroke: 'currentColor', strokeWidth: 3, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
+// Drawn for this page, solid like the headline font. No icon pack.
+const Icon = ({ d, size = 24 }: { d: string; size?: number }) => (
+  <svg className="ikon" viewBox="0 0 24 24" width={size} height={size} aria-hidden="true"><path fill="currentColor" fillRule="evenodd" d={d} /></svg>
+)
+export const Chat = () => <Icon d="M12.2 1.6a10.2 10.2 0 0 0-8.9 15.2L1.9 21.2c-.2.8.5 1.4 1.2 1.2l4.6-1.3A10.2 10.2 0 1 0 12.2 1.6Zm-3.6 4.9c.5-.2 1 0 1.2.5l.9 2.1c.2.4.1.8-.2 1.1l-.8 1c.9 1.8 2.2 3 4 3.8l.9-1c.3-.4.7-.5 1.1-.3l2.1 1c.4.2.6.6.5 1.1-.3 1.6-1.6 2.5-3.2 2.4-4.5-.4-8.2-4.2-8.5-8.5-.1-1.5.6-2.7 2-3.2Z" />
+export const Minus = () => <Icon d="M3 9.6h18v4.8H3z" />
+export const Plus = () => <Icon d="M9.6 3h4.8v6.6H21v4.8h-6.6V21H9.6v-6.6H3V9.6h6.6z" />
+export const Instagram = () => (
+  <svg className="ikon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3">
+    <rect x="3.4" y="3.4" width="17.2" height="17.2" rx="5.4" /><circle cx="12" cy="12" r="3.6" /><circle cx="17" cy="7" r="1.5" fill="currentColor" stroke="none" />
+  </svg>
+)
+/** Speaker: with two waves when it plays, crossed out when it is silent. */
+export const Speaker = ({ on }: { on: boolean }) => (
+  <svg className="ikon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round">
+    <path d="M2 9.2c0-.7.5-1.2 1.2-1.2H6l4.3-4c.8-.7 1.9-.2 1.9.8v14.4c0 1-1.1 1.5-1.9.8L6 16H3.2C2.5 16 2 15.5 2 14.8Z" fill="currentColor" stroke="none" />
+    {on ? <path d="M15.8 9.2c1 1.7 1 3.9 0 5.6M19.2 6.2c2.3 3.6 2.3 8 0 11.6" /> : <path d="M16.4 9.3l5 5.4M21.4 9.3l-5 5.4" />}
+  </svg>
+)
 
-export const Chat = () => (
-  <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
-    <path {...line} d="M5 27l2-6a12 10.500 0 1 1 5 4.300z" />
-    <path {...line} d="M11.500 15h.1M16 15h.1M20.500 15h.1" strokeWidth={3.6} />
-  </svg>
-)
-export const Minus = () => (
-  <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path {...line} d="M5 12h14" /></svg>
-)
-export const Plus = () => (
-  <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path {...line} d="M5 12h14M12 5v14" /></svg>
-)
-/** Signs in the style of a care label: knob, message, bag at the door. */
-export const KnobSign = () => (
-  <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
-    <path {...line} d="M12 48a26 26 0 1 1 40 0" strokeDasharray="0.1 7.500" />
-    <circle {...line} cx="32" cy="34" r="16" />
-    <path {...line} d="M32 34l7-9" />
-  </svg>
-)
-export const ChatSign = () => (
-  <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
-    <path {...line} d="M9 55l4-12a24 21 0 1 1 10 8.500z" />
-    <path {...line} d="M22 27h21M22 36h13" />
-  </svg>
-)
-export const BagSign = () => (
-  <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
-    <path {...line} d="M14 24c-4 9-5 19-2 30h40c3-11 2-21-2-30z" />
-    <path {...line} d="M14 24c5-4 6-9 4-14M50 24c-5-4-6-9-4-14M18 10c9 4 19 4 28 0M14 24c11 5 25 5 36 0" />
-    <path {...line} d="M26 42c4-3 8 3 12 0" />
-  </svg>
-)
+/** Pictures for the three steps, drawn from the 3D of the page: npm run signs */
+export const SIGNS = { knob: 'kenop', chat: 'pesan', bag: 'keranjang' }

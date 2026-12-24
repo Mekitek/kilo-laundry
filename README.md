@@ -15,11 +15,14 @@ Tujuannya sederhana: calon pelanggan cepat paham layanannya, tahu cabang mana ya
 
 ## Fitur
 
+- **Antarmuka dari air.** Tidak ada kartu atau kotak. Laut menjadi dalam di tempat tulisan berdiri, dan naik turun seperti pasang bersama adegannya.
 - **Penghitung kilo di mesin cuci.** Putar kenop 3D, geser, tekan tombol, atau ketik beratnya. Pesan WhatsApp langsung tertulis.
 - **Dua cabang.** Status buka atau tutup selalu dihitung dengan waktu Bali (WITA), lengkap dengan alamat, WhatsApp, dan tautan Google Maps.
 - **Cari cabang terdekat.** Jarak dihitung di perangkat pengunjung. Lokasi tidak dikirim ke mana pun.
-- **Pemilih cabang.** Tidak ada pesan yang mengarah ke cabang yang tidak dipilih sendiri oleh pengunjung.
-- **Versi ringan.** Isi dan fitur sama, dengan gambar diam dari dunia 3D yang sama. Dipakai otomatis kalau perangkat tidak mendukung WebGL2, terlalu lambat, menghemat data, atau meminta gerakan dikurangi. Bisa diganti kapan saja.
+- **Pemilih cabang.** Halaman menyarankan cabang yang buka atau yang terdekat. Nama cabang selalu terlihat sebelum WhatsApp dibuka, dan pesan baru terkirim kalau pengunjung menekan kirim.
+- **Versi ringan.** Isi dan fitur sama, dengan gambar diam dari dunia 3D yang sama. Dipakai otomatis kalau perangkat tidak mendukung WebGL2, terlalu lambat, menghemat data, atau meminta gerakan dikurangi. Bisa diganti di bagian atas dan di kaki halaman.
+- **Suara laut.** Ombak di permukaan, putaran air di dalam tabung, gelembung di bawah laut. Ikut posisi halaman, dibuat langsung di browser tanpa berkas audio, dan mati sampai pengunjung menekan tombol Suara.
+- **Layar muat yang jujur.** Jendela ponsel menjadi pintu mesin cuci yang terisi air sesuai berkas yang sudah datang, lalu pengunjung menyelam lewat pintu itu.
 - **Bisa dipakai dengan keyboard** dan pembaca layar. Semua teks adalah HTML biasa, bukan gambar.
 
 Harga dan daftar layanan sengaja belum ditampilkan sampai pihak laundry mengonfirmasinya. Kalau sudah, cukup isi `src/data/services.ts`. Penghitung, layar mesin, dan pesan WhatsApp ikut menyesuaikan.
@@ -40,7 +43,9 @@ npm run dev
 | `npm run preview` | melihat hasil build |
 | `npm test` | menjalankan tes otomatis |
 | `npm run lint` | memeriksa gaya kode |
-| `npm run bake` | membuat ulang bentuk kain 3D (`public/models.kl`) |
+| `npm run bake` | membuat ulang bentuk 3D (`public/models.kl`, dan `public/models-hp.kl` yang lebih ringan untuk ponsel) |
+| `npm run signs` | memotret tanda cara pesan dan cucian di layar muat dari model 3D halaman ini (perlu `npm run dev` dan Microsoft Edge atau Chrome) |
+| `npm run door` | menggambar ulang layar muat (perlu Microsoft Edge atau Chrome) |
 | `npm run stills` | memotret ulang gambar versi ringan (perlu `npm run dev` dan Microsoft Edge atau Chrome) |
 
 ## Susunan kode
@@ -52,8 +57,10 @@ src/state      pesanan dan pilihan tampilan (3D atau ringan)
 src/trip       posisi gulir menjadi posisi perjalanan
 src/sections   isi halaman
 src/ui         tombol, menu, dan komponen kecil
+src/loader     layar muat, tampil sebelum berkas lain datang
+src/sound      suara laut yang dibuat di browser
 src/world      dunia 3D: laut, mesin, kain, kamera
-scripts        pembuat bentuk kain dan gambar diam
+scripts        pembuat bentuk 3D, gambar diam, dan gambar layar muat
 tests          tes otomatis
 ```
 

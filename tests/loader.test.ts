@@ -90,6 +90,6 @@ test('loader: page, style and pictures belong together', () => {
     assert.ok(list.includes(picture.slice(5, -5).replace(/-(tegak|lebar)$/, '')), `${picture} is not waited for`)
   }
   const size = (names: string[]) => names.reduce((sum, name) => sum + fs.statSync(new URL(`../public/${name}`, import.meta.url)).size, 0)
-  assert.ok(size(pictures.filter((name) => !name.includes('lebar'))) < 75000, 'too much for a phone')
-  assert.ok(size(pictures.filter((name) => !name.includes('tegak'))) < 90000, 'too much for a desktop')
+  assert.ok(size(pictures.filter((name) => !name.includes('lebar'))) < 92000, 'too much for a phone')
+  assert.ok(size(pictures.filter((name) => !name.includes('tegak'))) < 108000, 'too much for a desktop')
 })

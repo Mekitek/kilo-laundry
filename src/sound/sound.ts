@@ -24,6 +24,14 @@ export function followSea(read: () => number | null) {
   }
 }
 
+/** The visitor has used the button on this visit or an earlier one. Until then the button shows itself a little. */
+export const wasAsked = (() => {
+  try {
+    return localStorage.getItem(KEY) !== null
+  } catch {
+    return false
+  }
+})()
 function remember(value: boolean) {
   try {
     localStorage.setItem(KEY, value ? 'ya' : 'tidak')

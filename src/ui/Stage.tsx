@@ -13,11 +13,12 @@ import { useOrder } from '../state/order.ts'
 import { knobLive } from '../trip/progress.ts'
 import { onJump, tripProgress } from '../trip/trip.ts'
 import type { Free, Input, Level, World } from '../world/world.ts'
+import { createStandIn } from './standin.ts'
 import { Still } from './Still.tsx'
 
 /** Phones get lighter shapes: less to load and less to draw. */
 const MODELS: Record<Level, string> = { full: 'models.kl', phone: 'models-hp.kl' }
-const TOUCHABLE = 'a, button, input, select, label, summary, dialog, .kain'
+const TOUCHABLE = 'a, button, input, select, label, summary, dialog, .lembar, .rambu, .menu'
 const PIXELS_PER_KILO = 20
 type Load = typeof import('../world/world.ts')
 type Shapes = Awaited<ReturnType<Load['loadShapes']>>
@@ -37,9 +38,9 @@ const sharpness = (level: Level) => Math.min(devicePixelRatio, level === 'phone'
 function freeBeside(selector: string, w: number, h: number): Free {
   const card = document.querySelector<HTMLElement>(selector)
   if (!card) return { x: 0, y: 0, w: 1, h: 1 }
-  const box = card.getBoundingClientRect(), panel = card.parentElement!.getBoundingClientRect()
-  const left = box.left - panel.left, top = box.top - panel.top, right = left + box.width
-  if (w < 1000) { // card across the screen: free above it
+  // Its place on the panel, not where it is drawn: it may be on its way up or down.
+  const { offsetLeft: left, offsetTop: top, offsetWidth } = card, right = left + offsetWidth
+  if (offsetWidth > w * 0.6) { // card across the screen: free above it
     const free = Math.max(0.16, (top - 8) / h)
     return { x: 0, y: 1 - free, w: 1, h: free }
   }
@@ -47,8 +48,20 @@ function freeBeside(selector: string, w: number, h: number): Free {
   return { x: (from + to) / w - 1, y: 0, w: (to - from) / w, h: 1 }
 }
 
+/** A copy of the picture on the canvas. Must run right after it was drawn. It fades out when it is taken away. */
+function copyOf(canvas: HTMLCanvasElement) {
+  const copy = document.createElement('canvas')
+  copy.className = 'kanvas foto'
+  copy.width = canvas.width
+  copy.height = canvas.height
+  copy.getContext('2d')!.drawImage(canvas, 0, 0)
+  canvas.after(copy)
+  return { remove: () => void copy.animate({ opacity: [1, 0] }, 450).finished.finally(() => copy.remove()) }
+}
+
 export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => void }) {
   const holder = useRef<HTMLDivElement>(null)
+  const [standIn] = useState(createStandIn)
   const order = useOrder()
   const latest = useRef({ order, onFail, onLight })
   useEffect(() => {
@@ -78,7 +91,7 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
     const measure = () => {
       width = innerWidth
       height = canvas.clientHeight || innerHeight
-      world?.resize(width, height, dpr, { counter: freeBeside('#harga .kain', width, height), end: freeBeside('#selesai .kain', width, height) })
+      world?.resize(width, height, dpr, { counter: freeBeside('#harga .lembar', width, height), end: freeBeside('#selesai .lembar', width, height) })
       setTall(innerWidth / innerHeight < 0.85)
     }
     const at = (e: { clientX: number; clientY: number }) => [(e.clientX / width) * 2 - 1, 1 - (e.clientY / height) * 2] as const
@@ -179,7 +192,7 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
     }
 
     const loader = theLoader()
-    loader.show(() => latest.current.onLight())
+    if (standIn.empty()) loader.show(() => latest.current.onLight())
     const undoSea = followSea(() => world?.heave() ?? null)
     const undoJump = onJump(() => new Promise((done) => {
       if (!world) return done()
@@ -198,7 +211,7 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
     }))
     load(level).then(async ([code, shapes]) => {
       if (stopped) return
-      box.append(canvas)
+      box.prepend(canvas)
       canvas.addEventListener('webglcontextlost', lost)
       const made = await code.createWorld(canvas, shapes, level, innerWidth / innerHeight, (part) => theLoader().part(0.5 + part * 0.45), () => stopped)
       world = made
@@ -218,7 +231,9 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
       }
       p = tripProgress()
       frame = requestAnimationFrame(draw)
+      made.frame(time, 0.016, input(0))
       canvas.dataset.siap = 'ya'
+      standIn.arrive()
       loader.done()
     }).catch((error: unknown) => {
       if (stopped) return
@@ -228,7 +243,7 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
 
     const sizes = new ResizeObserver(() => void (newSize = true))
     sizes.observe(box)
-    for (const card of document.querySelectorAll('#harga .kain, #selesai .kain')) sizes.observe(card)
+    for (const card of document.querySelectorAll('#harga .lembar, #selesai .lembar')) sizes.observe(card)
     addEventListener('pointerdown', down)
     addEventListener('pointermove', move)
     addEventListener('pointerup', release)
@@ -249,10 +264,14 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
       canvas.removeEventListener('webglcontextlost', lost)
       document.body.style.cursor = ''
       delete document.body.dataset.putar
+      if (world && canvas.dataset.siap) {
+        world.frame(time, 0, input(0))
+        standIn.leave(copyOf(canvas))
+      }
       world?.dispose()
       canvas.remove()
     }
-  }, [level, tall])
+  }, [level, tall, standIn])
 
   return (
     <>

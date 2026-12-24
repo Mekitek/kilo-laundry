@@ -33,7 +33,7 @@ export const setAt = (p: number): Place => (p < CUTS[0] ? 'sea' : p < CUTS[1] ? 
 export const actAt = (p: number): 'toys' | 'shops' => (p < 4.5 ? 'toys' : 'shops')
 
 export const SHIRT_END = { x: 17.6, z: 1 }
-export const buoysFor = (aspect: number) => (aspect < 0.85 ? [{ x: -1.4, z: 2 }, { x: 4.6, z: 1 }] : aspect < 1.45 ? [{ x: -1.0, z: 0.5 }, { x: 4.6, z: -0.6 }] : [{ x: 0.35, z: 1.2 }, { x: 2.9, z: -1.9 }])
+export const buoysFor = (aspect: number) => (aspect < 0.85 ? [{ x: -1.4, z: 2 }, { x: 4.6, z: 1 }] : aspect < 1.45 ? [{ x: -1.0, z: 0.5 }, { x: 4.6, z: -0.6 }] : [{ x: 0.4, z: 1.2 }, { x: 2.5, z: -1.9 }])
 const FULL = 1.25, EMPTY = -0.2
 
 export function createRig(view: View) {
@@ -89,13 +89,15 @@ export function createRig(view: View) {
   set(4.845, { line: FULL })
   const [a, b] = buoys
   const near = tall ? 10.6 : 0
+  // A phone on its side has all its words on the right. The buoys stand beside them, a little further away.
+  const beside = !tall && view.end.x < -0.1
   set(4.86, tall
-    ? { lock: 0, sx: 0, sy: -0.06, px: a.x + 0.4, py: 2.6, pz: a.z + near, lx: a.x, ly: 1.1, lz: a.z, swell: 0.62, calm: 0.5, apart: 0, lift: 0, day: 0.3, blurFar: 0.35, lens: 0.5 }
-    : { lock: 0, sx: 0, sy: aspect < 1.45 ? 0.05 : -0.02, px: 1.2, py: 2.7, pz: 15.6, lx: 1.2, ly: 1.15, lz: 0, swell: 0.62, calm: 0.5, apart: 0, lift: 0, day: 0.3, blurFar: 0.35, lens: 0.5 })
+    ? { lock: 0, sx: 0.5, sy: 0.2, px: a.x + 0.4, py: 2.6, pz: a.z + near, lx: a.x, ly: 1.1, lz: a.z, swell: 0.62, calm: 0.5, apart: 0, lift: 0, day: 0.3, blurFar: 0.35, lens: 0.5 }
+    : { lock: 0, sx: beside ? view.end.x + 0.2 : 0, sy: aspect < 1.45 ? 0.05 : -0.02, px: 1.2, py: 2.7, pz: beside ? 20 : 15.6, lx: 1.2, ly: 1.15, lz: 0, swell: 0.62, calm: 0.5, apart: 0, lift: 0, day: 0.3, blurFar: 0.35, lens: 0.5 })
   set(4.885, { veil: 0 })
   move(4.89, 4.995, { line: EMPTY }, 'power1.out')
   move(4.95, 5.5, { day: 1 })
-  if (tall) move(5.16, 5.44, { px: b.x - 0.4, pz: b.z + near, lx: b.x, lz: b.z })
+  if (tall) move(5.16, 5.44, { px: b.x - 0.4, pz: b.z + near + 1.2 + Math.max(0, aspect - 0.53) * 15, lx: b.x, lz: b.z, sx: 0, sy: 0.3 })
   else move(5, 5.7, { px: 1.9, lx: 1.5 })
 
   // the clean shirt
