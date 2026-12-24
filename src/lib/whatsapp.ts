@@ -12,6 +12,9 @@ export function orderMessage({ shop, kilo, service }: { shop: Shop; kilo: number
   return lines.join('\n')
 }
 
+/** For things that are paid per piece. The visitor writes on where it ends. */
+export const pieceMessage = (shop: Pick<Shop, 'name'>) => `Halo ${shop.name}, saya mau laundry satuan.\nBarangnya: `
+
 /** Local number 0819-... becomes 62819..., the form WhatsApp needs. */
 export const waLink = (shop: Pick<Shop, 'phone'>, message: string) =>
   `https://wa.me/${shop.phone.replace(/\D/g, '').replace(/^0/, '62')}?text=${encodeURIComponent(message)}`

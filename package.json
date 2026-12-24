@@ -11,6 +11,7 @@
     "signs": "node scripts/signs.ts",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
+    "one-file": "node scripts/one-file.ts",
     "test": "node --test \"tests/*.test.ts\"",
     "lint": "oxlint src tests scripts"
   },

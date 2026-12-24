@@ -61,7 +61,7 @@ Diukur dengan browser yang diperlambat 6 kali. Ponsel mendapat bentuk 3D yang le
 
 ## Aturan yang dijaga
 
-- Hanya fakta yang bisa dicek. Harga, daftar layanan, dan cara pengeringan tidak ditulis sebelum dikonfirmasi pihak laundry.
+- Hanya fakta yang bisa dicek. Harga baru ditulis setelah tim mengirim rekaman daftar harga dari aplikasi pesanan toko. Yang tidak ada di sana, seperti berat minimum dan lama pengerjaan, tidak ditulis.
 - Tidak ada ulasan buatan. Hanya rating Google dengan tanggal dan tautan.
 - Harga promo lama dari 2022 tidak dipakai.
 

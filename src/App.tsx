@@ -10,6 +10,7 @@ import { useMode } from './state/mode.ts'
 import { keepPlace, startTrip } from './trip/trip.ts'
 import { Footer } from './ui/Footer.tsx'
 import { Menu, MenuWater } from './ui/Menu.tsx'
+import { PriceList } from './ui/PriceList.tsx'
 import { ShopPicker } from './ui/ShopPicker.tsx'
 import { Stage } from './ui/Stage.tsx'
 
@@ -40,6 +41,7 @@ export default function App() {
       <Footer switchLabel={mode === '3d' ? 'Pakai versi ringan' : 'Pakai versi 3D'} onSwitch={switchMode} />
       <Menu />
       <ShopPicker />
+      <PriceList />
     </div>
   )
 }

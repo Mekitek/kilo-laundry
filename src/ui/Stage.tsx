@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { SHOPS } from '../data/shops.ts'
+import { file } from '../lib/file.ts'
 import { createGuard, sharpFor } from '../lib/guard.ts'
 import { shopStatus } from '../lib/hours.ts'
 import { formatKilo, toKilo } from '../lib/kilo.ts'
@@ -25,7 +26,7 @@ type Shapes = Awaited<ReturnType<Load['loadShapes']>>
 /** Kept between mounts: switching to the light version and back does not load everything again. */
 const loading: Partial<Record<Level, Promise<[Load, Shapes]>>> = {}
 const load = (level: Level) => (loading[level] ??= Promise.all([
-  import('../world/world.ts').then(async (code) => [code, await code.loadShapes(import.meta.env.BASE_URL + MODELS[level], (part) => theLoader().part(0.1 + part * 0.4))] as [Load, Shapes]),
+  import('../world/world.ts').then(async (code) => [code, await code.loadShapes(file(MODELS[level]), (part) => theLoader().part(0.1 + part * 0.4))] as [Load, Shapes]),
   document.fonts.load('400 150px Getai', '0123456789,KG'),
 ]).then(([loaded]) => loaded, (error) => {
   delete loading[level]

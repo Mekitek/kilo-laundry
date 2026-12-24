@@ -1,8 +1,8 @@
-import { SERVICES } from '../data/services.ts'
+import { PIECES } from '../data/services.ts'
 import { SHOPS } from '../data/shops.ts'
 import { shopStatus } from '../lib/hours.ts'
 import { formatKilo } from '../lib/kilo.ts'
-import { estimate, formatRupiah } from '../lib/price.ts'
+import { estimate, formatRupiah, termsAt } from '../lib/price.ts'
 import { orderMessage, waLink } from '../lib/whatsapp.ts'
 import type { Mode } from '../state/decideMode.ts'
 import { useOrder } from '../state/order.ts'
@@ -13,7 +13,7 @@ import { Sheet } from '../ui/Sheet.tsx'
 import { Still } from '../ui/Still.tsx'
 
 export function Counter({ mode }: { mode: Mode }) {
-  const { kilo, service, setService, shop: shopId, setShop, suggested, now } = useOrder()
+  const { kilo, service, setListing, shop: shopId, setShop, suggested, now } = useOrder()
   const shop = SHOPS.find((s) => s.id === shopId)!
   const price = service && estimate(service, kilo, shopId)
   return (
@@ -22,13 +22,10 @@ export function Counter({ mode }: { mode: Mode }) {
         {mode === 'light' && <Still name="harga" />}
         <Sheet mode={mode} side="kanan" className="penghitung">
           <h2 id="harga-judul" tabIndex={-1} className="tajuk">{mode === '3d' ? 'Putar' : 'Geser'}, lihat kilonya.</h2>
-          {SERVICES.length > 1 && (
-            <label className="layanan">
-              <span className="sr-only">Layanan</span>
-              <select value={service?.id} onChange={(e) => setService(e.target.value)}>
-                {SERVICES.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-              </select>
-            </label>
+          {service && (
+            <button type="button" className="tombol t-garis layanan" aria-haspopup="dialog" onClick={() => setListing('kilo')}>
+              <span className="sr-only">Ganti layanan, sekarang </span><span>{service.name}</span> <b>{formatRupiah(termsAt(service, shopId).pricePerKilo)}/kg</b>
+            </button>
           )}
           <KiloControl>
             <div className="harga" aria-live="polite">
@@ -39,6 +36,7 @@ export function Counter({ mode }: { mode: Mode }) {
                 </>
               ) : <p className="belum">Harga lewat WhatsApp</p>}
             </div>
+            {PIECES.length > 0 && <button type="button" className="tautan satuan" aria-haspopup="dialog" onClick={() => setListing('piece')}>Harga satuan</button>}
           </KiloControl>
           <fieldset className="cabang-pilih">
             <legend className="sr-only">Pilih cabang</legend>

@@ -10,14 +10,15 @@ import { note, resumed } from './visit.ts'
 /** Sits above the 3D/light switch, so the chosen kilos survive a change of version. */
 export function OrderProvider({ children }: { children: ReactNode }) {
   const [rawKilo, setRawKilo] = useState(resumed.kilo ?? 5)
-  const [serviceId, setService] = useState(SERVICES[0]?.id)
+  const [serviceId, setService] = useState(resumed.service ?? SERVICES[0]?.id)
   const [picked, setShop] = useState<ShopId | null>(resumed.shop ?? null)
   const [here, setHere] = useState<LatLng | null>(null)
   const [locateState, setLocateState] = useState<LocateState>('idle')
   const [picking, setPicking] = useState(false)
+  const [listing, setListing] = useState<Order['listing']>(null)
   const [now, setNow] = useState(() => new Date())
 
-  useEffect(() => note({ kilo: rawKilo, shop: picked }), [rawKilo, picked])
+  useEffect(() => note({ kilo: rawKilo, shop: picked, service: serviceId }), [rawKilo, picked, serviceId])
   useEffect(() => {
     const tick = () => setNow(new Date())
     const timer = setInterval(tick, 20_000)
@@ -62,8 +63,10 @@ export function OrderProvider({ children }: { children: ReactNode }) {
       },
       picking,
       setPicking,
+      listing,
+      setListing,
     }
-  }, [rawKilo, serviceId, picked, here, locateState, picking, now])
+  }, [rawKilo, serviceId, picked, here, locateState, picking, listing, now])
 
   return <OrderContext value={order}>{children}</OrderContext>
 }

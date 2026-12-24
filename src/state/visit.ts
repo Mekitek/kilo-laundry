@@ -1,23 +1,25 @@
 // Phones close a tab in the background to save memory and load it again when somebody comes back from WhatsApp.
-// Place, kilos and shop are kept for that moment, in this tab only.
+// Place, kilos, service and shop are kept for that moment, in this tab only.
+import { SERVICES } from '../data/services.ts'
 import { SHOPS, type ShopId } from '../data/shops.ts'
 import { toKilo } from '../lib/kilo.ts'
 
 const KEY = 'kilo-laundry-kunjungan'
-export type Visit = { place: number; kilo: number; shop: ShopId | null }
+export type Visit = { place: number; kilo: number; shop: ShopId | null; service?: string }
 
 /** Takes only what makes sense from the stored text. */
-export function readVisit(text: string | null, shops: readonly string[]): Partial<Visit> {
+export function readVisit(text: string | null, shops: readonly string[], services: readonly string[] = []): Partial<Visit> {
   let stored: Record<string, unknown>
   try {
     stored = Object(JSON.parse(text ?? '{}'))
   } catch {
     return {}
   }
-  const visit: Partial<Visit> = {}, { place, kilo, shop } = stored
+  const visit: Partial<Visit> = {}, { place, kilo, shop, service } = stored
   if (typeof place === 'number' && place >= 0 && place <= 7) visit.place = place
   if (typeof kilo === 'number' && toKilo(kilo) === kilo) visit.kilo = kilo
   if (typeof shop === 'string' && shops.includes(shop)) visit.shop = shop as ShopId
+  if (typeof service === 'string' && services.includes(service)) visit.service = service
   return visit
 }
 
@@ -26,7 +28,7 @@ function resume(): Partial<Visit> {
   try {
     const [entry] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[]
     if (entry?.type === 'navigate' && !(document as { wasDiscarded?: boolean }).wasDiscarded) return {}
-    return readVisit(sessionStorage.getItem(KEY), SHOPS.map((s) => s.id))
+    return readVisit(sessionStorage.getItem(KEY), SHOPS.map((s) => s.id), SERVICES.map((s) => s.id))
   } catch {
     return {}
   }

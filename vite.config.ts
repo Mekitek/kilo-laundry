@@ -2,6 +2,7 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import fs from 'node:fs'
 import { defineConfig, type Plugin } from 'vite'
+import { withoutScript } from './src/lib/withoutScript.ts'
 
 /** Tells index.html the built names of the app and of the 3D code, so that they load at once and not one after the other. */
 const worldFirst: Plugin = {
@@ -28,8 +29,11 @@ const loaderFirst: Plugin = {
   },
 }
 
+/** Prices, hours and numbers as plain text, from the same data as the page. */
+const plainFacts: Plugin = { name: 'plain-facts', transformIndexHtml: (html) => html.replace('<!--fakta-->', withoutScript) }
+
 // base './' lets the same build run under /kilo-laundry/ on GitHub Pages and at any other address.
 export default defineConfig({
   base: './',
-  plugins: [react(), tailwindcss(), worldFirst, loaderFirst],
+  plugins: [react(), tailwindcss(), worldFirst, loaderFirst, plainFacts],
 })

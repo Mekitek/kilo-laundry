@@ -4,7 +4,7 @@ import { jumpTo, useTrip, type SceneId } from '../trip/trip.ts'
 import { Chat } from './icons.tsx'
 import { SoundButton } from './SoundButton.tsx'
 
-const LINKS: [id: SceneId, label: string, scene: number][] = [['harga', 'Harga', 3], ['layanan', 'Layanan', 4], ['cabang', 'Cabang', 5]]
+const LINKS: [id: SceneId, label: string, scene: number][] = [['harga', 'Harga', 3], ['layanan', 'Caranya', 4], ['cabang', 'Cabang', 5]]
 /** Pale foam in the drum, violet at sunset, blue everywhere else. */
 const waterAt = (p: number) => (p > 1.86 && p < 2.8 ? 'busa' : p > 5.75 ? 'senja' : 'laut')
 const jump = (id: SceneId) => (e: React.MouseEvent) => {

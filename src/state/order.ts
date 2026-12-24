@@ -18,6 +18,9 @@ export type Order = {
   /** Shop picker for the general WhatsApp buttons. */
   picking: boolean
   setPicking: (open: boolean) => void
+  /** The price list, opened at the prices per kilo or per piece. */
+  listing: 'kilo' | 'piece' | null
+  setListing: (part: 'kilo' | 'piece' | null) => void
 }
 export const OrderContext = createContext<Order | null>(null)
 export function useOrder(): Order {

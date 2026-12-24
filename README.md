@@ -17,15 +17,16 @@ Tujuannya sederhana: calon pelanggan cepat paham layanannya, tahu cabang mana ya
 
 - **Antarmuka dari air.** Tidak ada kartu atau kotak. Laut menjadi dalam di tempat tulisan berdiri, dan naik turun seperti pasang bersama adegannya.
 - **Penghitung kilo di mesin cuci.** Putar kenop 3D, geser, tekan tombol, atau ketik beratnya. Pesan WhatsApp langsung tertulis.
+- **Daftar harga lengkap.** Tujuh layanan kiloan dan sebelas harga satuan. Tekan satu layanan, penghitung dan layar mesin 3D langsung memakai harganya.
 - **Dua cabang.** Status buka atau tutup selalu dihitung dengan waktu Bali (WITA), lengkap dengan alamat, WhatsApp, dan tautan Google Maps.
 - **Cari cabang terdekat.** Jarak dihitung di perangkat pengunjung. Lokasi tidak dikirim ke mana pun.
 - **Pemilih cabang.** Halaman menyarankan cabang yang buka atau yang terdekat. Nama cabang selalu terlihat sebelum WhatsApp dibuka, dan pesan baru terkirim kalau pengunjung menekan kirim.
 - **Versi ringan.** Isi dan fitur sama, dengan gambar diam dari dunia 3D yang sama. Dipakai otomatis kalau perangkat tidak mendukung WebGL2, terlalu lambat, menghemat data, atau meminta gerakan dikurangi. Bisa diganti di bagian atas dan di kaki halaman.
 - **Suara laut.** Ombak di permukaan, putaran air di dalam tabung, gelembung di bawah laut. Ikut posisi halaman, dibuat langsung di browser tanpa berkas audio, dan mati sampai pengunjung menekan tombol Suara.
 - **Layar muat yang jujur.** Jendela ponsel menjadi pintu mesin cuci yang terisi air sesuai berkas yang sudah datang, lalu pengunjung menyelam lewat pintu itu.
-- **Bisa dipakai dengan keyboard** dan pembaca layar. Semua teks adalah HTML biasa, bukan gambar.
+- **Bisa dipakai dengan keyboard** dan pembaca layar. Semua teks adalah HTML biasa, bukan gambar. Tanpa JavaScript, harga, jam buka, dan nomor WhatsApp tetap terbaca.
 
-Harga dan daftar layanan sengaja belum ditampilkan sampai pihak laundry mengonfirmasinya. Kalau sudah, cukup isi `src/data/services.ts`. Penghitung, layar mesin, dan pesan WhatsApp ikut menyesuaikan.
+Harga berasal dari daftar harga di aplikasi pesanan toko, dibaca 24 Desember 2026. Semuanya ada di `src/data/services.ts`. Kalau berubah, cukup ganti di sana: penghitung, daftar harga, layar mesin, pesan WhatsApp, dan versi tanpa JavaScript ikut menyesuaikan.
 
 ## Menjalankan di komputer sendiri
 
@@ -41,6 +42,7 @@ npm run dev
 | `npm run dev` | menjalankan situs untuk pengembangan |
 | `npm run build` | membuat versi jadi di folder `dist` |
 | `npm run preview` | melihat hasil build |
+| `npm run one-file -- [alamat]` | membuat seluruh situs menjadi satu file HTML yang bisa dikirim dan dibuka tanpa server dan tanpa internet |
 | `npm test` | menjalankan tes otomatis |
 | `npm run lint` | memeriksa gaya kode |
 | `npm run bake` | membuat ulang bentuk 3D (`public/models.kl`, dan `public/models-hp.kl` yang lebih ringan untuk ponsel) |

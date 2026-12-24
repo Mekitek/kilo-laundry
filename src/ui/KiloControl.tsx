@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from 'react'
+import { file } from '../lib/file.ts'
 import { MAX_KILO, MIN_KILO, STEP_KILO, formatKilo, overMax, parseKilo, toKilo } from '../lib/kilo.ts'
 import { termsAt } from '../lib/price.ts'
 import { useOrder } from '../state/order.ts'
@@ -49,7 +50,7 @@ export function KiloControl({ children }: { children?: React.ReactNode }) {
             aria-valuetext={`${formatKilo(kilo)} kilo`} onChange={(e) => choose(Number(e.target.value))}
             // A thumb that scrolls the page may start on the ruler. The browser then takes it away, and the weight goes back.
             onPointerDown={() => (before.current = kilo)} onPointerCancel={() => choose(before.current)} />
-          <img src={`${import.meta.env.BASE_URL}tanda/geser.webp`} alt="" width="48" height="48" />
+          <img src={file('tanda/geser.webp')} alt="" width="48" height="48" />
         </div>
         <button type="button" className="tombol t-garis bulat" aria-label="Tambah setengah kilo" aria-disabled={kilo >= MAX_KILO} onClick={() => choose(Math.min(MAX_KILO, kilo + STEP_KILO))}><Plus /></button>
       </div>
