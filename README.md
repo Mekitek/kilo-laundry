@@ -3,7 +3,7 @@
 Landing page 3D untuk **Kilo Laundry**, usaha laundry UMKM di Denpasar, Bali, dengan dua cabang.
 Dibuat untuk lomba **VibeIT 2026: Vibe Coding Landing Page UMKM**, Informatics Expo UII 2026.
 
-![Mesin cuci, baju, dan keranjang mengapung di laut](public/stills/beranda-lebar.webp)
+![Mesin cuci, baju, dan keranjang mengapung di laut](docs/gambar/beranda.webp)
 
 **Situs:** menyusul setelah dipublikasikan.
 
@@ -22,7 +22,7 @@ Tujuannya sederhana: calon pelanggan cepat paham layanannya, tahu cabang mana ya
 - **Dua cabang.** Status buka atau tutup selalu dihitung dengan waktu Bali (WITA), lengkap dengan alamat, WhatsApp, dan tautan Google Maps.
 - **Cari cabang terdekat.** Jarak dihitung di perangkat pengunjung. Lokasi tidak dikirim ke mana pun.
 - **Pemilih cabang.** Halaman menyarankan cabang yang buka atau yang terdekat. Nama cabang selalu terlihat sebelum WhatsApp dibuka, dan pesan baru terkirim kalau pengunjung menekan kirim.
-- **Versi ringan.** Isi dan fitur sama, dengan gambar diam dari dunia 3D yang sama. Dipakai otomatis kalau perangkat tidak mendukung WebGL2, terlalu lambat, menghemat data, atau meminta gerakan dikurangi. Bisa diganti di bagian atas dan di kaki halaman.
+- **Selalu 3D.** Setiap pengunjung melihat dunia 3D yang sama. Ponsel mendapat bentuk yang lebih sederhana. Perangkat lambat mendapat gambar yang lebih lembut, bukan gambar diam. Kalau 3D berhenti di tengah jalan, dunianya dibuat ulang di tempat yang sama. Browser yang tidak bisa menampilkan 3D sama sekali tetap mendapat alamat, jam buka, dan tombol WhatsApp kedua cabang.
 - **Tombol Kembali yang ikut bercerita.** Memilih menu membuat air naik menutup adegan lama. Tombol Kembali di browser membuat air turun lagi, dan pengunjung kembali ke titik yang sama persis dengan kilo yang sama.
 - **Judul dari air.** Nama dan judul besar bisa diaduk dengan mouse atau jari. Hurufnya membengkok dan bening sebentar, lalu pulih. Untuk pembaca layar judulnya tetap teks biasa.
 - **Kartu cabang di tali jemuran.** Kartunya dijepit di tali antara dua pelampung dan berayun pelan. Tombolnya terisi air saat disentuh.
@@ -52,21 +52,20 @@ npm run dev
 | `npm run bake` | membuat ulang bentuk 3D (`public/models.kl`, dan `public/models-hp.kl` yang lebih ringan untuk ponsel) |
 | `npm run signs` | memotret tanda cara pesan dan cucian di layar muat dari model 3D halaman ini (perlu `npm run dev` dan Microsoft Edge atau Chrome) |
 | `npm run door` | menggambar ulang layar muat (perlu Microsoft Edge atau Chrome) |
-| `npm run stills` | memotret ulang gambar versi ringan (perlu `npm run dev` dan Microsoft Edge atau Chrome) |
 
 ## Susunan kode
 
 ```
 src/data       fakta cabang, layanan, dan harga: satu-satunya tempat untuk mengubahnya
 src/lib        logika murni: kilo, harga, jam buka, jarak, pesan WhatsApp
-src/state      pesanan dan pilihan tampilan (3D atau ringan)
+src/state      pesanan, dan tempat terakhir pengunjung
 src/trip       gulir yang meluncur, posisi perjalanan, kapan tulisan muncul
 src/sections   isi halaman
 src/ui         tombol, menu, dan komponen kecil
 src/loader     layar muat, tampil sebelum berkas lain datang
 src/sound      suara laut yang dibuat di browser dan bunyi tombol
 src/world      dunia 3D: laut, mesin, kain, kamera
-scripts        pembuat bentuk 3D, gambar diam, dan gambar layar muat
+scripts        pembuat bentuk 3D, gambar tanda, dan gambar layar muat
 tests          tes otomatis
 ```
 

@@ -120,12 +120,18 @@ Tim mengirim rekaman sebuah situs pemenang penghargaan dan meminta AI menganalis
 - **Tulisan datang terlalu cepat.** Judul adegan baru sudah terlihat sebelum airnya lewat. Sekarang tulisannya menunggu air.
 - **Kecepatan.** Diukur bergantian dengan versi sebelumnya di GTX 750 Ti: 100 gambar per detik di 1035 x 940 dan 50 di 1920 x 1080, sama seperti sebelumnya, juga saat judul diaduk dan kartu berayun.
 
+## Hanya 3D
+
+- **Keputusan tim.** Awalnya ada versi ringan dengan gambar diam, untuk perangkat lambat dan pengunjung yang meminta gerakan dikurangi. Tim memutuskan halaman ini hanya punya satu wajah: 3D. Versi ringan, tautannya, dan sebelas gambar diamnya dihapus.
+- **Pertanyaan yang muncul.** Apa yang terjadi kalau 3D gagal? Sekarang dunia yang berhenti dibuat ulang di tempat yang sama, lalu dengan bentuk yang lebih sederhana. Perangkat yang sangat lambat mendapat gambar yang lebih lembut. Browser tanpa 3D mendapat satu kartu kecil dengan kedua cabang dan tombol WhatsApp. Semuanya dicoba dengan sengaja: chip grafis dimatikan, berkas dihilangkan, dan gambar diperlambat.
+- **Halaman yang diterjemahkan.** Saat menguji, halaman ternyata hilang seluruhnya kalau browser menerjemahkannya lalu pengunjung menekan "Cari yang terdekat". Penyebabnya: browser membungkus setiap teks, dan React tidak bisa lagi menghapus kata "disarankan". Turis di Bali sering memakai terjemahan, jadi setiap teks yang bisa berubah sekarang punya elemen sendiri. Judul di dalam 3D juga ikut diterjemahkan.
+
 ## Yang salah dan cara memperbaikinya
 
 - **Lisensi huruf.** AI awalnya mencatat DT Strait Sans sebagai huruf berlisensi terbuka. Saat diperiksa ulang ke situs pembuatnya sebelum rilis, ternyata lisensinya komersial. Huruf itu dihapus dari kode dan dari riwayat Git, dan tidak pernah dipublikasikan.
 - **Baju berotot.** Lipatan kain pada baju 3D pertama terlihat seperti otot perut. Arah lipatannya dibuat ulang dari lubang lengan dan dibedakan kiri dan kanan.
 - **Busa seperti batu.** Busa yang menutup layar terlihat seperti batu abu-abu. Bentuknya dibuat bulat dengan bayangan biru muda.
-- **Lompat halaman.** Saat 3D berhenti di tengah jalan, versi ringan muncul di bagian yang salah. Sekarang pengunjung tetap di bagian yang sama dan pilihan kilonya tidak hilang. Perhitungan posisinya punya tes otomatis, perpindahannya dicek langsung di browser.
+- **Lompat halaman.** Saat 3D berhenti di tengah jalan, halaman muncul lagi di bagian yang salah. Sekarang pengunjung tetap di bagian yang sama dan pilihan kilonya tidak hilang. Perhitungan posisinya punya tes otomatis, perpindahannya dicek langsung di browser.
 - **Judul sulit dibaca.** Judul putih di bawah air hilang di pantulan cahaya, jadi diberi bayangan biru tua.
 - **Layar muat.** Versi pertama menumpuk di atas mesin dan tombol, angkanya melompat dari 5 ke 74 ke 100, lalu membeku. Tim menolaknya. Penyebabnya diukur dengan browser yang diperlambat 6 kali: pembuatan dunia 3D menahan halaman 2 detik sekaligus. Pekerjaan itu dipecah menjadi 18 langkah, dan layar muat dibuat baru dari gambar yang tetap bergerak walau halaman sibuk. Percobaan kedua memakai gambar SVG langsung dan butuh lebih dari 1,4 detik untuk muncul, jadi gambarnya dijadikan berkas WebP kecil. Cucian di balik pintunya dipotret dari model 3D yang sama.
 - **Tablet.** Kartu cabang menutupi pelampung. Tablet sekarang memakai tata letak ponsel.
@@ -139,8 +145,8 @@ Tim mengirim rekaman sebuah situs pemenang penghargaan dan meminta AI menganalis
 ## Pengujian
 
 - Tes otomatis untuk jam buka (termasuk tengah malam, hari Sabtu, dan pengunjung dari zona waktu lain), pembacaan berat dan harga, jarak, pesan WhatsApp, posisi perjalanan, luncuran gulir, giliran tulisan, dan kenop.
-- Halaman difoto di ukuran ponsel kecil, ponsel, ponsel miring, tablet, dan desktop, dalam versi 3D dan ringan.
+- Halaman difoto di ukuran ponsel kecil, ponsel, ponsel miring, tablet, dan desktop.
 - Kecepatan di komputer dengan kartu grafis GTX 750 Ti: 48 sampai 100 fps di 1920 x 1080, dan 90 sampai 100 fps di ukuran ponsel.
-- Kunjungan pertama (diukur 24 Desember 2026 pada build akhir): versi 3D sekitar 0,85 MB di ponsel dan 1,3 MB di desktop, versi ringan sekitar 0,35 MB, atau 0,48 MB kalau digulir sampai bawah.
+- Kunjungan pertama (diukur 24 Desember 2026 pada build akhir): sekitar 0,85 MB di ponsel dan 1,3 MB di desktop.
 - Dua agen penguji mencoba halaman sebagai pengunjung dan membaca kodenya. Semua temuan diulang dulu di browser, baru diperbaiki. Contohnya: jempol yang menggulir di atas mistar tidak lagi mengubah berat, berat yang diketik langsung masuk ke pesan WhatsApp, keyboard ponsel tidak lagi memindahkan pengunjung ke adegan lain, dan halaman yang dimuat ulang kembali ke tempat dan kilo yang sama.
 - Uji di ponsel sungguhan: menunggu tim.

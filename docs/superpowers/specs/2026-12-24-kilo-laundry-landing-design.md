@@ -14,7 +14,7 @@ It is also an entry for VibeIT 2026 (Landing Page Vibe Coding, Informatika UII).
 | Functionality: features, navigation, interaction | 25% | price counter, shop status, nearest shop, WhatsApp order, menu |
 | Creativity and added value | 25% | one sea trip in 3D; the washing machine is the price counter |
 | Use of AI in the process | 20% | process log in the repo (section 11) |
-| UI/UX, consistency, responsiveness | 15% | one 3D style, phone first, light version |
+| UI/UX, consistency, responsiveness | 15% | one 3D style, phone first |
 | Theme fit and clear purpose | 15% | a real UMKM, one clear action |
 
 ## 2. Goals, non-goals, anti-goals
@@ -30,7 +30,7 @@ Anti-goals: beautiful but slow; any unconfirmed fact shown as true; looking like
 
 ## 3. Approaches
 
-- **One sea trip (decided).** The whole page is one 3D world and scrolling moves the camera through it. Most memorable. Costs more work and needs a good light version.
+- **One sea trip (decided).** The whole page is one 3D world and scrolling moves the camera through it. Most memorable. Costs more work.
 - 3D hero, normal page below. Safer and faster, but forgettable after the first screen.
 - Separate 3D scene per section. Many ideas, but heavy on phones and it breaks the story.
 
@@ -40,7 +40,7 @@ Look: **B, glossy toy with the blue sea (decided).** Source: `mockups/hero-looks
 
 All text below is real HTML on top of the 3D canvas, never drawn inside it. Page language is Indonesian (call). Final wording is the builder's, in short friendly Indonesian.
 
-0. **Loading.** A washing machine door fills with water as files load. A link "Versi ringan" is there from the first moment.
+0. **Loading.** A washing machine door fills with water as files load.
 1. **Hero.** Look B: machine, shirt and basket float on the waving sea. The logo of the shop, small and without its letters, stands top left with the name beside it as text, both equally high, so that the view stays free, buttons "Pesan lewat WhatsApp" and "Hitung harga". Touching the sea sends rings across the water. The logo bobs a little, as if it floats.
 2. **Dive.** The machine leans back a little first, the door opens, the camera goes through it and water fills the screen.
 3. **Inside the drum.** Message: "Satu mesin, satu customer." One customer's clothes tumble as the visitor scrolls, never mixed with others.
@@ -88,12 +88,14 @@ A fixed menu always offers: Harga, Layanan, Cabang, and the WhatsApp button. Men
 - Instagram: https://www.instagram.com/kilolaundrydenpasar/
 
 ### 5.3 Phone version of the 3D
-The mockup is heavy: it draws the scene twice a frame, with a large shadow map, 4x smoothing and a blur chain. So a cheaper phone level is built from day one, not at the end (call): scene drawn once, small shadow map or painted shadows, no blur chain, fewer foam balls and bubbles, simpler sea mesh. Colors, shapes and motion stay the same. The page starts on this level on phones, and moves up only if there is speed to spare. If even this is too slow, the light version takes over.
+The mockup is heavy: it draws the scene twice a frame, with a large shadow map, 4x smoothing and a blur chain. So a cheaper phone level is built from day one, not at the end (call): scene drawn once, small shadow map or painted shadows, no blur chain, fewer foam balls and bubbles, simpler sea mesh. Colors, shapes and motion stay the same. The page starts on this level on phones, and moves up only if there is speed to spare. If even this is too slow, it stays 3D and gets softer.
 
-### 5.4 Light version
-- Same text, same features, still pictures from our own 3D scenes in place of live 3D.
-- Used when: the visitor picks it, the phone has no WebGL2, "reduce motion" or data saver is on, or 3D stays under 24 frames a second after sharpness was already lowered.
-- The visitor can switch both ways at any time and does not lose the chosen kilos.
+### 5.4 Only 3D (user, 24 December)
+- "The landing page MUST only have 3D view." The light version, its links and its still pictures are gone. This replaces the earlier plan.
+- Everybody gets 3D, also with "reduce motion" (softer motion) and data saver.
+- Too slow: simpler shapes, then a softer picture, never a still one.
+- The world stops (graphics chip taken away, error at the start): the loading door shows, and the world is built again at the same place, first the same, then lighter. After four stops in a minute, or without WebGL2: one glass card with both shops, opening times, WhatsApp and a button to load again (call).
+- A file does not arrive: the button "Coba muat ulang" on the loading door.
 
 ## 6. Ideas taken from the reels
 
@@ -110,7 +112,7 @@ The mockup is heavy: it draws the scene twice a frame, with a large shadow map, 
 - Headlines: DT Getai Grotesk Display. From Death of Typography, SIL Open Font License, credited in the footer and README. Text: an open-licensed font, still to choose. Correction: DT Strait Sans was named here first, but it has a commercial license, so it is not used. Files are kept in the repo, not linked from their site.
 - Getai is only for the name, the titles of scenes and shops, and the big kilos (user, 24 December). Buttons, menu, prices and small titles are thin, in the font of the device.
 - Clear glass (user, 24 December: "I consider Glass UI more than bold UI"): white at 62 to 36 %, blur 20 px, a hairline, a soft shadow, dark words. In deep water the glass is blue and thin and the words are light. The menu is one pill of the same glass. One yellow button is the next step, all others are glass.
-- Liquid glass (user, 24 December, with a picture): the 3D canvas bends and blurs what lies behind menu, buttons and cards; CSS draws tint, bright rim and shadow. Menu and buttons bend strongly, cards have the same rim and a calmer middle. Words follow the scene: dark on sky and sea, white under water. The menu has drawn icons and a dark pill that slides to the open part. This replaces the clear glass above; the light version uses the blur of the browser.
+- Liquid glass (user, 24 December, with a picture): the 3D canvas bends and blurs what lies behind menu, buttons and cards; CSS draws tint, bright rim and shadow. Menu and buttons bend strongly, cards have the same rim and a calmer middle. Words follow the scene: dark on sky and sea, white under water. The menu has drawn icons and a dark pill that slides to the open part.
 - Water under the hand (user, 24 December, with two recordings): every click makes a ring that runs to its end, however many clicks follow (`src/world/touch.ts`, drawn into one texture by `src/world/rings.ts`). The mouse makes no rings, only one soft hollow that glides after it. The sea runs at 0.55 of its first speed, at 0.22 when the system asks for calm; rings keep their own time. On screens above 86 Hz that keep missing beats every second beat is drawn (`src/lib/pace.ts`), so pictures come evenly; every beat is tried again after 6 s, then more and more rarely. Ring and hollow sit where the line of sight meets the waves (`seaUnder` in `src/world/sea.ts`).
 - Sound (user, 24 December): on from the first visit, which in most browsers means from the first tap, click or key. Sea at a third of its first loudness. Five water drops for buttons, made with ElevenLabs, free plan: non-commercial, with credit.
 - Water words (user, 24 December, after a recording of a site of the year): the name with its logo and the titles that stand on the sea are drawn in the canvas. The mouse, a tap or a swipe stirs them: they bend, turn to glass where they were touched, and heal in about a second and a half. They stay real text for screen readers and search, and come back as plain text when the canvas is too coarse. Titles on cards, small text and buttons stand still. Other ways looked at: thick 3D letters (heavier, harder to read on the busy sea), both.
@@ -146,11 +148,11 @@ Reviews: only the Google rating with date and link. No reviewer names or photos.
 - `docs/proses-ai.md`: how AI was used, what the team decided, what went wrong and how it was solved. It includes the looks that were tried and why one was rejected ("objects look like paper").
 - Team's own work: poster, video of 3 to 5 minutes, statement letter, team names and photos.
 - Freeze the page on 29 December, video and poster on 30 December, hand in on 31 December in the morning.
-- Build order: features and light version first, then the 3D trip scene by scene. If time runs out, scenes 3 and 5 become simpler, never the features.
+- Build order: features first, then the 3D trip scene by scene. If time runs out, scenes 3 and 5 become simpler, never the features.
 
 ## 12. Done means
 
-1. All features work on phone and desktop, in 3D and in the light version.
+1. All features work on phone and desktop, in 3D.
 2. Automatic tests cover: open and closed times (also around midnight, Saturday, and from another time zone), price and kilo reading, distance, WhatsApp message.
 3. Whole page can be used with the keyboard, and text can be read by a screen reader.
 4. Tested on at least one real Android phone by the team.
