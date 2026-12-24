@@ -110,7 +110,7 @@ The mockup is heavy: it draws the scene twice a frame, with a large shadow map, 
 - Vite, React, TypeScript, Tailwind, Three.js for the world, GSAP for scroll and camera, Motion for buttons and numbers, one Magic UI part where it helps (the count-up). p5.js is left out: it does the same job as Three.js and slows phones (call).
 - No server. Everything is static and hosted on GitHub Pages from the public repo `Mekitek/kilo-laundry` (call).
 - Text and features load first, 3D after. The page is usable before 3D is ready.
-- Limits: at least 30 frames a second on a mid-range Android phone at reduced sharpness; first text within 2.5 seconds on 4G; under 3 MB for the first visit.
+- Limits: at least 30 frames a second on a mid-range Android phone at no less than 1.2 dots per CSS pixel; first text within 2.5 seconds on 4G; under 3 MB for the first visit.
 
 ## 9. Must not look like a template
 

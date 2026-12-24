@@ -5,7 +5,14 @@ import { SEA_GLSL } from './sea.ts'
 const THINGS_GLSL = /* glsl */ `
 uniform mat4 uInv[3]; uniform vec4 uA[3], uB[3]; uniform vec3 uAh[3], uBh[3], uTint[3]; uniform vec4 uZone;
 float rbox(vec3 p, vec3 b, float r){ vec3 q = abs(p)-b+r; return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r; }
-float sdAll(vec3 w){ float d = 1e3; for (int i=0;i<3;i++){ vec3 p=(uInv[i]*vec4(w,1.)).xyz; d=min(d, min(rbox(p-uA[i].xyz, uAh[i], uA[i].w), rbox(p-uB[i].xyz, uBh[i], uB[i].w))); } return d; }`
+float sdThing(int i, vec3 p){ return min(rbox(p-uA[i].xyz, uAh[i], uA[i].w), rbox(p-uB[i].xyz, uBh[i], uB[i].w)); }
+// The point as each thing sees it. Steps from there are cheap: only the way is turned, once.
+vec3 gAt[3], gSun[3];
+void seen(vec3 w){ for (int i=0;i<3;i++){ gAt[i]=(uInv[i]*vec4(w,1.)).xyz; gSun[i]=mat3(uInv[i])*uSun; } }
+float sdHere(){ float d=1e3; for (int i=0;i<3;i++) d=min(d, sdThing(i, gAt[i])); return d; }
+float sdBeside(int axis, float e){ float d=1e3; for (int i=0;i<3;i++) d=min(d, sdThing(i, gAt[i]+uInv[i][axis].xyz*e)); return d; }
+float sdToSun(float t){ float d=1e3; for (int i=0;i<3;i++) d=min(d, sdThing(i, gAt[i]+gSun[i]*t)); return d; }
+float sdAll(vec3 w){ float d=1e3; for (int i=0;i<3;i++) d=min(d, sdThing(i, (uInv[i]*vec4(w,1.)).xyz)); return d; }`
 
 export const WATER_VERT = /* glsl */ `
 ${SEA_GLSL}
@@ -40,7 +47,8 @@ void main(){
   vec3 toCam = cameraPosition - vW; float dist = length(toCam); vec3 V = toCam/dist;
   float nearK = 1.0 - smoothstep(9.0, 30.0, dist);
   bool near = max(abs(vW.x-uZone.x)-uZone.z, abs(vW.z-uZone.y)-uZone.w) < 0.0; // close to something that floats
-  float d = near ? min(sdAll(vW), 4.0) : 4.0;
+  float d = 4.0;
+  if (near) { seen(vW); d = min(sdHere(), 4.0); }
 
   // slow ripples, rings that leave the things, rings where the sea was touched
   vec2 rp = texture2D(tRipple, vW.xz*0.075 + uTime*vec2(.012,.009)).rg*0.85 + texture2D(tRipple, vW.xz*0.19 - uTime*vec2(.017,-.013)).rg*0.28;
@@ -49,7 +57,7 @@ void main(){
     #ifdef PHONE
       grad = normalize(vec2(dFdx(d)*dFdx(vW.x)+dFdy(d)*dFdy(vW.x), dFdx(d)*dFdx(vW.z)+dFdy(d)*dFdy(vW.z))+1e-6);
     #else
-      float e=.04; grad = normalize(vec2(sdAll(vW+vec3(e,0,0))-d, sdAll(vW+vec3(0,0,e))-d)+1e-5);
+      float e=.04; grad = normalize(vec2(sdBeside(0,e)-d, sdBeside(2,e)-d)+1e-5);
     #endif
   }
   float ring = cos(d*9.0 - uTime*2.4)*exp(-d*1.5)*smoothstep(0.0,0.25,d)*0.26;
@@ -92,9 +100,9 @@ void main(){
   if (near) {
     float t = 0.08, m = 1.0;
     #ifdef PHONE
-      for (int i=0;i<4;i++){ float h = sdAll(vW + uSun*t); m = min(m, h/(t*0.50+0.06)); t += clamp(h*1.6, 0.3, 1.4); if (m < 0.0) break; }
+      for (int i=0;i<4;i++){ float h = sdToSun(t); m = min(m, h/(t*0.50+0.06)); t += clamp(h*1.6, 0.3, 1.4); if (m < 0.0) break; }
     #else
-      for (int i=0;i<9;i++){ float h = sdAll(vW + uSun*t); m = min(m, h/(t*0.50+0.06)); t += clamp(h, 0.12, 0.8); if (m < 0.0) break; }
+      for (int i=0;i<6;i++){ float h = sdToSun(t); m = min(m, h/(t*0.50+0.06)); t += clamp(h*1.25, 0.2, 1.1); if (m < 0.0) break; }
     #endif
     sh = smoothstep(-0.15, 1.0, m); ao = smoothstep(-0.05, 0.85, d);
   }

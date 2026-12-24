@@ -53,6 +53,22 @@ AI sempat memilih dan membangun C lebih dulu. Dua dari tiga penilai menyebut lem
 
 Diukur dengan browser yang diperlambat 6 kali. Ponsel mendapat bentuk 3D yang lebih sederhana, bayangan yang dihitung setiap dua gambar, dan ketajaman yang dipilih sebelum adegan tampil. Hasilnya naik dari sekitar 39 menjadi 68 gambar per detik. Kalau perangkat tetap terlalu lambat, dunia 3D dibuat ulang dengan versi lebih ringan sementara gambar terakhirnya tetap terlihat.
 
+## Dibandingkan dengan igloo.inc
+
+Tim melihat gambar 3D kami kotak-kotak, sedangkan igloo.inc tetap tajam. AI mengukur kedua situs di komputer yang sama (GTX 750 Ti, 24 Desember 2026), lalu mencari sebabnya satu per satu. Yang dipelajari hanya cara kerjanya, tidak ada kode atau gambar yang diambil.
+
+| | igloo.inc | Kami, sebelum | Kami, sesudah |
+| --- | --- | --- | --- |
+| Titik gambar per piksel CSS, ponsel 412 x 915 | 1,5 | 1,6, atau 1,2 kalau prosesornya lambat | 2,25 |
+| Gambar per detik, desktop 1440 x 810 | 100 | 43 | 67 |
+| Ukuran gambar 3D di layar 1920 x 1080 | tidak diukur | 1574 x 885, lalu direntangkan | 1920 x 1080 |
+| Segitiga per gambar, desktop | 48 ribu | 1,06 juta | 0,78 juta |
+
+- **Sebab pertama: aturan yang salah.** Waktu prosesor dan waktu kartu grafis dijumlahkan, padahal keduanya bekerja bersamaan. Ponsel dengan prosesor lambat jadi mendapat gambar kabur walau kartu grafisnya menganggur. Kesalahan ini terulang di browser yang diperlambat 6 kali, lalu dikunci dengan tes.
+- **Sebab kedua: air terlalu mahal.** Igloo.inc hemat sejak awal, jadi tidak perlu mengecilkan gambar. Hitungan bayangan di air kami disusun ulang, jaring ombaknya dibuat lebih renggang, dan peta bayangan dikecilkan. Biaya per titik turun sekitar setengahnya, tampilannya sama.
+- **Aturan baru.** Di komputer gambar 3D tidak pernah lebih kasar dari layar biasa. Kalau terlalu berat, efeknya yang diringankan. Kalau lancar, ketajamannya naik sendiri, dan turun lagi kalau ternyata jadi tersendat.
+- **Detail.** Tulisan di layar mesin dibuat lebih besar dan tajam, kerah baju diwarnai per titik, kaus mendapat tekstur rajut halus, dan busanya tidak lagi bulat sempurna. Tekstur rajut pertama terlalu kasar dan justru terlihat kotak-kotak, jadi dibuat ulang.
+
 ## Yang salah dan cara memperbaikinya
 
 - **Lisensi huruf.** AI awalnya mencatat DT Strait Sans sebagai huruf berlisensi terbuka. Saat diperiksa ulang ke situs pembuatnya sebelum rilis, ternyata lisensinya komersial. Huruf itu dihapus dari kode dan dari riwayat Git, dan tidak pernah dipublikasikan.
@@ -73,7 +89,7 @@ Diukur dengan browser yang diperlambat 6 kali. Ponsel mendapat bentuk 3D yang le
 
 - Tes otomatis untuk jam buka (termasuk tengah malam, hari Sabtu, dan pengunjung dari zona waktu lain), pembacaan berat dan harga, jarak, pesan WhatsApp, posisi perjalanan, dan kenop.
 - Halaman difoto di ukuran ponsel kecil, ponsel, ponsel miring, tablet, dan desktop, dalam versi 3D dan ringan.
-- Kecepatan di komputer dengan kartu grafis GTX 750 Ti: sekitar 48 sampai 100 fps pada tampilan desktop.
+- Kecepatan di komputer dengan kartu grafis GTX 750 Ti: 48 sampai 100 fps di 1920 x 1080, dan 90 sampai 100 fps di ukuran ponsel.
 - Kunjungan pertama (diukur 24 Desember 2026 pada build akhir): versi 3D sekitar 0,85 MB di ponsel dan 1,3 MB di desktop, versi ringan sekitar 0,35 MB, atau 0,48 MB kalau digulir sampai bawah.
 - Dua agen penguji mencoba halaman sebagai pengunjung dan membaca kodenya. Semua temuan diulang dulu di browser, baru diperbaiki. Contohnya: jempol yang menggulir di atas mistar tidak lagi mengubah berat, berat yang diketik langsung masuk ke pesan WhatsApp, keyboard ponsel tidak lagi memindahkan pengunjung ke adegan lain, dan halaman yang dimuat ulang kembali ke tempat dan kilo yang sama.
 - Uji di ponsel sungguhan: menunggu tim.

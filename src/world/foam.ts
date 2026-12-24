@@ -18,7 +18,7 @@ export const foamMaterial = ({ toy }: Materials, { level }: Engine) =>
   toy(new THREE.MeshPhysicalMaterial({
     color: '#fbf6f3', roughness: 0.38,
     ...(level === 'full' ? { clearcoat: 0.8, clearcoatRoughness: 0.2, iridescence: 0.55, iridescenceIOR: 1.35, iridescenceThicknessMinimum: 160, iridescenceThicknessMaximum: 420 } : {}),
-  }), { rim: '#e4e6ff', rimPower: 0.1, gloss: 0.6 })
+  }), { rim: '#e4e6ff', rimPower: 0.1, gloss: 0.6, fuzz: 0.45 })
 
 type Ball = { on: THREE.Object3D | null; x: number; y: number; z: number; r: number; up: number; phase: number }
 const matrix = new THREE.Matrix4(), place = new THREE.Vector3(), still = new THREE.Quaternion(), size = new THREE.Vector3()
@@ -61,7 +61,7 @@ export class Foam {
     return this
   }
   build({ keep, level }: Engine, material: THREE.Material) {
-    this.mesh = keep(new THREE.InstancedMesh(keep(ball(level === 'full' ? 3 : 2)), material, this.balls.length))
+    this.mesh = keep(new THREE.InstancedMesh(keep(ball(2)), material, this.balls.length))
     this.mesh.castShadow = level === 'full'
     this.mesh.receiveShadow = true
     this.mesh.frustumCulled = false

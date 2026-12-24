@@ -20,10 +20,37 @@ type Look = {
   /** 1 = lines across the short ends of a folded towel, 2 = lines near the lower end. */
   stripe?: 0 | 1 | 2
   fuzz?: number
+  /** Threads that show when the camera is close: stitches of a shirt or loops of a towel. */
+  thread?: 'knit' | 'loops'
+  /** Darker collar of the shirt. */
+  collar?: boolean
   line?: WaterLine
   /** Cloth moves by itself; the value is how much. */
   sway?: { value: number }
 }
+
+/** Height of the threads at a place on the cloth, 0 to 1. They fade out before they get smaller than the dots of the screen. */
+const THREAD_GLSL = /* glsl */ `
+float threadAt(vec3 p, out float seen){
+  vec3 n = abs(cross(dFdx(p), dFdy(p)));
+  vec2 c = n.z >= max(n.x, n.y) ? p.xy : n.y > n.x ? p.xz : p.zy;
+  // Waves, not hard edges: nothing here is ever thinner than a few dots, so it does not flicker.
+  #ifdef LOOPS
+    c *= 40.; float h = .5 + .25*(sin(c.x*6.283) + sin(c.y*6.283 + 1.57*sin(c.x*3.1416)));
+  #else
+    c *= vec2(38., 44.); float side = abs(fract(c.x) - .5), h = (.5 + .5*cos(6.283*(c.y - side*1.1)))*(.6 - .4*cos(12.566*side));
+  #endif
+  vec2 w = fwidth(p.xy) + fwidth(p.zz); seen = 1. - smoothstep(.20, .44, 44.*max(w.x, w.y));
+  return h;
+}`
+
+/** Same neck line as shirt() in scripts/shapes.ts. Colours are what turns the cloth into the rib and the inside. */
+const COLLAR_GLSL = /* glsl */ `
+vec3 collarAt(vec3 p){
+  float n = length(vec2(p.x, (p.y-1.12)*.95)) - .36, w = max(fwidth(n), .004), high = smoothstep(.55, .6, p.y);
+  vec3 c = mix(vec3(1.), vec3(.928,.532,.591), high*step(0., p.z)*(1. - smoothstep(.100-w, .100+w, n)));
+  return mix(c, vec3(.991,.650,.484), high*(1. - smoothstep(-.02-w, -.02+w, n)));
+}`
 
 const SWAY_GLSL = /* glsl */ `
 uniform float uSway;
@@ -39,12 +66,12 @@ export function createMaterials(engine: Engine, place: Place) {
   const exact = place === 'sea' && level === 'full'
 
   function toy<M extends THREE.MeshStandardMaterial>(material: M, look: Look = {}): M {
-    const { rim = '#ffd9c8', rimPower = 0.22, gloss = 0, stripe = 0, fuzz = 0, line = waterLine(), sway } = look
+    const { rim = '#ffd9c8', rimPower = 0.22, gloss = 0, stripe = 0, fuzz = 0, thread, collar, line = waterLine(), sway } = look
     const uniforms = {
       ...clock, ...haze, tFoamT: { value: foam }, tRippleT: { value: ripple }, uRim: { value: new THREE.Color(rim) }, uRimK: { value: rimPower }, uGloss: { value: gloss },
       uStripe: { value: stripe }, uFuzz: { value: fuzz }, uLine: line, uSway: sway ?? { value: 0 },
     }
-    material.defines = { ...material.defines, ...(sway ? { SWAY: '' } : {}), [`PLACE_${place.toUpperCase()}`]: '', ...(exact ? { EXACT: '' } : {}) }
+    material.defines = { ...material.defines, ...(sway ? { SWAY: '' } : {}), [`PLACE_${place.toUpperCase()}`]: '', ...(exact ? { EXACT: '' } : {}), ...(thread ? { THREAD: '', [thread.toUpperCase()]: '' } : {}), ...(collar ? { COLLAR: '' } : {}) }
     material.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, uniforms)
       s.vertexShader = s.vertexShader
@@ -71,14 +98,21 @@ export function createMaterials(engine: Engine, place: Place) {
       s.fragmentShader = s.fragmentShader
         .replace('#include <common>', `#include <common>
           varying vec3 vWp, vLp; uniform sampler2D tFoamT, tRippleT; uniform vec3 uRim, uLine, uHaze; uniform float uRimK, uGloss, uStripe, uFuzz;
-          ${CARD_GLSL}
+          ${CARD_GLSL}${thread ? THREAD_GLSL : ''}${collar ? COLLAR_GLSL : ''}
           ${exact ? SEA_GLSL : 'uniform float uTime;'}`)
         .replace('#include <color_fragment>', `#include <color_fragment>
           if (uStripe > 0.5) { // woven lines on the towels
             float q = uStripe > 1.5 ? vLp.y - 0.60 : 0.80 - abs(vLp.x + 0.06), w = fwidth(q);
             float b = smoothstep(.12-w,.12+w,q)*(1.-smoothstep(.16-w,.16+w,q)) + smoothstep(.20-w,.20+w,q)*(1.-smoothstep(.27-w,.27+w,q));
             diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.,.965,.92)*mix(vec3(1.), diffuseColor.rgb, .25), b*.85);
-          }`)
+          }
+          #ifdef COLLAR
+            diffuseColor.rgb *= collarAt(vLp);
+          #endif
+          #ifdef THREAD
+            float threadSeen, threadHigh = threadAt(vLp, threadSeen);
+            diffuseColor.rgb *= mix(vec3(1.), mix(diffuseColor.rgb*.35 + .42, vec3(1.05), threadHigh), threadSeen*.38);
+          #endif`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
           if (uFuzz > 0.) { vec3 g = vec3(texture2D(tRippleT, vLp.xy*1.1 + vLp.z*.37).rg, texture2D(tRippleT, vLp.zy*1.1 + vLp.x*.41).r); normal = normalize(normal + (viewMatrix*vec4(g,0.)).xyz*uFuzz); }`)
         .replace('#include <opaque_fragment>', `{
@@ -118,7 +152,7 @@ export function createMaterials(engine: Engine, place: Place) {
   const vinyl = (color: string, o: Physical = {}, look: Look = {}) =>
     toy(new THREE.MeshPhysicalMaterial({ color, roughness: 0.42, ior: 1.45, ...(level === 'full' ? { clearcoat: 1, clearcoatRoughness: 0.13 } : {}), ...o, ...(level === 'phone' ? { clearcoat: 0, iridescence: 0, roughness: Math.max(0.3, (o.roughness ?? 0.42) - 0.06) } : {}) }), { gloss: 1, ...look })
   const cloth = (color: string, sheen: string, o: Physical = {}, look: Look = {}) =>
-    toy(new THREE.MeshPhysicalMaterial({ color, roughness: 0.86, specularIntensity: 0.4, ...(level === 'full' ? { sheen: 0.75, sheenRoughness: 0.42, sheenColor: new THREE.Color(sheen) } : {}), ...o }), { rim: '#ffc9b0', rimPower: level === 'full' ? 0.3 : 0.42, fuzz: 0.1, ...look })
+    toy(new THREE.MeshPhysicalMaterial({ color, roughness: 0.86, specularIntensity: 0.4, ...(level === 'full' ? { sheen: 0.75, sheenRoughness: 0.42, sheenColor: new THREE.Color(sheen) } : {}), ...o }), { rim: '#ffc9b0', rimPower: level === 'full' ? 0.3 : 0.42, fuzz: 0.1, thread: look.stripe ? 'loops' : 'knit', ...look })
   /** Shadow of swaying cloth has to sway too. */
   const swayDepth = (sway: { value: number }) => {
     const material = keep(new THREE.MeshDepthMaterial())

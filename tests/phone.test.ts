@@ -5,7 +5,7 @@ import { test } from 'node:test'
 import { gunzipSync } from 'node:zlib'
 import * as THREE from 'three'
 import { SHOPS } from '../src/data/shops.ts'
-import { sharpFor } from '../src/lib/guard.ts'
+import { createSharpness, sharpFor, sharpLimits } from '../src/lib/guard.ts'
 import { shopStatus } from '../src/lib/hours.ts'
 import { skipFrame } from '../src/lib/pace.ts'
 import { weld } from '../src/world/weld.ts'
@@ -91,12 +91,43 @@ test('opening hours: asking sixty times a second asks the clock once a minute', 
 })
 
 test('start sharpness: only what the pixels cost counts, because a slow processor gains nothing from a blurred picture', () => {
-  assert.equal(sharpFor({ full: 6, half: 3 }, 1.6), 1.6, 'fast phone')
-  assert.equal(sharpFor({ full: 13, half: 12 }, 1.6), 1.6, 'slow processor, fast graphics')
-  const slow = sharpFor({ full: 24, half: 9 }, 1.6)!
-  assert.ok(slow > 1 && slow < 1.3, `${slow}`)
-  assert.equal(sharpFor({ full: 48, half: 15 }, 1.6), 0.9, 'very slow graphics')
-  assert.equal(sharpFor({ full: 48, half: 15 }, 0.8), 0.8, 'never sharper than allowed')
-  assert.equal(sharpFor({ full: 260, half: 90 }, 1.6), null, 'hopeless: light version')
-  assert.equal(sharpFor({ full: 5, half: 6 }, 1.6), 1.6, 'noise in the clock')
+  const phone = { most: 2.25, least: 1.2, worst: 70 }
+  assert.equal(sharpFor({ full: 6, half: 3 }, phone), 2.25, 'fast phone')
+  assert.equal(sharpFor({ full: 13, half: 12 }, phone), 2.25, 'slow processor, fast graphics')
+  assert.ok(sharpFor({ full: 41, half: 34 }, phone)! > 2.1, 'very slow processor: it works beside the graphics chip, so the picture stays sharp')
+  const slow = sharpFor({ full: 24, half: 9 }, phone)!
+  assert.ok(slow > 1.4 && slow < 1.8, `${slow}`)
+  assert.equal(sharpFor({ full: 80, half: 23 }, phone), 1.2, 'very slow graphics')
+  assert.equal(sharpFor({ full: 420, half: 130 }, phone), null, 'hopeless: light version')
+  assert.equal(sharpFor({ full: 5, half: 6 }, phone), 2.25, 'noise in the clock')
+})
+
+test('sharpness: a picture on a normal screen is never stretched, so nothing looks like big pixels', () => {
+  assert.deepEqual(sharpLimits('full', 1), { most: 1, least: 1, worst: 32 })
+  const mac = sharpLimits('full', 2)
+  assert.ok(mac.most === 2 && mac.least >= 1, JSON.stringify(mac))
+  assert.equal(sharpFor({ full: 40, half: 14 }, sharpLimits('full', 1)), null, 'too slow at full size: lighter effects, not a blurred picture')
+})
+test('sharpness: a step up that is taken back ends where it was', () => {
+  const s = createSharpness(1.5, { most: 2.25, least: 1.2, worst: 70 })
+  s.sharper()
+  assert.ok(s.now > 1.75 && s.now < 1.9, `${s.now}`)
+  s.softer()
+  assert.equal(s.now, 1.5)
+  s.softer()
+  assert.ok(s.now < 1.3 && s.now >= 1.2)
+  s.softer()
+  assert.equal(s.now, 1.2)
+  assert.equal(s.lowest, true)
+})
+test('sharpness: almost at the most is enough, no step for a few dots', () => {
+  assert.equal(createSharpness(2.2, sharpLimits('phone', 3)).room, false)
+  assert.equal(createSharpness(1.6, sharpLimits('phone', 3)).room, true)
+})
+test('sharpness: phones get at least what award sites use on them, and more when they can', () => {
+  for (const dpr of [2, 2.625, 3, 3.5]) {
+    const { most, least } = sharpLimits('phone', dpr)
+    assert.ok(most >= 2 && most <= 2.25 && least >= 1.2, `${dpr}: ${least} to ${most}`)
+  }
+  assert.ok(sharpLimits('phone', 1).least >= 1, 'an old computer with the lighter pictures')
 })

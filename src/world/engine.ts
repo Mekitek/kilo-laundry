@@ -48,18 +48,17 @@ export function createEngine(canvas: HTMLCanvasElement, level: Level): Engine {
     renderer.setRenderTarget(target)
     renderer.render(scene, camera)
   }
-  const size = level === 'full' ? 1024 : 512
-  const bake = (fragmentShader: string, type: THREE.TextureDataType) => {
+  const bake = (fragmentShader: string, type: THREE.TextureDataType, size: number) => {
     const target = keep(new THREE.WebGLRenderTarget(size, size, {
       type, depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter,
-      wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, anisotropy: level === 'full' ? 8 : 2,
+      wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, anisotropy: 4,
     }))
     const material = new THREE.ShaderMaterial({ vertexShader: FULLSCREEN_VERT, fragmentShader, depthTest: false, depthWrite: false })
     blit(material, target)
     material.dispose()
     return target.texture
   }
-  const foam = bake(BAKE_FOAM, THREE.UnsignedByteType), ripple = bake(BAKE_RIPPLE, THREE.HalfFloatType)
+  const foam = bake(BAKE_FOAM, THREE.UnsignedByteType, 1024), ripple = bake(BAKE_RIPPLE, THREE.HalfFloatType, level === 'full' ? 1024 : 512)
   renderer.setRenderTarget(null)
   return {
     renderer, level, foam, ripple, blit, keep,

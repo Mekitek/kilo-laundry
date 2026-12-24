@@ -63,6 +63,7 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
     sea.uniforms.tScene.value = post.below.texture
     sea.uniforms.tDepth.value = post.depthBelow
   }
+  let sized: Parameters<typeof world.resize> | null = null
   let rig: Rig | null = null, place: Place = 'sea', shadowsOf: Place | null = null, shown = '', ratio = aspect, size = { w: 1, h: 1 }
   const lean = { x: 0, y: 0 }
   const from = new THREE.Vector3(), to = new THREE.Vector3(), eye = new THREE.Vector3(), rideTurn = new THREE.Quaternion(), freeTurn = new THREE.Quaternion(), look = new THREE.Matrix4(), up = new THREE.Vector3(0, 1, 0)
@@ -94,6 +95,7 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
   const world = {
     level,
     resize(w: number, h: number, dpr: number, free: { counter: Free; end: Free }) {
+      sized = [w, h, dpr, free]
       renderer.setPixelRatio(dpr)
       renderer.setSize(w, h, false)
       size = { w: Math.max(2, Math.floor(w * dpr)), h: Math.max(2, Math.floor(h * dpr)) }
@@ -207,9 +209,9 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
         await rest()
       }
     },
-    /** Milliseconds for one picture, now and at half the sharpness. Reading a pixel back waits until the picture is really done. */
+    /** Milliseconds for one picture, now and at half the sharpness. Needs resize() first. Reading a pixel back waits until the picture is really done. */
     pace(input: Input) {
-      const gl = renderer.getContext(), pixel = new Uint8Array(4), sharp = renderer.getPixelRatio()
+      const gl = renderer.getContext(), pixel = new Uint8Array(4), [w, h, sharp, free] = sized!
       const time = () => {
         let best = Infinity
         for (let i = 0; i < 5; i++) {
@@ -221,9 +223,9 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
         return best
       }
       const full = time()
-      renderer.setPixelRatio(sharp / 2)
+      world.resize(w, h, sharp / 2, free)
       const half = time()
-      renderer.setPixelRatio(sharp)
+      world.resize(w, h, sharp, free)
       return { full, half }
     },
     info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, place }),

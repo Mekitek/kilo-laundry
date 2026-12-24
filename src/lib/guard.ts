@@ -1,17 +1,36 @@
+import type { Level } from './level.ts'
+
 const WINDOW = 1.5
 const LONG = 0.5
 const MOST_STEPS = 4
 
-/** Watches the time between frames. Says "softer" when the picture has to get less sharp, and "light" once, when even that is too slow. */
-export function createGuard() {
-  let time = 0, frames = 0, slow = 0, crawling = 0, steps = 0, done = false, before = 0
-  return (dt: number): 'softer' | 'light' | null => {
+/**
+ * Watches the time between frames. Says "softer" when the picture has to get less sharp, and "light" once, when even that is too slow.
+ * "sharper": all is smooth and canSharpen() says there is room. If that costs smoothness, "softer" takes it back and it stays there.
+ */
+export function createGuard(canSharpen: () => boolean = () => false) {
+  let time = 0, frames = 0, slow = 0, crawling = 0, calm = 0, steps = 0, done = false, before = 0, tried = 0, settled = false
+  return (dt: number): 'softer' | 'sharper' | 'light' | null => {
     if (done || dt > LONG) return null
     time += dt
     frames++
     if (time < WINDOW) return null
     const fps = frames / time
     time = frames = 0
+    if (tried) {
+      const smooth = fps > tried * 0.88
+      tried = 0
+      if (!smooth) {
+        settled = true
+        return 'softer'
+      }
+    }
+    calm = fps > 50 ? calm + 1 : 0
+    if (calm >= 2 && !settled && canSharpen()) {
+      calm = 0
+      tried = fps
+      return 'sharper'
+    }
     slow = fps < 38 ? slow + 1 : 0
     crawling = fps < 24 ? crawling + 1 : 0
     if (steps === MOST_STEPS && crawling >= 2) {
@@ -22,6 +41,7 @@ export function createGuard() {
     const capped = fps > 27 && before > 0 && fps < before * 1.08
     if (slow >= 2 && steps < MOST_STEPS && !capped) {
       before = fps
+      settled = true
       slow = 0
       steps++
       return 'softer'
@@ -30,13 +50,46 @@ export function createGuard() {
   }
 }
 
-const PICTURE = 14, SOFTEST = 0.9
+/** Drawn dots per CSS pixel, and the longest time in milliseconds one picture may take at the least of them. */
+export type Limits = { most: number; least: number; worst: number }
+/**
+ * On a computer the picture is as fine as the screen, or the effects get lighter: a stretched picture shows big pixels there.
+ * On phones the dots are tiny, 1.5 already looks sharp. An old computer with the lighter pictures gets more dots instead.
+ */
+export const sharpLimits = (level: Level, dpr: number): Limits => level === 'full'
+  ? { most: Math.min(dpr, 2), least: Math.min(dpr, 1.25), worst: 32 }
+  : { most: Math.min(Math.max(dpr, 1.5), 2.25), least: Math.max(1, Math.min(dpr, 1.2)), worst: 70 }
+
+/** One step: about a third less to draw. */
+const SOFTER = 0.82
+/** Dots per CSS pixel right now, and the steps the guard asks for. */
+export function createSharpness(start: number, { most, least }: Limits) {
+  let now = start, back = 0
+  return {
+    get now() { return now },
+    /** Can it get visibly sharper? */
+    get room() { return now < most * 0.95 },
+    get lowest() { return now <= least },
+    sharper() {
+      back = now
+      now = Math.min(most, now / SOFTER)
+    },
+    /** Takes the last step up back, or goes one down. */
+    softer() {
+      now = Math.max(least, back || now * SOFTER)
+      back = 0
+    },
+  }
+}
+
+const PICTURE = 14
 /**
  * How sharp to start. full and half = milliseconds for one picture at the most allowed sharpness and at half of it.
- * The difference tells what the pixels cost, the rest stays the same at any sharpness. null = too slow for 3D.
+ * The difference tells what the pixels cost, the rest stays the same at any sharpness. Most of that rest is the processor, which
+ * works beside the graphics chip: the pixels always get 9 ms. null = too slow for this level.
  */
-export function sharpFor({ full, half }: { full: number; half: number }, most: number): number | null {
-  const pixels = Math.max(0.01, (full - half) / 0.75), rest = Math.max(0, full - pixels), softest = Math.min(most, SOFTEST)
-  if (rest + pixels * (softest / most) ** 2 > 70) return null
-  return Math.min(most, Math.max(softest, most * Math.sqrt(Math.max(4, PICTURE - rest) / pixels)))
+export function sharpFor({ full, half }: { full: number; half: number }, { most, least, worst }: Limits): number | null {
+  const pixels = Math.max(0.01, (full - half) / 0.75), rest = Math.max(0, full - pixels)
+  if (rest + pixels * (least / most) ** 2 > worst) return null
+  return Math.min(most, Math.max(least, most * Math.sqrt(Math.max(9, PICTURE - rest) / pixels)))
 }

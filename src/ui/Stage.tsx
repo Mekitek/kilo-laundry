@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { SHOPS } from '../data/shops.ts'
 import { file } from '../lib/file.ts'
-import { createGuard, sharpFor } from '../lib/guard.ts'
+import { createGuard, createSharpness, sharpFor, sharpLimits } from '../lib/guard.ts'
 import { shopStatus } from '../lib/hours.ts'
 import { formatKilo, toKilo } from '../lib/kilo.ts'
 import { knobTurn } from '../lib/knob.ts'
@@ -33,7 +33,6 @@ const load = (level: Level) => (loading[level] ??= Promise.all([
   throw error
 }))
 
-const sharpness = (level: Level) => Math.min(devicePixelRatio, level === 'phone' ? 1.6 : 1.5)
 
 /** Part of the screen that the card of a section leaves free, once that section stands still. */
 function freeBeside(selector: string, w: number, h: number): Free {
@@ -76,10 +75,10 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
     const canvas = document.createElement('canvas')
     canvas.className = 'kanvas'
     canvas.setAttribute('aria-hidden', 'true')
-    const guard = createGuard(), slowMotion = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.15 : 1
+    const limits = sharpLimits(level, devicePixelRatio), guard = createGuard(() => sharpness.room), slowMotion = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.15 : 1
     // A new size empties the canvas, so it is set right before the next picture is drawn, never after one.
     let world: World | null = null, stopped = false, frame = 0, newSize = false
-    let dpr = sharpness(level), softer = 0
+    let sharpness = createSharpness(limits.most, limits)
     let time = 4, last = 0, p = tripProgress(), kilo = latest.current.order.kilo, width = 0, height = 0
     const lean = { x: 0, y: 0 }
     let cover = 0, coverTo = 0, covered: (() => void) | null = null
@@ -92,7 +91,7 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
     const measure = () => {
       width = innerWidth
       height = canvas.clientHeight || innerHeight
-      world?.resize(width, height, dpr, { counter: freeBeside('#harga .lembar', width, height), end: freeBeside('#selesai .lembar', width, height) })
+      world?.resize(width, height, sharpness.now, { counter: freeBeside('#harga .lembar', width, height), end: freeBeside('#selesai .lembar', width, height) })
       // A keyboard on the screen makes it low for a moment. That is no reason to build the world again.
       if (!document.activeElement?.closest('.angka')) setTall(innerWidth / innerHeight < 0.85)
     }
@@ -140,12 +139,10 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
       }
       const says = document.hidden ? null : guard(real)
       if (says === 'light') fail()
-      if (says === 'softer') {
-        if (level === 'full' && ++softer === 2) setLevel('phone')
-        else {
-          dpr = Math.max(0.6, dpr * 0.82)
-          newSize = true
-        }
+      if (says === 'softer' && level === 'full' && sharpness.lowest) setLevel('phone')
+      else if (says === 'softer' || says === 'sharper') {
+        sharpness[says]()
+        newSize = true
       }
     }
 
@@ -224,14 +221,12 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
       p = tripProgress()
       await made.warm(input(0))
       if (stopped) return
-      if (level === 'phone') {
-        // Chosen before anybody sees the scene, so the picture does not get softer in front of the visitor.
-        const fits = sharpFor(made.pace(input(0)), dpr)
-        if (!fits) return fail()
-        if (fits < dpr) {
-          dpr = fits
-          measure()
-        }
+      // Chosen before anybody sees the scene, so the picture does not get softer in front of the visitor.
+      const fits = sharpFor(made.pace(input(0)), limits)
+      if (!fits) return level === 'full' ? setLevel('phone') : fail()
+      if (fits < limits.most) {
+        sharpness = createSharpness(fits, limits)
+        measure()
       }
       p = tripProgress()
       frame = requestAnimationFrame(draw)

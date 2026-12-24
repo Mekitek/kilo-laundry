@@ -94,12 +94,7 @@ export function shirt(coarse = 1): Mesh {
     const rib = Math.hypot(neck(x, y) - 0.035, z - 0.115) - 0.058
     return y < 1.1 ? smin(d, rib, 0.03) : d
   }
-  return meshSdf(sdf, [-1.5, -1.3, -0.42], [1.5, 1.3, 0.42], 0.032 * coarse, (x, y, z) => {
-    const n = neck(x, y), c = new THREE.Color('#f7d3dc')
-    if (y < 0.6) return c
-    if (z > 0) c.lerp(new THREE.Color('#ef9fae'), 1 - smooth(0.085, 0.12, n))
-    return c.lerp(new THREE.Color('#f6ae9f'), 1 - smooth(-0.04, 0, n))
-  })
+  return meshSdf(sdf, [-1.5, -1.3, -0.42], [1.5, 1.3, 0.42], 0.032 * coarse, () => '#f7d3dc') // the darker collar is painted by the material, sharp at any distance: COLLAR_GLSL in src/world/materials.ts
 }
 
 /** Folded towel, fold to +z. */

@@ -42,10 +42,10 @@ export async function createSea(engine: Engine, shapes: Shapes, aspect: number, 
   await rest()
   const sun = new THREE.DirectionalLight('#fff0dc', 2.1)
   sun.castShadow = true
-  sun.shadow.mapSize.setScalar(full ? 2048 : 1024)
+  sun.shadow.mapSize.setScalar(1024)
   Object.assign(sun.shadow.camera, { left: -6.5, right: 6.5, top: tall ? 7.5 : 4.6, bottom: tall ? -7.5 : -4.6, near: 4, far: 34 })
-  sun.shadow.radius = full ? 9 : 3
-  sun.shadow.blurSamples = 14
+  sun.shadow.radius = full ? 4.5 : 3
+  sun.shadow.blurSamples = 12
   sun.shadow.bias = -0.0006
   sun.shadow.normalBias = 0.03
   scene.add(sun, sun.target)
@@ -83,7 +83,7 @@ export async function createSea(engine: Engine, shapes: Shapes, aspect: number, 
   const acts = { toys: [M, S, B], shops: [A1, A2, C] }
 
   // The sea itself: a grid shaped like the view, dense near and wide far away.
-  const geometry = keep(new THREE.PlaneGeometry(1, 1, full ? 300 : tall ? 84 : 120, full ? 380 : 184)), grid = geometry.attributes.position
+  const geometry = keep(new THREE.PlaneGeometry(1, 1, full ? 200 : tall ? 84 : 120, full ? 250 : 184)), grid = geometry.attributes.position
   for (let i = 0; i < grid.count; i++) {
     const z = 13.4 - 79 * (grid.getY(i) + 0.5) ** 1.75
     grid.setXYZ(i, grid.getX(i) * 2 * (5.2 + (15 - z) * 0.74), 0, z)

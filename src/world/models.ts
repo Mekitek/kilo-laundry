@@ -121,27 +121,31 @@ export function buildMachine({ materials: m, add, shapes, engine }: Maker, line:
 
   // Display. The same words are in the page as real text.
   const canvas = document.createElement('canvas')
-  canvas.width = 640
-  canvas.height = 240
+  canvas.width = 1280
+  canvas.height = 480
   const pen = canvas.getContext('2d')!, texture = engine.keep(new THREE.CanvasTexture(canvas))
   texture.colorSpace = THREE.SRGBColorSpace
   texture.anisotropy = 8
+  pen.scale(2, 2)
+  const screen = engine.keep(new THREE.MeshBasicMaterial({ map: texture, color: new THREE.Color(1.15, 1.15, 1.15) }))
+  // Small text turns soft when the graphics chip picks its small copies too early.
+  screen.onBeforeCompile = (s) => void (s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', 'diffuseColor *= texture2D( map, vMapUv, -0.8 );'))
   g.show = (kilo, text) => {
     pen.fillStyle = '#0a1b33'
     pen.fillRect(0, 0, 640, 240)
     pen.fillStyle = '#8ff1ff'
     pen.textAlign = 'center'
     pen.textBaseline = 'middle'
-    pen.font = `400 ${text ? 128 : 150}px Getai, sans-serif`
-    pen.fillText(kilo, 320, text ? 92 : 128)
+    pen.font = `400 ${text ? 124 : 150}px Getai, sans-serif`
+    pen.fillText(kilo, 320, text ? 84 : 128)
     if (text) {
-      pen.font = '700 46px "Trebuchet MS", sans-serif'
-      pen.fillText(text, 320, 194, 600)
+      pen.font = '700 62px "Trebuchet MS", sans-serif'
+      pen.fillText(text, 320, 190, 600)
     }
     texture.needsUpdate = true
   }
   g.show('5 KG', '')
-  g.display = add(g, new THREE.PlaneGeometry(0.72, 0.27), engine.keep(new THREE.MeshBasicMaterial({ map: texture, color: new THREE.Color(1.15, 1.15, 1.15) })), [0.64, panelY, zf + 0.012])
+  g.display = add(g, new THREE.PlaneGeometry(0.72, 0.27), screen, [0.64, panelY, zf + 0.012])
   g.display.castShadow = false
   shell.push(add(g, new RoundedBoxGeometry(0.8, 0.35, 0.04, 3, 0.02), navy, [0.64, panelY, zf - 0.01]))
   if (phone) weld(g, shell, engine.keep)
@@ -283,7 +287,7 @@ export function buildBasket({ materials: m, add, shapes, engine }: Maker, line: 
 /** T-shirt that moves like cloth. */
 export function buildShirt({ materials: m, add, shapes }: Maker, sway: { value: number }, line?: WaterLine, color = '#ffc6dd'): THREE.Group {
   const g = new THREE.Group()
-  const mesh = add(g, shapes.shirt, m.cloth(color, '#ffe6f0', { vertexColors: true, roughness: 0.78 }, { sway, line }))
+  const mesh = add(g, shapes.shirt, m.cloth(color, '#ffe6f0', { vertexColors: true, roughness: 0.78 }, { sway, line, collar: true }))
   mesh.customDepthMaterial = m.swayDepth(sway)
   return g
 }

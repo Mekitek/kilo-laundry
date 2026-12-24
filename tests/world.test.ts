@@ -74,6 +74,23 @@ test('guard: less sharpness goes on while it still helps', () => {
   for (const fps of [20, 26, 32, 37, 45]) said.push(...run(guard, fps, 3))
   assert.ok(said.filter((s) => s === 'softer').length >= 3, said.join())
 })
+test('guard: when all is smooth it asks for a sharper picture, a few times', () => {
+  let left = 2
+  const guard = createGuard(() => left > 0), said: string[] = []
+  for (let i = 0; i < 60 * 40; i++) { const r = guard(1 / 60); if (r) { said.push(r); left-- } }
+  assert.deepEqual(said, ['sharper', 'sharper'])
+})
+test('guard: a sharper picture that costs smoothness is taken back at once and not tried again', () => {
+  const guard = createGuard(() => true)
+  assert.deepEqual(run(guard, 60, 3.2), ['sharper'])
+  assert.deepEqual(run(guard, 46, 3.2), ['softer'])
+  assert.deepEqual(run(guard, 60, 30), [])
+})
+test('guard: after it had to get softer it does not go up again', () => {
+  const guard = createGuard(() => true)
+  assert.ok(run(guard, 28, 3.2).includes('softer'))
+  assert.ok(!run(guard, 60, 30).includes('sharper'))
+})
 test('guard: one long pause, like switching apps, does not count', () => {
   const guard = createGuard()
   run(guard, 60, 5)
