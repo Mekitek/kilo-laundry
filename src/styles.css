@@ -1,0 +1,122 @@
+@import 'tailwindcss';
+
+/* Death of Typography, SIL Open Font License. Credits: README.md and page footer. */
+@font-face { font-family: 'Getai'; src: url('/fonts/DT-Getai.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Strait'; src: url('/fonts/StraitsSans-Regular.otf') format('opentype'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Strait'; src: url('/fonts/DTStraitsSans-Bold.woff') format('woff'); font-weight: 700; font-display: swap; }
+
+:root {
+  --laut: #2c9fd6;
+  --laut-dalam: #0b62a8;
+  --mesin: #69d2db;
+  --merah-muda: #ffc6dd;
+  --kuning: #ffd766;
+  --tinta: #12395c;
+  --kain: #fff6ea;
+  --tepi: clamp(20px, 4vw, 56px);
+}
+
+@layer base {
+  html { background: #cfeef2; color: var(--tinta); font: 400 17px/1.5 'Strait', 'Trebuchet MS', sans-serif; -webkit-text-size-adjust: 100%; scrollbar-color: var(--laut) #dff3f6; }
+  body { margin: 0; overflow-x: clip; }
+  h1, h2, h3 { font-family: 'Getai', 'Strait', sans-serif; font-weight: 400; line-height: 0.98; text-wrap: balance; }
+  h2 { font-size: clamp(38px, 6.2vw, 84px); }
+  p { text-wrap: pretty; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; box-shadow: 0 0 0 3px var(--kain); border-radius: 4px; }
+  [tabindex='-1']:focus { outline: none; box-shadow: none; }
+}
+
+/* ---------- scenes ---------- */
+.adegan { position: relative; }
+.panggung { position: relative; min-height: 100svh; padding: clamp(28px, 5vw, 56px) var(--tepi) calc(96px + env(safe-area-inset-bottom)); }
+.gelap { color: #fff; }
+[data-mode='3d'] .adegan { height: calc(var(--panjang) * 100lvh); }
+[data-mode='3d'] .panggung { position: sticky; top: 0; height: 100svh; min-height: 0; overflow: clip; }
+[data-mode='3d'] .bebas { height: auto; }
+[data-mode='3d'] .bebas .panggung { position: relative; height: auto; overflow: visible; }
+[data-mode='light'] .hanya-3d { display: none; }
+[data-mode='light'] .adegan { overflow: clip; }
+.gambar { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; }
+.kanvas { position: fixed; inset: 0 0 auto; width: 100%; height: 100lvh; touch-action: pan-y; }
+
+/* ---------- cloth care label: flat cloth, dark ink, stitched edge ---------- */
+.kain { position: relative; background: var(--kain); color: var(--tinta); border-radius: 5px; }
+.kain::before { content: ''; position: absolute; inset: 5px; border: 1.5px dashed color-mix(in srgb, currentColor 34%, transparent); border-radius: 2px; pointer-events: none; }
+.tombol {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 52px; padding: 10px 24px; border: 0; border-radius: 5px;
+  background: var(--kain); color: var(--tinta); font: 700 18px/1.1 'Strait', sans-serif; text-decoration: none; text-align: center; cursor: pointer; transition: translate 0.18s, background-color 0.18s;
+}
+.tombol::before { content: ''; position: absolute; inset: 4px; border: 1.5px dashed color-mix(in srgb, currentColor 45%, transparent); border-radius: 2px; pointer-events: none; }
+.tombol:active { translate: 0 2px; }
+.tombol-utama { background: var(--kuning); }
+.tombol-tinta { background: var(--tinta); color: #fff; }
+.tombol-kecil { min-height: 44px; padding: 8px 17px; font-size: 16px; }
+@media (hover: hover) {
+  .tombol:hover { translate: 0 -2px; background-color: #fff; }
+  .tombol-utama:hover { background-color: #ffe08a; }
+  .tombol-tinta:hover { background-color: #1b4d79; }
+}
+.tautan { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; cursor: pointer; background: none; border: 0; padding: 0; color: inherit; }
+
+/* ---------- menu ---------- */
+.menu { position: fixed; z-index: 30; inset: auto 12px calc(12px + env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; padding: 9px 9px 9px 12px; }
+.menu a { display: inline-flex; align-items: center; min-height: 46px; padding: 0 7px; font-size: 16px; font-weight: 700; text-decoration: none; }
+.menu .tombol { padding-inline: 13px; }
+.menu a[aria-current='true'] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+@media (min-width: 760px) { .menu { inset: 22px var(--tepi) auto auto; gap: 10px; } .menu a { padding: 0 12px; } }
+.lewati { position: fixed; z-index: 50; top: 8px; left: 8px; translate: 0 -200%; }
+.lewati:focus { translate: 0 0; }
+
+/* ---------- hero ---------- */
+.judul { font-size: clamp(60px, 19.4vw, 118px); line-height: 0.86; margin-left: -0.03em; }
+@media (min-width: 760px) { .judul { font-size: clamp(92px, 10.6vw, 190px); } }
+.huruf { display: inline-block; animation: apung 5.5s ease-in-out infinite; animation-delay: calc(var(--i) * -0.62s); }
+@keyframes apung { 0%, 100% { transform: translateY(0) rotate(-0.7deg); } 50% { transform: translateY(0.055em) rotate(0.9deg); } }
+
+/* ---------- kilo control ---------- */
+.geser { appearance: none; width: 100%; height: 44px; margin: 0; background: none; cursor: grab; }
+.geser:active { cursor: grabbing; }
+.geser::-webkit-slider-runnable-track { height: 14px; border-radius: 7px; background: linear-gradient(90deg, var(--laut) var(--isi), #cfe6ee var(--isi)); }
+.geser::-moz-range-track { height: 14px; border-radius: 7px; background: linear-gradient(90deg, var(--laut) var(--isi), #cfe6ee var(--isi)); }
+.geser::-webkit-slider-thumb { appearance: none; width: 34px; height: 34px; margin-top: -10px; border: 5px solid #fff1e4; border-radius: 50%; background: var(--tinta); box-shadow: 0 0 0 2px var(--tinta); }
+.geser::-moz-range-thumb { width: 24px; height: 24px; border: 5px solid #fff1e4; border-radius: 50%; background: var(--tinta); box-shadow: 0 0 0 2px var(--tinta); }
+.bulat { width: 52px; height: 52px; flex: none; border: 0; border-radius: 50%; background: #fff1e4; box-shadow: inset 0 0 0 2px var(--tinta); color: var(--tinta); display: grid; place-items: center; cursor: pointer; }
+.bulat:disabled { opacity: 0.35; cursor: default; }
+.isian { min-width: 0; border: 0; background: none; color: inherit; font: 400 46px/1 'Getai', sans-serif; text-align: center; padding: 0; }
+.pilih { position: relative; display: block; min-height: 58px; padding: 9px 12px; border-radius: 5px; box-shadow: inset 0 0 0 1.5px #a9c9d6; cursor: pointer; line-height: 1.2; }
+.pilih:has(:checked) { box-shadow: inset 0 0 0 3px var(--tinta); background: #fff; }
+.pilih:has(:focus-visible) { outline: 3px solid var(--tinta); outline-offset: 2px; }
+.pilih input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+
+/* ---------- open or closed ---------- */
+.status { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; }
+.status::before { content: ''; width: 11px; height: 11px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 2.5px #a13a2a; }
+.status[data-buka='true']::before { background: #1f8f5f; box-shadow: none; }
+
+/* ---------- drifting labels ---------- */
+.label-cuci { width: min(82vw, 380px); padding: 34px 30px 30px; }
+.label-cuci::after { content: ''; position: absolute; top: -30px; left: 50%; width: 3px; height: 36px; margin-left: -1.5px; background: var(--kain); }
+[data-mode='3d'] .hanyut > li { position: absolute; left: 50%; top: 50%; margin: 0; opacity: 0; will-change: transform; }
+[data-mode='light'] .hanyut { display: flex; flex-wrap: wrap; gap: 54px 40px; padding-top: 44px; }
+[data-mode='light'] .hanyut > li:nth-child(2) { margin-top: 40px; rotate: 1.6deg; }
+[data-mode='light'] .hanyut > li:nth-child(odd) { rotate: -1.4deg; }
+
+/* ---------- stamp ---------- */
+.cap { display: inline-block; padding: 0.12em 0.3em 0.06em; border: 0.08em solid currentColor; border-radius: 0.12em; color: #0b62a8; font: 400 clamp(46px, 9vw, 104px)/1 'Getai', sans-serif; rotate: -9deg; }
+
+/* ---------- dialog ---------- */
+.pemilih { width: min(94vw, 520px); max-height: 92svh; margin: auto; padding: 30px 26px 24px; border: 0; color: var(--tinta); background: var(--kain); overflow: auto; }
+.pemilih::backdrop { background: rgb(8 45 80 / 0.55); }
+@media (max-width: 759px) { .pemilih { margin-bottom: 12px; } }
+.pemilih[open] { animation: naik 0.24s cubic-bezier(0.2, 1.1, 0.4, 1); }
+@keyframes naik { from { transform: translateY(26px); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .huruf, .pemilih[open] { animation: none; }
+  .tombol { transition: none; }
+}
+
+/* Colour behind the still pictures, so text is readable before a picture arrives. */
+[data-mode='light'] .panggung { background: linear-gradient(#cdeef3, #fdeee2 42%, #8fd3ec 56%, var(--laut)); isolation: isolate; }
+[data-mode='light'] .gelap .panggung { background: linear-gradient(#0f6fb6, #084a86); }

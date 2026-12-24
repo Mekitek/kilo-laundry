@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { decideMode } from '../src/state/decideMode.ts'
 import { progressAt } from '../src/trip/progress.ts'
+import { drift, stampAt } from '../src/trip/drift.ts'
 
 const heights = [1000, 1500, 1500, 1200, 2000, 1800, 1000]
 const tops = heights.map((_, i) => heights.slice(0, i).reduce((a, b) => a + b, 0))
@@ -37,4 +38,21 @@ test('light for reduced motion and data saver', () => {
 test('the choice of the visitor wins over reduced motion and data saver', () => {
   assert.equal(decideMode({ ...good, reducedMotion: true, saveData: true, saved: '3d' }), '3d')
   assert.equal(decideMode({ ...good, saved: 'light' }), 'light')
+})
+
+test('labels pass one at a time', () => {
+  for (let p = 0; p <= 1.0001; p += 0.01) {
+    const seen = [0, 1, 2].filter((i) => drift(p, i, 3).opacity > 0.5)
+    assert.ok(seen.length <= 1, `${p}: ${seen}`)
+  }
+  for (const i of [0, 1, 2]) assert.ok(Math.max(...Array.from({ length: 101 }, (_, k) => drift(k / 100, i, 3).opacity)) === 1)
+})
+test('first label is there when the visitor jumps to the scene', () => {
+  assert.equal(drift(0, 0, 3).opacity, 1)
+  assert.equal(drift(0, 0, 1).opacity, 1)
+})
+test('stamp is not there early, lands flat and stays', () => {
+  assert.equal(stampAt(0).opacity, 0)
+  assert.deepEqual(stampAt(1), { scale: 1, opacity: 1 })
+  assert.ok(stampAt(0.3).scale > 1)
 })

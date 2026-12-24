@@ -1,0 +1,33 @@
+import { useEffect } from 'react'
+import { Counter } from './sections/Counter.tsx'
+import { Drum } from './sections/Drum.tsx'
+import { End } from './sections/End.tsx'
+import { Hero } from './sections/Hero.tsx'
+import { Services } from './sections/Services.tsx'
+import { Shops } from './sections/Shops.tsx'
+import { useMode } from './state/mode.ts'
+import { startTrip } from './trip/trip.ts'
+import { Footer } from './ui/Footer.tsx'
+import { Menu } from './ui/Menu.tsx'
+import { ShopPicker } from './ui/ShopPicker.tsx'
+
+export default function App() {
+  const { mode, can3d, setMode } = useMode()
+  useEffect(() => startTrip(), [mode])
+  return (
+    <div data-mode={mode}>
+      <a className="tombol tombol-kecil lewati" href="#harga">Langsung ke hitung harga</a>
+      <main className="relative z-10">
+        <Hero mode={mode} />
+        <Drum mode={mode} />
+        <Counter mode={mode} />
+        <Services mode={mode} />
+        <Shops mode={mode} />
+        <End mode={mode}>{null}</End>
+      </main>
+      <Footer switchLabel={mode === '3d' ? 'Pakai versi ringan' : 'Pakai versi 3D'} onSwitch={can3d ? () => setMode(mode === '3d' ? 'light' : '3d') : undefined} />
+      <Menu />
+      <ShopPicker />
+    </div>
+  )
+}
