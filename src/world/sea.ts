@@ -20,9 +20,14 @@ export function dropRing(x: number, z: number, time: number, strength: number) {
 /** 1 = the waves of the hero, lower = calmer water. */
 export const swell = { value: 1 }
 
-export function seaHeight(x: number, z: number, t: number): number {
-  let h = 0.95 * Math.sin(0.4 * x - 0.95 + 0.12 * z + 0.22 * Math.sin(t * 0.45))
+/** Only the waves that pass, without the long swell of the ground: about -0.3 to 0.5. */
+export function waveAt(x: number, z: number, t: number): number {
+  let h = 0
   for (const [dx, dz, a, k, s] of WAVES) h += a * (Math.exp(Math.sin((x * dx + z * dz) * k + t * s) - 1) * 2 - 0.9)
+  return h
+}
+export function seaHeight(x: number, z: number, t: number): number {
+  let h = 0.95 * Math.sin(0.4 * x - 0.95 + 0.12 * z + 0.22 * Math.sin(t * 0.45)) + waveAt(x, z, t)
   const far = Math.min(1, Math.max(0, (z + 24) / 18))
   h *= (0.25 + 0.75 * far * far * (3 - 2 * far)) * swell.value
   for (const ring of rings) {

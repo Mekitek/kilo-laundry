@@ -5,6 +5,7 @@ import { shopStatus } from '../lib/hours.ts'
 import { formatKilo, toKilo } from '../lib/kilo.ts'
 import { knobTurn } from '../lib/knob.ts'
 import { estimate, formatRupiah } from '../lib/price.ts'
+import { followSea } from '../sound/sound.ts'
 import { useOrder } from '../state/order.ts'
 import { knobLive } from '../trip/progress.ts'
 import { onJump, tripProgress } from '../trip/trip.ts'
@@ -179,6 +180,7 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
     }
 
     tellPart = setPart
+    const undoSea = followSea(() => world?.heave() ?? null)
     const undoJump = onJump(() => new Promise((done) => {
       if (!world) return done()
       coverTo = 1
@@ -229,6 +231,7 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
       cancelAnimationFrame(frame)
       covered?.()
       undoJump()
+      undoSea()
       sizes.disconnect()
       removeEventListener('pointerdown', down)
       removeEventListener('pointermove', move)

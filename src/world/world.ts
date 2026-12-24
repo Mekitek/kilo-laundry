@@ -6,7 +6,7 @@ import { clock } from './materials.ts'
 import type { Shapes } from './models.ts'
 import { createPost } from './post.ts'
 import { createRig, setAt, type Free, type Place, type Rig } from './rig.ts'
-import { dropRing, seaHeight, swell } from './sea.ts'
+import { dropRing, seaHeight, swell, waveAt } from './sea.ts'
 import { createDeep } from './sets/deep.ts'
 import { createDrum } from './sets/drum.ts'
 import { createSea } from './sets/sea.ts'
@@ -164,6 +164,8 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
       flat.constant = -seaHeight(camera.position.x, camera.position.z - 9, clock.uTime.value)
       if (ray.ray.intersectPlane(flat, hit) && hit.distanceTo(camera.position) < 30) dropRing(hit.x, hit.z, clock.uTime.value, strength)
     },
+    /** How high the wave under the machine stands, about -1 to 1, for the sound. */
+    heave: () => waveAt(sea.machine.position.x, sea.machine.position.z, clock.uTime.value) * 2.4 - 0.2,
     knobAt(x: number, y: number) {
       if (place !== 'sea' || !rig) return false
       ray.setFromCamera(spot.set(x, y), camera)
