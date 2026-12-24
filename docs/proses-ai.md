@@ -70,5 +70,6 @@ Diukur dengan browser yang diperlambat 6 kali. Ponsel mendapat bentuk 3D yang le
 - Tes otomatis untuk jam buka (termasuk tengah malam, hari Sabtu, dan pengunjung dari zona waktu lain), pembacaan berat dan harga, jarak, pesan WhatsApp, posisi perjalanan, dan kenop.
 - Halaman difoto di ukuran ponsel kecil, ponsel, ponsel miring, tablet, dan desktop, dalam versi 3D dan ringan.
 - Kecepatan di komputer dengan kartu grafis GTX 750 Ti: sekitar 48 sampai 100 fps pada tampilan desktop.
-- Kunjungan pertama sekitar 1,1 MB untuk versi 3D dan 0,3 MB untuk versi ringan.
+- Kunjungan pertama (diukur 24 Desember 2026 pada build akhir): versi 3D sekitar 0,85 MB di ponsel dan 1,3 MB di desktop, versi ringan sekitar 0,35 MB, atau 0,48 MB kalau digulir sampai bawah.
+- Dua agen penguji mencoba halaman sebagai pengunjung dan membaca kodenya. Semua temuan diulang dulu di browser, baru diperbaiki. Contohnya: jempol yang menggulir di atas mistar tidak lagi mengubah berat, berat yang diketik langsung masuk ke pesan WhatsApp, keyboard ponsel tidak lagi memindahkan pengunjung ke adegan lain, dan halaman yang dimuat ulang kembali ke tempat dan kilo yang sama.
 - Uji di ponsel sungguhan: menunggu tim.

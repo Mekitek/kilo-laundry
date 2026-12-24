@@ -3,7 +3,7 @@ export function Footer({ onSwitch, switchLabel }: { onSwitch?: () => void; switc
     <footer className="kaki">
       <div>
         <h2>Privasi</h2>
-        <p>Halaman ini tidak memakai pelacak dan tidak mengirim data kamu ke mana pun. Lokasi hanya dihitung di perangkatmu. Pilihan tampilan dan suara disimpan di browsermu. Pesan WhatsApp baru terkirim kalau kamu menekan kirim.</p>
+        <p>Halaman ini tidak memakai pelacak dan tidak mengirim data kamu ke mana pun. Lokasi hanya dihitung di perangkatmu. Pilihan tampilan, suara, dan kilomu hanya disimpan di browsermu. Pesan WhatsApp baru terkirim kalau kamu menekan kirim.</p>
       </div>
       <div>
         <h2>Kredit</h2>

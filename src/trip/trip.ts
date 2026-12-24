@@ -1,7 +1,8 @@
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useEffect, useRef } from 'react'
-import { progressAt, sceneAt } from './progress.ts'
+import { note, resumed, saveVisit } from '../state/visit.ts'
+import { progressAt, sceneAt, scrollAt } from './progress.ts'
 import { moveSheets } from './sheets.ts'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -43,17 +44,35 @@ let opened = false
 export function startTrip(): () => void {
   let tops: number[] = []
   let heights: number[] = []
-  let viewport = innerHeight
+  let viewport = innerHeight, length = 0
+  const main = document.querySelector('main')!
   const measure = () => {
     const boxes = SCENES.map((id) => document.getElementById(id)?.getBoundingClientRect())
     tops = boxes.map((b) => (b ? b.top + scrollY : 0))
     heights = boxes.map((b) => b?.height ?? 0)
     viewport = innerHeight
+    length = main.offsetHeight
   }
   const update = () => {
     progress = progressAt(scrollY, tops, heights, viewport)
     for (const listener of listeners) listener(progress)
     moveSheets()
+  }
+  const goTo = (place: number, past = 0) => scrollTo({ top: scrollAt(place, tops, heights, viewport) + past, behavior: 'instant' })
+  // A turned phone or a keyboard on the screen makes every scene longer or shorter. The visitor stays in the same one.
+  const resize = () => {
+    if (main.offsetHeight === length) return
+    const place = progress, past = place < SCENES.length ? 0 : Math.max(0, scrollY - scrollAt(place, tops, heights, viewport))
+    measure()
+    goTo(place, past)
+    update()
+  }
+  const leave = () => {
+    note({ place: progress })
+    saveVisit()
+  }
+  const hide = () => {
+    if (document.hidden) leave()
   }
   const trigger = ScrollTrigger.create({
     start: 0,
@@ -66,18 +85,25 @@ export function startTrip(): () => void {
   })
   // Fonts and opened details change section heights.
   const resized = new ResizeObserver(() => ScrollTrigger.refresh())
-  const main = document.querySelector('main')
-  if (main) resized.observe(main)
+  resized.observe(main)
+  addEventListener('resize', resize)
+  document.addEventListener('visibilitychange', hide)
+  addEventListener('pagehide', leave)
+  measure()
   if (!opened) {
     opened = true
+    history.scrollRestoration = 'manual'
     // The browser looked for #cabang before the page was there.
     const id = SCENES.find((s) => `#${s}` === location.hash)
-    if (id) document.getElementById(id)!.scrollIntoView({ behavior: 'instant' })
+    if (resumed.place !== undefined) goTo(resumed.place)
+    else if (id) document.getElementById(id)!.scrollIntoView({ behavior: 'instant' })
   }
-  measure()
   update()
   return () => {
     resized.disconnect()
+    removeEventListener('resize', resize)
+    document.removeEventListener('visibilitychange', hide)
+    removeEventListener('pagehide', leave)
     trigger.kill()
   }
 }

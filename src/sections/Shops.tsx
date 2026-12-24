@@ -33,7 +33,7 @@ export function Shops({ mode }: { mode: Mode }) {
         <div className="kepala" data-tunggu={mode === '3d' && !sky ? '' : undefined}>
           <h2 id="cabang-judul" tabIndex={-1}>Dua cabang<br />di Denpasar.</h2>
           <div className="terdekat">
-            <button type="button" className="tombol t-tinta" onClick={locate} disabled={locateState === 'busy'}><span>Cari yang terdekat</span></button>
+            <button type="button" className="tombol t-tinta" onClick={locate} aria-disabled={locateState === 'busy'}><span>Cari yang terdekat</span></button>
             <p role="status">{locateState === 'ok' && here ? `Terdekat: ${nearest.name}, ${formatKm(distanceKm(here, nearest))} garis lurus dari kamu.` : SAYS[locateState === 'ok' ? 'idle' : locateState]}</p>
             <p className="hanya-meja">{SOURCE}</p>
           </div>

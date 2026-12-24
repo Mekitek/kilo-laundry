@@ -37,7 +37,7 @@ export function Counter({ mode }: { mode: Mode }) {
                   <p className="tajuk"><CountUp value={price.total} format={formatRupiah} /></p>
                   {price.billed !== kilo && <p className="kecil">Dihitung {formatKilo(price.billed)} kg</p>}
                 </>
-              ) : <p className="belum">Harga dikonfirmasi lewat WhatsApp</p>}
+              ) : <p className="belum">Harga lewat WhatsApp</p>}
             </div>
           </KiloControl>
           <fieldset className="cabang-pilih">

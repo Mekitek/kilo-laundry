@@ -9,8 +9,8 @@ export type Shapes = Record<string, THREE.BufferGeometry>
 type Entry = { count: number; min: number[]; max: number[]; position: number; normal: number; color: number | null; index: number; indices: number; wide: boolean }
 
 /** Reads public/models.kl or models-hp.kl (see scripts/bake.ts) and reports how much has arrived, 0 to 1. */
-export async function loadShapes(url: string, onProgress: (part: number) => void, signal?: AbortSignal): Promise<Shapes> {
-  const response = await fetch(url, { signal })
+export async function loadShapes(url: string, onProgress: (part: number) => void): Promise<Shapes> {
+  const response = await fetch(url)
   if (!response.ok || !response.body) throw new Error(`models: ${response.status}`)
   const total = Number(response.headers.get('content-length')) || 500_000
   let seen = 0

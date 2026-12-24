@@ -25,7 +25,7 @@ export function followSea(read: () => number | null) {
 }
 
 /** The visitor has used the button on this visit or an earlier one. Until then the button shows itself a little. */
-export const wasAsked = (() => {
+export let wasAsked = (() => {
   try {
     return localStorage.getItem(KEY) !== null
   } catch {
@@ -33,6 +33,7 @@ export const wasAsked = (() => {
   }
 })()
 function remember(value: boolean) {
+  wasAsked = true
   try {
     localStorage.setItem(KEY, value ? 'ya' : 'tidak')
   } catch {
@@ -111,6 +112,8 @@ if (canSound) {
   if (wanted) {
     // Chosen on an earlier visit: comes back with the first tap or key.
     const wake = (e: Event) => {
+      // Escape and the like do not count as a wish: the browser would keep the sound silent.
+      if (navigator.userActivation?.isActive === false) return
       removeEventListener('pointerup', wake)
       removeEventListener('keydown', wake)
       if (!on && !(e.target instanceof Element && e.target.closest('[data-suara]'))) void setSound(true)

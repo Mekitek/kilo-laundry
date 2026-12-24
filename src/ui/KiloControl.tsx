@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { MAX_KILO, MIN_KILO, STEP_KILO, formatKilo, overMax, parseKilo, toKilo } from '../lib/kilo.ts'
 import { termsAt } from '../lib/price.ts'
 import { useOrder } from '../state/order.ts'
@@ -13,6 +13,7 @@ export function KiloControl({ children }: { children?: React.ReactNode }) {
   const { kilo, setKilo, service, shop } = useOrder()
   const [draft, setDraft] = useState<string | null>(null)
   const [asked, setAsked] = useState<number | null>(null)
+  const before = useRef(kilo)
   const id = useId()
   const min = (service && termsAt(service, shop).minKilo) || MIN_KILO
   const shown = draft ?? formatKilo(kilo), at = (kilo - MIN_KILO) / STEP_KILO
@@ -21,33 +22,36 @@ export function KiloControl({ children }: { children?: React.ReactNode }) {
     setAsked(n)
     setKilo(toKilo(n, min))
   }
-  const commit = () => {
-    const typed = draft === null ? null : parseKilo(draft)
+  /** Every key counts at once, so that button, machine and field never show two weights. */
+  const type = (text: string) => {
+    setDraft(text)
+    const typed = parseKilo(text)
     if (typed !== null) choose(typed)
-    setDraft(null)
   }
   return (
     <>
       <label htmlFor={id} className="kilo">
         <span className="sr-only">Berat cucian dalam kilo</span>
         <span className="angka" data-isi={shown || '0'}>
-          <input id={id} inputMode="decimal" autoComplete="off" maxLength={8} value={shown}
-            onFocus={(e) => e.target.select()} onChange={(e) => setDraft(e.target.value)} onBlur={commit}
+          <input id={id} inputMode="decimal" autoComplete="off" maxLength={5} value={shown}
+            onFocus={(e) => e.target.select()} onChange={(e) => type(e.target.value)} onBlur={() => setDraft(null)}
             onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
         </span>
         <span className="tajuk" aria-hidden="true">kg</span>
       </label>
       {children}
       <div className="putaran">
-        <button type="button" className="tombol t-garis bulat" aria-label="Kurangi setengah kilo" disabled={kilo <= min} onClick={() => choose(kilo - STEP_KILO)}><Minus /></button>
+        <button type="button" className="tombol t-garis bulat" aria-label="Kurangi setengah kilo" aria-disabled={kilo <= min} onClick={() => choose(kilo - STEP_KILO)}><Minus /></button>
         <div className="mistar" style={{ '--isi': at / STEPS }}>
           <div className="skala" aria-hidden="true">{MARKS.map((height, i) => <i key={i} className={i > at ? undefined : 'terisi'} style={{ '--di': i / STEPS, height }} />)}</div>
           <div aria-hidden="true">{NUMBERS.map((n) => <span key={n} style={{ '--di': (n - MIN_KILO) / (MAX_KILO - MIN_KILO) }}>{n}</span>)}</div>
           <input type="range" aria-label="Geser berat cucian" min={MIN_KILO} max={MAX_KILO} step={STEP_KILO} value={kilo}
-            aria-valuetext={`${formatKilo(kilo)} kilo`} onChange={(e) => choose(Number(e.target.value))} />
+            aria-valuetext={`${formatKilo(kilo)} kilo`} onChange={(e) => choose(Number(e.target.value))}
+            // A thumb that scrolls the page may start on the ruler. The browser then takes it away, and the weight goes back.
+            onPointerDown={() => (before.current = kilo)} onPointerCancel={() => choose(before.current)} />
           <img src={`${import.meta.env.BASE_URL}tanda/geser.webp`} alt="" width="48" height="48" />
         </div>
-        <button type="button" className="tombol t-garis bulat" aria-label="Tambah setengah kilo" disabled={kilo >= MAX_KILO} onClick={() => choose(kilo + STEP_KILO)}><Plus /></button>
+        <button type="button" className="tombol t-garis bulat" aria-label="Tambah setengah kilo" aria-disabled={kilo >= MAX_KILO} onClick={() => choose(Math.min(MAX_KILO, kilo + STEP_KILO))}><Plus /></button>
       </div>
       <p className="kecil catatan" role="status">
         {overMax(asked, kilo) ? 'Paling banyak 30 kg. Lebih dari itu, tulis di pesan.' : `${min > MIN_KILO ? `Mulai dari ${formatKilo(min)} kg.` : 'Perkiraan.'} Berat dan harga pasti dihitung di toko.`}

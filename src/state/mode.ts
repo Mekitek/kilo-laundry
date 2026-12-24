@@ -40,5 +40,5 @@ export function useMode() {
   }, [])
   /** 3D stopped or is too slow: light version for this visit, without touching the saved choice. */
   const fail = useCallback(() => setFailed(true), [])
-  return { mode: decideMode({ ...facts, saved, failed }), can3d: facts.webgl2, failed, setMode, fail }
+  return { mode: decideMode({ ...facts, saved, failed }), can3d: facts.webgl2, setMode, fail }
 }

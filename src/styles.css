@@ -95,14 +95,14 @@
 }
 .tombol > span:not(.sr-only) { line-height: 1.12; }
 .tombol:active { transform: scale(0.97); }
-.tombol:disabled { opacity: 0.45; cursor: default; }
+.tombol[aria-disabled='true'] { opacity: 0.45; cursor: default; }
 .t-kuning { background: var(--kuning); color: var(--tinta); box-shadow: var(--lampu); }
 .t-tinta { background: var(--tinta); color: var(--krem); box-shadow: inset 1.5px 1.5px 2px rgb(255 255 255 / 0.24), 2px 6px 14px rgb(4 26 60 / 0.24); }
 .t-garis { box-shadow: inset 0 0 0 1.5px var(--garis); }
 @media (hover: hover) {
-  .t-kuning:not(:disabled):hover { background-color: #ffe18e; }
-  .t-tinta:not(:disabled):hover { background-color: #17457a; }
-  .t-garis:not(:disabled):hover { background-color: rgb(255 241 228 / 0.14); }
+  .t-kuning:hover { background-color: #ffe18e; }
+  .t-tinta:not([aria-disabled='true']):hover { background-color: #17457a; }
+  .t-garis:not([aria-disabled='true']):hover { background-color: rgb(255 241 228 / 0.14); }
 }
 .pasangan { display: flex; gap: 8px; }
 .nomor { font-size: max(16px, 17 * var(--s)); letter-spacing: 0.01em; }
@@ -163,7 +163,7 @@
 .semboyan .tautan { position: relative; min-height: 0; }
 .semboyan .tautan::after { content: ''; position: absolute; inset: -14px -8px; }
 .pembuka { --lunak: calc(96 * var(--s)); }
-.pembuka .tombol { flex: 1 1 auto; padding-inline: calc(13 * var(--s)); }
+.pembuka .tombol { flex: 1 1 auto; padding-inline: min(3.2vw, 13 * var(--s)); }
 .pembuka .t-garis { text-align: left; }
 @media (min-width: 1000px) {
   .nama { display: flex; }
@@ -186,7 +186,8 @@
 }
 
 /* ---------- kilo counter ---------- */
-.penghitung { display: grid; grid-template-columns: auto 1fr; align-items: end; }
+.penghitung { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; }
+@media (max-width: 999px) { .penghitung > .tombol { gap: 7px; padding-inline: 10px; font-size: min(max(15px, 16 * var(--s)), 4.05vw); } }
 .penghitung > * { grid-column: 1 / -1; }
 .penghitung h2 { margin: 0 0 calc(20 * var(--s)) -0.05em; font-size: calc(28 * var(--s)); }
 /* Same size for 5 and 29,5: nothing moves while somebody turns the knob. */
@@ -346,7 +347,8 @@
 .rating .tajuk { margin-left: -0.04em; color: var(--kuning); font-size: calc(58 * var(--s)); }
 .rating h3 { margin-top: calc(16 * var(--s)); font-size: max(15px, 16 * var(--s)); }
 .rating p { margin-top: 7px; font-size: max(13px, 13.5 * var(--s)); }
-.rating a { text-decoration: underline; text-underline-offset: 3px; }
+.rating a { position: relative; text-decoration: underline; text-underline-offset: 3px; }
+.rating a::after { content: ''; position: absolute; inset: -14px -8px; }
 .penutup .kecil { margin-bottom: calc(16 * var(--s)); opacity: 0.85; }
 .penutup .t-kuning { flex: 1; gap: 7px; padding-inline: 8px; font-size: max(15px, 15.5 * var(--s)); }
 @media (max-width: 999px) { .penutup .t-garis { flex: none; width: max(48px, 52 * var(--s)); padding: 0; } .nama-ig { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
@@ -411,14 +413,41 @@
 .kaki .tombol { margin-top: 18px; }
 @media (min-width: 1000px) { .kaki { grid-template-columns: repeat(3, 1fr); padding-top: 64px; } }
 
-/* A phone on its side: words on the right, the toy stays free on the left. The counter is higher than the screen, so there the page scrolls. */
-@media (max-height: 560px) and (orientation: landscape) and (max-width: 999px) {
-  :root { --s: 0.9px; --menu: 52px; --tepi: 24px; }
-  .lembar { width: min(400px, 52vw); margin-inline: auto var(--tepi); }
-  .lembar::before { inset-inline: -130px calc(-1 * var(--tepi)); mask: linear-gradient(to right, transparent, rgb(0 0 0 / 0.55) 70px, #000 130px); }
+@media (max-width: 344px) { .pembuka .tombol, .penutup .t-kuning { gap: 6px; padding-inline: 7px; font-size: 14px; } }
+/* Big letters: a phone zoomed to 130 % and more is this narrow. Things stand below each other, and nothing leaves the screen. */
+@media (max-width: 319px) {
+  :root { --tepi: 14px; }
+  .tombol { white-space: normal; }
+  .pasangan { flex-wrap: wrap; }
+  .pembuka .tombol, .toko .tombol { flex: 1 1 100%; }
+  .semboyan, .cabang-pilih { display: block; }
+  .cabang-pilih label { display: block; margin-top: 12px; }
+  .tiga { flex-wrap: wrap; gap: 6px 14px; }
+  .tiga i, .mistar span:nth-child(even) { display: none; }
+  .penghitung { grid-template-columns: minmax(0, 1fr); }
+  .penghitung > .harga { grid-area: auto; justify-self: start; margin-top: 12px; text-align: left; }
+  .penghitung > .tombol { font-size: 15px; }
+  .rambu { grid-template-columns: 27vw minmax(0, 1fr); gap: 10px 14px; }
+  .rambu img { width: 100%; margin: 0; }
+  [data-mode='3d'] #harga .lembar::before { bottom: -60px; mask: linear-gradient(to top, transparent, #000 100px); }
+  .menu { gap: 2px; }
+  .menu ul { gap: 4px 10px; flex-wrap: wrap; min-width: 0; max-height: 100%; }
+  .menu a { height: calc(var(--menu) / 2); font-size: 13px; }
+  .judul-tabung, #cabang h2 { font-size: 10vw; }
+}
+
+/* There the counter is higher than the screen, so the page scrolls. */
+@media (max-width: 319px), (max-height: 560px) and (min-aspect-ratio: 4/3) and (max-width: 999px) {
   [data-mode='3d'] #harga { height: auto; padding-bottom: 50lvh; }
   [data-mode='3d'] #harga .panggung { position: relative; height: auto; min-height: 100lvh; overflow: visible; }
   [data-mode='3d'] #harga .lembar { padding-top: 24px; transform: none !important; }
+}
+
+/* A phone on its side: words on the right, the toy stays free on the left. */
+@media (max-height: 560px) and (min-aspect-ratio: 4/3) and (max-width: 999px) {
+  :root { --s: 0.9px; --menu: 52px; --tepi: 24px; }
+  .lembar { width: min(400px, 52vw); margin-inline: auto var(--tepi); }
+  .lembar::before { inset-inline: -130px calc(-1 * var(--tepi)); mask: linear-gradient(to right, transparent, rgb(0 0 0 / 0.55) 70px, #000 130px); }
   #harga .lembar::before { bottom: -60px; mask: linear-gradient(to right, transparent, rgb(0 0 0 / 0.55) 70px, #000 130px), linear-gradient(to top, transparent, #000 100px); mask-composite: intersect; }
   .nama { display: flex; }
   .kata-besar:is(:first-child, :last-child) { margin-top: 0; font-size: 25svh; }

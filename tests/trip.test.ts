@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { decideMode } from '../src/state/decideMode.ts'
-import { knobLive, progressAt, sceneAt } from '../src/trip/progress.ts'
+import { knobLive, progressAt, sceneAt, scrollAt } from '../src/trip/progress.ts'
+import { readVisit } from '../src/state/visit.ts'
 import { drift, stampAt } from '../src/trip/drift.ts'
 
 const heights = [1000, 1500, 1500, 1200, 2000, 1800, 1000]
@@ -20,6 +21,18 @@ test('half way through a scene is half a step', () => {
 test('progress never goes back while scrolling down', () => {
   let last = -1
   for (let y = 0; y <= 9200; y += 37) { const p = progressAt(y, tops, heights, view); assert.ok(p >= last); last = p }
+})
+test('a place in the trip can be found again on a page of another size', () => {
+  const low = heights.map((h) => h * 0.6), lowTops = tops.map((t) => t * 0.6)
+  for (let p = 0; p <= 7; p += 0.13) {
+    assert.ok(Math.abs(progressAt(scrollAt(p, tops, heights, view), tops, heights, view) - p) < 1e-9, `same page ${p}`)
+    assert.ok(Math.abs(progressAt(scrollAt(p, lowTops, low, 480), lowTops, low, 480) - p) < 1e-9, `lower page ${p}`)
+  }
+  assert.equal(scrollAt(7, tops, heights, view), 10000 - view)
+})
+test('a visit is remembered only when it makes sense', () => {
+  assert.deepEqual(readVisit('{"place":3.3,"kilo":5.5,"shop":"tukad-pancoran"}', ['pulau-adi', 'tukad-pancoran']), { place: 3.3, kilo: 5.5, shop: 'tukad-pancoran' })
+  for (const junk of [null, '', 'x', 'null', '[]', '{"place":"3"}', '{"place":9,"kilo":400,"shop":"other"}', '{"place":-1,"kilo":5.3}']) assert.deepEqual(readVisit(junk, ['pulau-adi']), {}, String(junk))
 })
 test('unmeasured sections do not give NaN', () => {
   assert.equal(progressAt(0, [0, 0, 0], [0, 0, 0], 800), 0)

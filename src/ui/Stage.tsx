@@ -92,7 +92,8 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
       width = innerWidth
       height = canvas.clientHeight || innerHeight
       world?.resize(width, height, dpr, { counter: freeBeside('#harga .lembar', width, height), end: freeBeside('#selesai .lembar', width, height) })
-      setTall(innerWidth / innerHeight < 0.85)
+      // A keyboard on the screen makes it low for a moment. That is no reason to build the world again.
+      if (!document.activeElement?.closest('.angka')) setTall(innerWidth / innerHeight < 0.85)
     }
     const at = (e: { clientX: number; clientY: number }) => [(e.clientX / width) * 2 - 1, 1 - (e.clientY / height) * 2] as const
     const onStage = (target: EventTarget | null) => target instanceof Element && !target.closest(TOUCHABLE)
