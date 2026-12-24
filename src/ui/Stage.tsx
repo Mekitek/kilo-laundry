@@ -18,7 +18,7 @@ import { onJump, tripProgress } from '../trip/trip.ts'
 import type { Free, Input, Level, PointName, World } from '../world/world.ts'
 import { createHangs } from './hang.ts'
 import { createLenses } from './lenses.ts'
-import { gust, ropeLine, tieRopes } from '../lib/hang.ts'
+import { createTies, gust, ropeLine, tieRopes } from '../lib/hang.ts'
 import { createStir, inCanvas } from '../lib/words.ts'
 import { createStandIn } from './standin.ts'
 import { createWords } from './words.ts'
@@ -96,7 +96,7 @@ export function Stage({ onStop }: { onStop: () => void }) {
     let sharpness = createSharpness(limits.most, limits)
     let time = 4, last = 0, p = tripProgress(), kilo = latest.current.order.kilo, width = 0, height = 0
     const lean = { x: 0, y: 0 }, hangs = createHangs(calm), lenses = createLenses(hangs.hungOf)
-    const flood = createFlood(), titles = createWords(), stir = createStir()
+    const flood = createFlood(), titles = createWords(), stir = createStir(), ties = createTies()
     let drag: { id: number; x: number; y: number; raw: number } | null = null
     let push = false, lost = false, place: ReturnType<World['info']>['place'] = 'sea'
     /** The world stopped or did not start: build it again, until there is no more hope. */
@@ -135,12 +135,12 @@ export function Stage({ onStop }: { onStop: () => void }) {
     const onStage = (target: EventTarget | null) => target instanceof Element && !target.closest(TOUCHABLE)
     const onKnob = (e: { clientX: number; clientY: number }) => !!world && knobLive(p) && world.knobAt(...at(e))
     const input = (dt = 0): Input => {
-      const now = performance.now(), places = titles.places(now), stroke = stir.take(places), written = inCanvas(sharpness.now, devicePixelRatio, stir)
+      const now = performance.now(), held = hangs.held(), places = titles.places(now), stroke = stir.take(places), written = inCanvas(sharpness.now, devicePixelRatio, stir)
       titles.air(written && !!canvas.dataset.siap)
       const { order: o } = latest.current, price = o.service && estimate(o.service, o.kilo, o.shop)
       return {
         progress: p, kilo, lean, push, hand: handFlow(calm), flood: flood.now, keep: flood.wanted, calm, words: { places: written ? places : [], stroke, steps: stir.pass(dt * handFlow(calm)), strength: stir.strength }, lenses: lenses(now),
-        ropes: tieRopes(hangs.held(), world ? [pageOf('ringA'), pageOf('ringB')] : [], width).map(({ points, sags }) => ropeLine(points, sags)), display: { kilo: `${formatKilo(o.kilo)} KG`, line: price ? formatRupiah(price.total) : '' },
+        ropes: tieRopes(held, ties.at(held.length > 0, () => (world ? [pageOf('ringA'), pageOf('ringB')] : [])), width).map(({ points, sags }) => ropeLine(points, sags)), display: { kilo: `${formatKilo(o.kilo)} KG`, line: price ? formatRupiah(price.total) : '' },
         open: [shopStatus(SHOPS[0], o.now).open, shopStatus(SHOPS[1], o.now).open],
       }
     }
@@ -157,7 +157,8 @@ export function Stage({ onStop }: { onStop: () => void }) {
       time += dt * flow(place, calm)
       const { order: o } = latest.current
       const goal = tripProgress()
-      flood.pass(dt)
+      // In real time, also on a slow device: the new words come by the clock.
+      flood.pass(Math.min(0.2, real))
       if (!flood.now && !flood.wanted) dry()
       const before = p
       p = Math.abs(goal - p) > 1.2 || flood.now ? goal : p + (goal - p) * (1 - Math.exp(-dt * 9))
@@ -250,6 +251,7 @@ export function Stage({ onStop }: { onStop: () => void }) {
       if (!world || !canvas.dataset.siap) return done()
       // styles.css lets the new words wait until the water has passed them.
       document.documentElement.dataset.banjir = way
+      ties.leave()
       flood.ask(way, done)
       // No pictures are drawn in a hidden tab.
       setTimeout(flood.skip, 400)

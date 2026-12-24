@@ -23,9 +23,9 @@ export function End() {
     <section id="selesai" className="adegan" style={{ '--panjang': 2.1 }} aria-label="Giliran cucianmu">
       <div className="panggung">
         <p className="cap-tempat"><span ref={stamp} className="cap">Bersih</span></p>
-        <div className="kepala hanya-meja" {...stand(SPOTS.selesai)}><h2 className="judul-akhir" data-air="">{TITLE}</h2></div>
+        <div className="kepala hanya-meja" {...stand(SPOTS.selesai)}><h2 tabIndex={-1} className="judul-akhir" data-air="">{TITLE}</h2></div>
         <Sheet side="kiri" className="penutup kaca" {...stand(SPOTS.selesai)}>
-          <h2 className="judul-akhir hanya-hp">{TITLE}</h2>
+          <h2 tabIndex={-1} className="judul-akhir hanya-hp">{TITLE}</h2>
           <ul className="rating">
             {SHOPS.map((s) => (
               <li key={s.id}>

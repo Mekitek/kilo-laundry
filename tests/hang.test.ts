@@ -1,7 +1,7 @@
 // The shop cards hang on a rope like laundry.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { MOST_TILT, createSwing, gust, layDown, ropeLine, tieRopes } from '../src/lib/hang.ts'
+import { MOST_TILT, createSwing, createTies, gust, layDown, ropeLine, tieRopes } from '../src/lib/hang.ts'
 
 const near = (a: number, b: number, by = 1e-6) => assert.ok(Math.abs(a - b) <= by, `${a} is not ${b}`)
 const run = (swing: ReturnType<typeof createSwing>, seconds: number, fps: number, wind = 0) => {
@@ -119,3 +119,19 @@ test('a card on the right half is tied to its own buoy, so that the rope does no
   assert.deepEqual(alone.points[0].slice(0, 2), [492, 112])
 })
 test('no card, no rope', () => assert.deepEqual(tieRopes([], rings, 1440), []))
+test('the rope stays on its buoys while the cards fade after a jump, and finds them again later', () => {
+  const ties = createTies(), here = [[500, 200], [600, 180]] as [number, number][], elsewhere = [null, null]
+  assert.deepEqual(ties.at(true, () => here), here)
+  ties.leave()
+  assert.deepEqual(ties.at(true, () => elsewhere), here)
+  assert.deepEqual(ties.at(true, () => elsewhere), here)
+  ties.at(false, () => elsewhere)
+  const moved = [[510, 210], [610, 190]] as [number, number][]
+  assert.deepEqual(ties.at(true, () => moved), moved)
+})
+test('a jump to the shops ties the rope to the buoys that are there', () => {
+  const ties = createTies(), there = [[500, 200], [600, 180]] as [number, number][]
+  ties.leave()
+  ties.at(false, () => [null, null])
+  assert.deepEqual(ties.at(true, () => there), there)
+})

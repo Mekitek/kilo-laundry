@@ -164,7 +164,8 @@ async function travel(way: Way, place: number, move: () => void) {
   // The words and the 3D world shall know it in this very moment, not one picture later.
   ScrollTrigger.update()
 }
-const focusOn = (scene: Element | null) => scene?.querySelector<HTMLElement>('[tabindex="-1"]')?.focus({ preventScroll: true })
+/** The title of a scene. The last one has two: one for phones, one for wide windows. */
+const focusOn = (scene: Element | null) => [...(scene?.querySelectorAll<HTMLElement>('[tabindex="-1"]') ?? [])].find((title) => title.offsetWidth)?.focus({ preventScroll: true })
 
 let closing = false
 /** A window opens over the page. Gives back what to do when it closes. */

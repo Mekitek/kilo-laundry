@@ -120,10 +120,11 @@ h2.tajuk { font-weight: 400; }
 .t-garis { background-color: var(--isi); box-shadow: var(--sinar), 0 4px 14px rgb(6 50 100 / 0.1); }
 /* On the sea itself, without glass around it. */
 .t-lepas { background-color: rgb(255 255 255 / 0.4); color: var(--tinta); }
-/* Water fills a button under the mouse, and for a moment after a tap (src/ui/fill.ts). --penuh: 0 empty, 1 full. The words roll up,
+/* Water fills a button under the mouse or the keyboard, and for a moment after a tap (src/ui/fill.ts). --penuh: 0 empty, 1 full. The words roll up,
    white ones come with the water (src/ui/Roll.tsx). Small and inside of a button, so it stays for visitors who want less motion. */
 .tombol { --penuh: 0; position: relative; isolation: isolate; overflow: clip; }
 .tombol[data-isi]:not([aria-disabled='true']) { --penuh: 1; }
+.tombol:focus-visible:not([aria-disabled='true']) { --penuh: 1; }
 @media (hover: hover) { .tombol:hover:not([aria-disabled='true']) { --penuh: 1; } }
 .tombol::before {
   content: ''; position: absolute; z-index: -1; inset: -9px 0 0; translate: 0 calc((1 - var(--penuh)) * 104%); background: linear-gradient(#1976ba, #0d5a9c);
@@ -401,7 +402,7 @@ h2.tajuk { font-weight: 400; }
 @keyframes naik { from { opacity: 0; transform: translateY(40px); } }
 @keyframes muncul { from { opacity: 0; } }
 /* The words of the scene make room for it. */
-:root:has(.lapis[open]) .situs :is([data-hadir], .menu, .cap-tempat) { opacity: 0; transition: opacity 0.25s; }
+:root:has(.lapis[open]) .situs :is([data-hadir], #harga .lembar, .menu, .cap-tempat) { opacity: 0; transition: opacity 0.25s; }
 .lapis h2 { font-size: calc(36 * var(--s)); line-height: 1; margin-left: -0.03em; text-box: trim-both cap alphabetic; }
 .lapis > p { margin-top: calc(15 * var(--s)); font-size: max(14px, 14.5 * var(--s)); text-wrap: balance; }
 .pemilih ul { margin: calc(18 * var(--s)) 0 0; padding: 0; list-style: none; }
@@ -445,7 +446,6 @@ h2.tajuk { font-weight: 400; }
   .daftar .kecil { margin-top: 20px; }
   .daftar .langkah { display: flex; gap: 8px; }
   .daftar .langkah .t-kuning { flex: 1; padding-inline: 8px; }
-  .daftar .langkah br { display: none; }
 }
 @media (min-width: 1000px) {
   .daftar .isi { grid-area: 1 / 2 / 4 / 3; display: grid; grid-template-columns: 1.16fr 1fr 1fr; grid-template-rows: auto 1fr; gap: calc(30 * var(--s)) calc(36 * var(--s)); max-height: calc(100vh - 190 * var(--s)); overflow: auto; }

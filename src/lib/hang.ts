@@ -87,6 +87,20 @@ type Spot = readonly [x: number, y: number]
 /** Every point that holds the rope: x, y and how clear. sags: how far it hangs in between. */
 export type Rope = { points: [x: number, y: number, light: number][]; sags: number[] }
 
+/** Where the rope is tied. After a jump the cards fade over the old picture, and until they are gone the rope stays on the old buoys. */
+export function createTies() {
+  let rings: readonly (Spot | null)[] = [], leaving = false
+  return {
+    leave: () => void (leaving = true),
+    /** seen: are there cards? look: where the rings are right now. */
+    at(seen: boolean, look: () => readonly (Spot | null)[]) {
+      if (!seen) leaving = false
+      else if (!leaving) rings = look()
+      return rings
+    },
+  }
+}
+
 /** Which way the rope goes. rings: where it can be tied on the buoys of shop 1 and 2, null when they are not in the picture. */
 export function tieRopes(cards: readonly Held[], rings: readonly (Spot | null)[], width: number): Rope[] {
   if (!cards.length) return []
