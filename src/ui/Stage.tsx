@@ -37,7 +37,7 @@ function freeBeside(selector: string, w: number, h: number): Free {
   if (!card) return { x: 0, y: 0, w: 1, h: 1 }
   const box = card.getBoundingClientRect(), panel = card.parentElement!.getBoundingClientRect()
   const left = box.left - panel.left, top = box.top - panel.top, right = left + box.width
-  if (box.width > w * 0.62) { // card across the screen: free above it
+  if (w < 1000) { // card across the screen: free above it
     const free = Math.max(0.16, (top - 8) / h)
     return { x: 0, y: 1 - free, w: 1, h: free }
   }

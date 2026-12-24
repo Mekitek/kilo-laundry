@@ -10,7 +10,7 @@ const Floating = ({ word, from }: { word: string; from: number }) => (
   </span>
 )
 
-export function Hero({ mode }: { mode: Mode }) {
+export function Hero({ mode, on3d }: { mode: Mode; on3d?: () => void }) {
   const { setPicking } = useOrder()
   return (
     <section id="beranda" className="adegan" style={{ '--panjang': 1.5 }}>
@@ -22,14 +22,15 @@ export function Hero({ mode }: { mode: Mode }) {
         </h1>
         <div className="semboyan">
           <p className="text-[clamp(19px,1.7vw,26px)] font-bold">Hemat - Bersih - Harum</p>
-          <p className="max-w-[15em] text-[clamp(17px,1.35vw,21px)] leading-snug">Laundry kiloan di Denpasar, dua cabang.</p>
+          <p className="max-w-[15em] min-[1000px]:max-w-none min-[1000px]:whitespace-nowrap text-[clamp(17px,1.35vw,21px)] leading-snug">Laundry kiloan di Denpasar, dua cabang.</p>
         </div>
-        <div className="mt-auto flex gap-3 max-[759px]:gap-2 max-[759px]:mb-1">
-          <a className="tombol tombol-utama max-[759px]:flex-1 max-[759px]:px-2! max-[759px]:text-[16px]! max-[759px]:whitespace-nowrap" href="#harga" onClick={(e) => {
+        {mode === 'light' && on3d && <button type="button" className="tombol tombol-tinta tombol-kecil mt-5 self-start" onClick={on3d}>Lihat versi 3D</button>}
+        <div className="mt-auto flex gap-3 max-[999px]:gap-2 max-[999px]:mb-1">
+          <a className="tombol tombol-utama max-[999px]:flex-1 max-[999px]:px-2! max-[999px]:text-[16px]! max-[999px]:whitespace-nowrap" href="#harga" onClick={(e) => {
             e.preventDefault()
             void jumpTo('harga')
           }}>Hitung harga</a>
-          <button type="button" className="tombol max-[759px]:flex-[1.5] max-[759px]:px-2! max-[759px]:text-[16px]! max-[759px]:whitespace-nowrap max-[759px]:[&_svg]:hidden" onClick={() => setPicking(true)}><Chat /> Pesan lewat WhatsApp</button>
+          <button type="button" className="tombol max-[999px]:flex-[1.5] max-[999px]:px-2! max-[999px]:text-[16px]! max-[999px]:whitespace-nowrap max-[999px]:[&_svg]:hidden" onClick={() => setPicking(true)}><Chat /> Pesan lewat WhatsApp</button>
         </div>
       </div>
     </section>

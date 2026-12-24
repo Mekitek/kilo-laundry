@@ -20,7 +20,7 @@ export default function App() {
       <a className="tombol tombol-kecil lewati" href="#harga">Langsung ke hitung harga</a>
       {mode === '3d' && <Stage onFail={fail} onLight={() => setMode('light')} />}
       <main className="relative z-10">
-        <Hero mode={mode} />
+        <Hero mode={mode} on3d={can3d ? () => setMode('3d') : undefined} />
         <Drum mode={mode} />
         <Counter mode={mode} />
         <Services mode={mode} />

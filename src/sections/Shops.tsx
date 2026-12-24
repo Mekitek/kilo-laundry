@@ -28,11 +28,11 @@ export function Shops({ mode }: { mode: Mode }) {
             <p role="status" className="max-w-[23em] leading-snug">{SAYS[locateState]}</p>
           </div>
         </div>
-        <div className="mt-auto grid items-end gap-x-6 min-[760px]:grid-cols-2 min-[1180px]:grid-cols-[430px_430px] min-[1180px]:justify-between">
+        <div className="mt-auto grid items-end gap-x-6 min-[1000px]:grid-cols-2 min-[1180px]:grid-cols-[430px_430px] min-[1180px]:justify-between">
           {SHOPS.map((shop) => (
-            <article key={shop.id} aria-labelledby={`${shop.id}-nama`} className="kain px-6 pt-6 pb-5 max-[759px]:mt-[46svh] [[data-mode=light]_&]:max-[759px]:mt-6 [[data-mode=light]_&]:min-[760px]:mt-[42svh]">
+            <article key={shop.id} aria-labelledby={`${shop.id}-nama`} className="kain w-full max-[999px]:mx-auto max-[999px]:max-w-[560px] px-6 pt-6 pb-5 max-[999px]:mt-[46svh] [[data-mode=light]_&]:max-[999px]:mt-6 [[data-mode=light]_&]:min-[1000px]:mt-[42svh]">
               <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                <h3 id={`${shop.id}-nama`} className="text-[34px]">{shop.name}</h3>
+                <h3 id={`${shop.id}-nama`} className="text-[clamp(28px,8.2vw,34px)]">{shop.name}</h3>
                 {here && <p className="font-bold">{formatKm(distanceKm(here, shop))}{shop.id === suggested && ', terdekat'}</p>}
               </div>
               <p className="mt-1"><Status shop={shop} /></p>
@@ -45,7 +45,7 @@ export function Shops({ mode }: { mode: Mode }) {
             </article>
           ))}
         </div>
-        <p className="kain mt-3 self-start px-4 py-3 text-sm">Sumber: Google Maps, {FACTS_DATE}. Jam bisa berbeda di hari libur.</p>
+        <p className="kain mt-3 self-start max-[999px]:min-[600px]:mx-auto px-4 py-3 text-sm">Sumber: Google Maps, {FACTS_DATE}. Jam bisa berbeda di hari libur.</p>
       </div>
     </section>
   )

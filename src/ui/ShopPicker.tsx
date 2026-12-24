@@ -30,7 +30,7 @@ export function ShopPicker() {
             <p className="leading-snug">{shop.street}{here && `, ${formatKm(distanceKm(here, shop))} dari kamu`}</p>
             <p className="mt-1"><Status shop={shop} /></p>
             <a className="tombol tombol-utama tombol-kecil mt-3 w-full" target="_blank" rel="noopener" href={waLink(shop, orderMessage({ shop, kilo, service }))} onClick={() => setPicking(false)}>
-              <Chat /> WhatsApp {shop.phone}
+              <Chat /> <span className="whitespace-nowrap">{shop.phone}</span><span className="sr-only">lewat WhatsApp</span>
             </a>
           </li>
         ))}

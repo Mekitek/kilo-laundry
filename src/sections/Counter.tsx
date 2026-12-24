@@ -18,9 +18,9 @@ export function Counter({ mode }: { mode: Mode }) {
   const price = service && estimate(service, kilo, shopId)
   return (
     <section id="harga" className="adegan" style={{ '--panjang': 2 }} aria-labelledby="harga-judul">
-      <div className="panggung flex flex-col justify-end min-[760px]:justify-center">
+      <div className="panggung flex flex-col justify-end min-[1000px]:justify-center">
         {mode === 'light' && <Still name="harga" />}
-        <div className="kain w-full self-end px-6 pt-6 pb-5 min-[760px]:w-[440px] max-[759px]:px-5 max-[759px]:pt-5 max-[759px]:pb-4 [[data-mode=light]_&]:max-[759px]:mt-[46svh]">
+        <div className="kain w-full self-end max-[999px]:min-[600px]:mx-auto max-[999px]:min-[600px]:w-[520px] max-[999px]:min-[600px]:self-center px-6 pt-6 pb-5 min-[1000px]:w-[440px] max-[999px]:px-5 max-[999px]:pt-5 max-[999px]:pb-4 [[data-mode=light]_&]:max-[999px]:mt-[46svh]">
           <h2 id="harga-judul" tabIndex={-1} className="text-[clamp(26px,3.1vw,44px)]!">Putar, lihat kilonya.</h2>
           {SERVICES.length > 1 && (
             <label className="mt-3 block">
@@ -30,7 +30,7 @@ export function Counter({ mode }: { mode: Mode }) {
               </select>
             </label>
           )}
-          <div className="mt-2 min-[760px]:mt-4"><KiloControl /></div>
+          <div className="mt-2 min-[1000px]:mt-4"><KiloControl /></div>
           <div className="mt-1 leading-snug" aria-live="polite">
             {price ? (
               <p className="font-[Getai] text-[34px] leading-none"><CountUp value={price.total} format={formatRupiah} /></p>
@@ -50,7 +50,7 @@ export function Counter({ mode }: { mode: Mode }) {
               </label>
             ))}
           </fieldset>
-          <a className="tombol tombol-utama mt-3 w-full max-[759px]:px-2! max-[759px]:text-[17px]!" target="_blank" rel="noopener" href={waLink(shop, orderMessage({ shop, kilo, service }))}>
+          <a className="tombol tombol-utama mt-3 w-full max-[999px]:px-2! max-[999px]:text-[17px]!" target="_blank" rel="noopener" href={waLink(shop, orderMessage({ shop, kilo, service }))}>
             <Chat /> Pesan {formatKilo(kilo)} kg lewat WhatsApp
           </a>
         </div>

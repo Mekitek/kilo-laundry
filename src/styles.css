@@ -53,7 +53,10 @@
 .pintu[data-buka='true'] { animation: buka 0.55s cubic-bezier(0.6, 0, 0.9, 0.4) forwards; }
 @keyframes ombak { to { transform: translateX(120px); } }
 @keyframes buka { 99% { opacity: 0; transform: scale(2.6); visibility: visible; } to { opacity: 0; visibility: hidden; } }
-@media (min-width: 760px) { .pintu { inset: auto 0 18%; } }
+@media (min-width: 1000px) { .pintu { inset: auto 0 18%; } }
+
+/* A phone on its side is too low for a pinned card: let it scroll. */
+@media (max-height: 560px) { [data-mode='3d'] :is(#harga, #selesai) .panggung { position: relative; height: auto; min-height: 100%; overflow: visible; } }
 
 /* ---------- cloth care label: flat cloth, dark ink, stitched edge ---------- */
 .kain { position: relative; background: var(--kain); color: var(--tinta); border-radius: 5px; }
@@ -78,17 +81,21 @@
 .menu { position: fixed; z-index: 30; inset: auto 12px calc(12px + env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; padding: 9px 9px 9px 12px; }
 .menu a { display: inline-flex; align-items: center; min-height: 46px; padding: 0 7px; font-size: 16px; font-weight: 700; text-decoration: none; }
 .menu .tombol { padding-inline: 13px; }
+@media (max-width: 385px) { .menu .tombol svg { display: none; } }
+@media (min-width: 600px) and (max-width: 999px) { .menu { width: 480px; margin-inline: auto; } }
 .menu a[aria-current='true'] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
-@media (min-width: 760px) { .menu { inset: 22px var(--tepi) auto auto; gap: 10px; } .menu a { padding: 0 12px; } }
+@media (min-width: 1000px) { .menu { inset: 22px var(--tepi) auto auto; gap: 10px; } .menu a { padding: 0 12px; } }
 .lewati { position: fixed; z-index: 50; top: 8px; left: 8px; translate: 0 -200%; }
 .lewati:focus { translate: 0 0; }
 
+footer p a { text-decoration: underline; text-underline-offset: 3px; }
+
 /* ---------- hero ---------- */
-.judul { font-size: clamp(60px, 19.4vw, 118px); line-height: 0.86; margin-left: -0.03em; }
-@media (min-width: 760px) { .judul { font-size: clamp(84px, min(9.2vw, 17svh), 180px); } }
+.judul { font-size: clamp(60px, min(19.4vw, 11svh), 170px); line-height: 0.86; margin-left: -0.03em; }
+@media (min-width: 1000px) { .judul { font-size: clamp(84px, min(9.2vw, 17svh), 180px); } }
 .semboyan { margin-top: 16px; }
 /* Wide screens: the slogan stands beside the first word, so the sea and the machine stay free. */
-@media (min-width: 1000px) { .semboyan { position: absolute; margin: 0; left: calc(var(--tepi) + clamp(84px, min(9.2vw, 17svh), 180px) * 2.62); top: calc(clamp(28px, 5vw, 56px) + clamp(84px, min(9.2vw, 17svh), 180px) * 0.14); } }
+@media (min-width: 1000px) { .semboyan { position: absolute; margin: 0; left: calc(var(--tepi) + clamp(84px, min(9.2vw, 17svh), 180px) * 2.62); top: calc(clamp(28px, 5vw, 56px) + clamp(84px, min(9.2vw, 17svh), 180px) * 0.08); } }
 .huruf { display: inline-block; animation: apung 5.5s ease-in-out infinite; animation-delay: calc(var(--i) * -0.62s); }
 @keyframes apung { 0%, 100% { transform: translateY(0) rotate(-0.7deg); } 50% { transform: translateY(0.055em) rotate(0.9deg); } }
 
@@ -116,19 +123,24 @@
 .label-cuci { width: min(82vw, 380px); padding: 34px 30px 30px; }
 .label-cuci::after { content: ''; position: absolute; top: -30px; left: 50%; width: 3px; height: 36px; margin-left: -1.5px; background: var(--kain); }
 [data-mode='3d'] .hanyut > li { position: absolute; left: 50%; top: 50%; margin: 0; opacity: 0; will-change: transform; }
-[data-mode='light'] .hanyut { display: flex; flex-wrap: wrap; gap: 54px 40px; padding-top: 44px; }
+[data-mode='light'] .hanyut { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 54px 40px; padding-top: 44px; }
 [data-mode='light'] .hanyut > li:nth-child(2) { margin-top: 40px; rotate: 1.6deg; }
 [data-mode='light'] .hanyut > li:nth-child(odd) { rotate: -1.4deg; }
+@media (min-width: 1000px) { [data-mode='light'] .hanyut > li:nth-child(2) { margin-top: 168px; } [data-mode='light'] .hanyut > li:nth-child(3) { margin-top: 56px; } }
 
 /* ---------- stamp ---------- */
 .cap-tempat { font: 400 clamp(46px, 9vw, 104px)/1 'Getai', sans-serif; }
+/* Light version: on the shirt in the still picture, which covers its section. */
+[data-mode='light'] .cap-tempat { position: absolute; translate: -50% -50%; left: 50%; top: 64vw; font-size: 8.4vw; }
+@media (max-aspect-ratio: 4/5) { [data-mode='light'] #selesai .gambar { object-position: top; } [data-mode='light'] #selesai .kain { margin-top: 100vw; } }
+@media (min-aspect-ratio: 4/5) { [data-mode='light'] .cap-tempat { left: calc(50% + 0.165 * max(100vw, 177.8svh)); top: 55%; font-size: max(4.6vw, 8.2svh); } }
 [data-mode='3d'] .cap-tempat { position: absolute; left: var(--cap-x, 50%); top: var(--cap-y, 30%); translate: -50% -50%; font-size: var(--cap-besar, 60px); }
 .cap { display: inline-block; padding: 0.12em 0.3em 0.06em; border: 0.08em solid currentColor; border-radius: 0.12em; color: #0b62a8; font: inherit; text-transform: uppercase; rotate: -9deg; }
 
 /* ---------- dialog ---------- */
 .pemilih { width: min(94vw, 520px); max-height: 92svh; margin: auto; padding: 30px 26px 24px; border: 0; color: var(--tinta); background: var(--kain); overflow: auto; }
 .pemilih::backdrop { background: rgb(8 45 80 / 0.55); }
-@media (max-width: 759px) { .pemilih { margin-bottom: 12px; } }
+@media (max-width: 999px) { .pemilih { margin-bottom: 12px; } }
 .pemilih[open] { animation: naik 0.24s cubic-bezier(0.2, 1.1, 0.4, 1); }
 @keyframes naik { from { transform: translateY(26px); opacity: 0; } }
 
