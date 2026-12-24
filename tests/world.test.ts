@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createRig, CUTS, setAt } from '../src/world/rig.ts'
+import { createRig, CUTS, SEA_NEAR, seaShift, setAt } from '../src/world/rig.ts'
 import { knobTurn } from '../src/lib/knob.ts'
 import { createGuard, createSharpness } from '../src/lib/guard.ts'
 
@@ -35,6 +35,18 @@ test('a jump gives the same shot as scrolling there', () => {
   for (const p of [6.2, 3, 0.4, 5.5, 1.7]) {
     const a = { ...walked.at(p) }, b = { ...createRig(views.desk).at(p) }
     for (const k of Object.keys(a) as (keyof typeof a)[]) assert.ok(Math.abs(a[k] - b[k]) < 1e-6, `${k} at ${p}: ${a[k]} and ${b[k]}`)
+  }
+})
+test('the sea reaches down to the lower edge of every screen in the last two scenes', () => {
+  const tiny = { aspect: 320 / 480, counter: views.small.counter, end: { x: 0, y: 0.68, w: 1, h: 0.32 } }
+  for (const [name, view] of Object.entries({ ...views, tiny })) {
+    const rig = createRig(view)
+    for (let p = 5; p <= 7; p += 0.05) {
+      const { fov, py, pz, ly, lz, sy } = rig.at(p), down = Math.atan((py - ly) / (pz - lz)) + Math.atan(Math.tan((fov * Math.PI) / 360) * (1 + sy))
+      // Water half a unit high, right under the lens.
+      const nearest = pz - (py - 0.5) / Math.tan(down)
+      assert.ok(nearest < SEA_NEAR + seaShift(pz) - 0.3, `${name} at ${p.toFixed(2)}: sees ${nearest.toFixed(1)}, sea ends at ${(SEA_NEAR + seaShift(pz)).toFixed(1)}`)
+    }
   }
 })
 test('no value of the camera is ever NaN', () => {

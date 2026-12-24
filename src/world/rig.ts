@@ -32,6 +32,10 @@ export const setAt = (p: number): Place => (p < CUTS[0] ? 'sea' : p < CUTS[1] ? 
 /** The hero toys leave the stage for good when the trip goes under water. */
 export const actAt = (p: number): 'toys' | 'shops' => (p < 4.5 ? 'toys' : 'shops')
 
+/** Where the sea ends in front of the visitor, and how much nearer it comes when the camera has to stand far back, as on small screens. */
+export const SEA_NEAR = 13.4
+export const seaShift = (cameraZ: number) => Math.max(0, cameraZ - 15)
+
 export const SHIRT_END = { x: 17.6, z: 1 }
 export const buoysFor = (aspect: number) => (aspect < 0.85 ? [{ x: -1.4, z: 2 }, { x: 4.6, z: 1 }] : aspect < 1.45 ? [{ x: -1.0, z: 0.5 }, { x: 4.6, z: -0.6 }] : [{ x: 0.4, z: 1.2 }, { x: 2.5, z: -1.9 }])
 const FULL = 1.25, EMPTY = -0.2

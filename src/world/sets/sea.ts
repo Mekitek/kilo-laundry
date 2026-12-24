@@ -13,7 +13,7 @@ import { clock, waterLine, type WaterLine } from '../materials.ts'
 import { buildBasket, buildBuoy, buildMachine, buildShirt, createMaker, step, type Shapes } from '../models.ts'
 import { createMoons } from '../moons.ts'
 import { createPrint } from '../print.ts'
-import { actAt, buoysFor, SHIRT_END, type Shot } from '../rig.ts'
+import { actAt, buoysFor, SEA_NEAR, seaShift, SHIRT_END, type Shot } from '../rig.ts'
 import { floatOn, seaHeight, type Float } from '../sea.ts'
 import { dropRing } from '../touch.ts'
 import { WATER_FRAG, WATER_VERT } from '../water.ts'
@@ -95,7 +95,7 @@ export async function createSea(engine: Engine, shapes: Shapes, aspect: number, 
   // The sea itself: a grid shaped like the view, dense near and wide far away.
   const geometry = keep(new THREE.PlaneGeometry(1, 1, full ? 200 : tall ? 84 : 120, full ? 250 : 184)), grid = geometry.attributes.position
   for (let i = 0; i < grid.count; i++) {
-    const z = 13.4 - 79 * (grid.getY(i) + 0.5) ** 1.75
+    const z = SEA_NEAR - 79 * (grid.getY(i) + 0.5) ** 1.75
     grid.setXYZ(i, grid.getX(i) * 2 * (5.2 + (15 - z) * 0.74), 0, z)
   }
   const uniforms = {
@@ -261,7 +261,7 @@ export async function createSea(engine: Engine, shapes: Shapes, aspect: number, 
     /** After the camera has its place. */
     look(camera: THREE.PerspectiveCamera, s: Shot) {
       const { x } = camera.position, middle = act === 'toys' ? 1.2 : x
-      uniforms.uAt.value.set(x, 0)
+      uniforms.uAt.value.set(x, act === 'shops' ? seaShift(camera.position.z) : 0)
       ;(glints.material as THREE.ShaderMaterial).uniforms.uAt.value.set(act === 'toys' ? 0 : x - 1.2, 0)
       uniforms.uNear.value = camera.near
       uniforms.uFar.value = camera.far

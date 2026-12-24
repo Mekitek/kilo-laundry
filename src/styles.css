@@ -382,7 +382,7 @@ h2.tajuk { font-weight: 400; }
 .situs .gelembung[data-hadir] { position: absolute; left: var(--x, 50%); top: var(--y, 30%); width: var(--besar, 0); height: var(--besar, 0); padding: 0; border: 0; border-radius: 50%; background: none; color: var(--kata); translate: -50% -50%; transform: none; pointer-events: none; }
 .gelembung svg { display: block; width: 100%; overflow: visible; opacity: 0; transition: opacity 0.6s; }
 .gelembung[data-ajak] svg, .gelembung:focus-visible svg { opacity: 1; }
-.gelembung text { fill: currentColor; font: 400 7.6px / 1 var(--judul); letter-spacing: 0.03em; }
+.gelembung text { fill: currentColor; font: 400 var(--huruf, 7.6px) / 1 var(--judul); letter-spacing: 0.03em; }
 
 /* ---------- instead of the page, when a device cannot show 3D ---------- */
 .tanpa-laut { display: grid; place-items: center; min-height: 100dvh; padding: 24px var(--sela); background: linear-gradient(#cdeef3, #fdeee2 42%, #8fd3ec 56%, #2c9fd6); }

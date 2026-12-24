@@ -179,10 +179,12 @@ export function Stage({ onStop }: { onStop: () => void }) {
         const spot = world.point('bubble'), button = document.querySelector<HTMLElement>('.gelembung'), style = button?.style
         if (spot && style) {
           // The panel moves up when the foot of the page comes, the bubble does not.
-          const top = button!.parentElement!.getBoundingClientRect().top
+          const top = button!.parentElement!.getBoundingClientRect().top, wide = spot.unit * height * BIG
           style.setProperty('--x', `${(((spot.x + 1) / 2) * width).toFixed(1)}px`)
           style.setProperty('--y', `${(((1 - spot.y) / 2) * height - top).toFixed(1)}px`)
-          style.setProperty('--besar', `${(spot.unit * height * BIG).toFixed(1)}px`)
+          style.setProperty('--besar', `${wide.toFixed(1)}px`)
+          // Its picture is 200 wide. The words are never smaller than 12 real pixels.
+          style.setProperty('--huruf', `${Math.max(7.6, 2400 / wide).toFixed(1)}px`)
         }
         if (world.landed()) playDrop('tutup', undefined, 0.6)
       }

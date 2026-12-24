@@ -19,7 +19,7 @@ export const WATER_VERT = /* glsl */ `
 ${SEA_GLSL}
 uniform vec2 uAt; varying vec3 vW, vN; varying float vZ;
 void main(){
-  vec3 p = position; p.x += uAt.x; p.z += uAt.y; p.y = seaHeight(p.xz, uTime);
+  vec3 p = position; p.x += uAt.x; p.z += uAt.y*clamp((p.z + 66.)/79., 0., 1.); p.y = seaHeight(p.xz, uTime);
   vN = seaNormal(p.xz, uTime); vW = p;
   vec4 mv = viewMatrix * vec4(p, 1.0); vZ = -mv.z;
   gl_Position = projectionMatrix * mv;
