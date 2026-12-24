@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { decideMode } from '../src/state/decideMode.ts'
+import { progressAt } from '../src/trip/progress.ts'
+
+const heights = [1000, 1500, 1500, 1200, 2000, 1800, 1000]
+const tops = heights.map((_, i) => heights.slice(0, i).reduce((a, b) => a + b, 0))
+const view = 800
+
+test('trip starts at 0 and ends at 7', () => {
+  assert.equal(progressAt(0, tops, heights, view), 0)
+  assert.equal(progressAt(10000 - view, tops, heights, view), 7)
+  assert.equal(progressAt(99999, tops, heights, view), 7)
+  assert.equal(progressAt(-50, tops, heights, view), 0)
+})
+test('half way through a scene is half a step', () => {
+  assert.equal(progressAt(tops[3] + 600, tops, heights, view), 3.5)
+})
+test('progress never goes back while scrolling down', () => {
+  let last = -1
+  for (let y = 0; y <= 9200; y += 37) { const p = progressAt(y, tops, heights, view); assert.ok(p >= last); last = p }
+})
+test('unmeasured sections do not give NaN', () => {
+  assert.equal(progressAt(0, [0, 0, 0], [0, 0, 0], 800), 0)
+})
+
+const good = { saved: null, webgl2: true, reducedMotion: false, saveData: false, failed: false } as const
+test('3D is the default on a phone that can do it', () => assert.equal(decideMode(good), '3d'))
+test('light when the phone cannot do 3D, even if 3D was chosen before', () => {
+  assert.equal(decideMode({ ...good, webgl2: false, saved: '3d' }), 'light')
+  assert.equal(decideMode({ ...good, failed: true, saved: '3d' }), 'light')
+})
+test('light for reduced motion and data saver', () => {
+  assert.equal(decideMode({ ...good, reducedMotion: true }), 'light')
+  assert.equal(decideMode({ ...good, saveData: true }), 'light')
+})
+test('the choice of the visitor wins over reduced motion and data saver', () => {
+  assert.equal(decideMode({ ...good, reducedMotion: true, saveData: true, saved: '3d' }), '3d')
+  assert.equal(decideMode({ ...good, saved: 'light' }), 'light')
+})

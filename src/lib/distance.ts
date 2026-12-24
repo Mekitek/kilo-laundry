@@ -1,0 +1,19 @@
+import type { LatLng, Shop, ShopId } from '../data/shops.ts'
+import { shopStatus } from './hours.ts'
+
+const rad = (deg: number) => (deg * Math.PI) / 180
+
+/** Straight line over the earth, in kilometres. */
+export function distanceKm(a: LatLng, b: LatLng): number {
+  const h = Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2
+  return 2 * 6371 * Math.asin(Math.sqrt(h))
+}
+
+export const formatKm = (km: number) =>
+  km < 0.95 ? `${Math.max(100, Math.round(km * 10) * 100)} m` : `${km.toFixed(km < 100 ? 1 : 0).replace('.', ',')} km`
+
+/** Nearest shop if we know where the visitor is, else one that is open, else the first. */
+export function suggestShop(shops: Shop[], now: Date, here: LatLng | null): ShopId {
+  if (here) return shops.reduce((best, s) => (distanceKm(here, s) < distanceKm(here, best) ? s : best)).id
+  return (shops.find((s) => shopStatus(s, now).open) ?? shops[0]).id
+}

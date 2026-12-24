@@ -1,0 +1,17 @@
+import type { Service } from '../data/services.ts'
+import type { Shop } from '../data/shops.ts'
+import { formatKilo } from './kilo.ts'
+import { estimate, formatRupiah } from './price.ts'
+
+export function orderMessage({ shop, kilo, service }: { shop: Shop; kilo: number; service: Service | null }): string {
+  const lines = [`Halo ${shop.name}, saya mau laundry kiloan.`]
+  if (service) lines.push(`Layanan: ${service.name}`)
+  lines.push(`Berat: sekitar ${formatKilo(kilo)} kg`)
+  if (service) lines.push(`Perkiraan di website: ${formatRupiah(estimate(service, kilo, shop.id).total)}`)
+  lines.push(service ? 'Apakah bisa saya antar hari ini?' : 'Mohon info harganya, ya. Terima kasih.')
+  return lines.join('\n')
+}
+
+/** Local number 0819-... becomes 62819..., the form WhatsApp needs. */
+export const waLink = (shop: Pick<Shop, 'phone'>, message: string) =>
+  `https://wa.me/${shop.phone.replace(/\D/g, '').replace(/^0/, '62')}?text=${encodeURIComponent(message)}`
