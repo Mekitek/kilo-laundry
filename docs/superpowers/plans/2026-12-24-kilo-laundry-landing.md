@@ -23,7 +23,7 @@
 - Section 9 of the spec: no icon packs, emoji, liquid glass, bento, three equal cards, long dashes, "it's not X, it's Y".
 - Text contrast at least 4.5 to 1. Touch targets at least 44 px. Interface motion under 300 ms.
 - At least 30 fps on a mid-range Android phone; first text within 2.5 s on 4G; under 3 MB for the first visit.
-- Fonts stay in the repo with credit: DT Getai Grotesk Display, DT Strait Sans (SIL OFL, Death of Typography).
+- Fonts stay in the repo with credit: DT Getai Grotesk Display (SIL OFL, Death of Typography). DT Strait Sans was planned too, but it has a commercial license and is not used.
 - No analytics, no third-party requests at load.
 
 ## Review Focus

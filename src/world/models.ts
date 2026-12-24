@@ -134,7 +134,7 @@ export function buildMachine({ materials: m, add, shapes, engine }: Maker, line:
     pen.font = `400 ${text ? 128 : 150}px Getai, sans-serif`
     pen.fillText(kilo, 320, text ? 92 : 128)
     if (text) {
-      pen.font = '700 46px Strait, sans-serif'
+      pen.font = '700 46px "Trebuchet MS", sans-serif'
       pen.fillText(text, 320, 194, 600)
     }
     texture.needsUpdate = true

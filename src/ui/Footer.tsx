@@ -8,7 +8,7 @@ export function Footer({ onSwitch, switchLabel }: { onSwitch?: () => void; switc
         </div>
         <div>
           <h2 className="text-[24px]!">Kredit</h2>
-          <p className="mt-2">Huruf: DT Getai Grotesk Display oleh Sylvester Tan dan DT Strait Sans, dari <a href="https://deathoftypography.com" target="_blank" rel="noopener">Death of Typography</a> (SIL Open Font License). 3D dibuat sendiri dengan Three.js dan GSAP.</p>
+          <p className="mt-2">Huruf: DT Getai Grotesk Display oleh Sylvester Tan, dari <a href="https://deathoftypography.com" target="_blank" rel="noopener">Death of Typography</a> (SIL Open Font License). 3D dibuat sendiri dengan Three.js dan GSAP.</p>
         </div>
         <div>
           <h2 className="text-[24px]!">Tentang halaman ini</h2>

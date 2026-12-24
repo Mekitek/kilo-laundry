@@ -13,7 +13,6 @@
     "lint": "oxlint src tests scripts"
   },
   "dependencies": {
-    "@gsap/react": "^2.1.2",
     "@tailwindcss/vite": "^4.3.5",
     "gsap": "^3.15.1",
     "motion": "^15.0.3",

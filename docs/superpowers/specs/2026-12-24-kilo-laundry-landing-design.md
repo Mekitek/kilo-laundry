@@ -101,8 +101,8 @@ The mockup is heavy: it draws the scene twice a frame, with a large shadow map, 
 
 ## 7. Type and color
 
-- Headlines: DT Getai Grotesk Display. Text: DT Strait Sans. Both from Death of Typography, SIL Open Font License, credited in the footer and README. Files are kept in the repo, not linked from their site.
-- If a font lacks a needed letter or is hard to read small, use DT Strait Sans for everything.
+- Headlines: DT Getai Grotesk Display. From Death of Typography, SIL Open Font License, credited in the footer and README. Text: an open-licensed font, still to choose. Correction: DT Strait Sans was named here first, but it has a commercial license, so it is not used. Files are kept in the repo, not linked from their site.
+- If a font lacks a needed letter or is hard to read small, use the text font for everything.
 - Sea blue #2c9fd6 to #0b62a8, machine turquoise #69d2db, shirt pink, laundry yellow #ffd766, dark ink #12395c for text. Text contrast at least 4.5 to 1.
 
 ## 8. Technology

@@ -1,11 +1,10 @@
 @import 'tailwindcss';
 
-/* Death of Typography, SIL Open Font License. Credits: README.md and page footer. */
+/* DT Getai Grotesk Display by Sylvester Tan, Death of Typography, SIL Open Font License. Credits: README.md and page footer. */
 @font-face { font-family: 'Getai'; src: url('/fonts/DT-Getai.woff2') format('woff2'); font-display: swap; }
-@font-face { font-family: 'Strait'; src: url('/fonts/StraitsSans-Regular.otf') format('opentype'); font-weight: 400; font-display: swap; }
-@font-face { font-family: 'Strait'; src: url('/fonts/DTStraitsSans-Bold.woff') format('woff'); font-weight: 700; font-display: swap; }
 
 :root {
+  --teks: 'Trebuchet MS', 'Segoe UI', sans-serif;
   --laut: #2c9fd6;
   --laut-dalam: #0b62a8;
   --mesin: #69d2db;
@@ -17,9 +16,9 @@
 }
 
 @layer base {
-  html { background: #cfeef2; color: var(--tinta); font: 400 17px/1.5 'Strait', 'Trebuchet MS', sans-serif; -webkit-text-size-adjust: 100%; scrollbar-color: var(--laut) #dff3f6; }
+  html { background: #cfeef2; color: var(--tinta); font: 400 17px/1.5 var(--teks); -webkit-text-size-adjust: 100%; scrollbar-color: var(--laut) #dff3f6; }
   body { margin: 0; overflow-x: clip; }
-  h1, h2, h3 { font-family: 'Getai', 'Strait', sans-serif; font-weight: 400; line-height: 0.98; text-wrap: balance; }
+  h1, h2, h3 { font-family: 'Getai', var(--teks); font-weight: 400; line-height: 0.98; text-wrap: balance; }
   h2 { font-size: clamp(38px, 6.2vw, 84px); }
   p { text-wrap: pretty; }
   a { color: inherit; }
@@ -67,7 +66,7 @@
 .kain::before { content: ''; position: absolute; inset: 5px; border: 1.5px dashed color-mix(in srgb, currentColor 34%, transparent); border-radius: 2px; pointer-events: none; }
 .tombol {
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 52px; padding: 10px 24px; border: 0; border-radius: 5px;
-  background: var(--kain); color: var(--tinta); font: 700 18px/1.1 'Strait', sans-serif; text-decoration: none; text-align: center; cursor: pointer; transition: translate 0.18s, background-color 0.18s;
+  background: var(--kain); color: var(--tinta); font: 700 18px/1.1 var(--teks); text-decoration: none; text-align: center; cursor: pointer; transition: translate 0.18s, background-color 0.18s;
 }
 .tombol::before { content: ''; position: absolute; inset: 4px; border: 1.5px dashed color-mix(in srgb, currentColor 45%, transparent); border-radius: 2px; pointer-events: none; }
 .tombol:active { translate: 0 2px; }

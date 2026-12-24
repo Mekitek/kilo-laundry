@@ -22,7 +22,6 @@ let tellPart: (part: number) => void = () => {}
 const load = () => (loading ??= Promise.all([
   import('../world/world.ts').then(async (code) => [code, await code.loadShapes(MODELS, (part) => tellPart(0.15 + part * 0.6))] as [Load, Shapes]),
   document.fonts.load('400 150px Getai', '0123456789,KG'),
-  document.fonts.load('700 46px Strait', 'Rp'),
 ]).then(([loaded]) => loaded, (error) => {
   loading = null
   throw error
