@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { SHOPS } from '../data/shops.ts'
 import { file } from '../lib/file.ts'
+import { createFlood } from '../lib/flood.ts'
 import { createGuard, createSharpness, sharpFor, sharpLimits } from '../lib/guard.ts'
 import { shopStatus } from '../lib/hours.ts'
 import { formatKilo, toKilo } from '../lib/kilo.ts'
@@ -82,7 +83,7 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
     let sharpness = createSharpness(limits.most, limits)
     let time = 4, last = 0, p = tripProgress(), kilo = latest.current.order.kilo, width = 0, height = 0
     const lean = { x: 0, y: 0 }, lenses = createLenses()
-    let cover = 0, coverTo = 0, covered: (() => void) | null = null
+    const flood = createFlood()
     let drag: { id: number; x: number; y: number; raw: number } | null = null
     let push = false, place: ReturnType<World['info']>['place'] = 'sea'
     const fail = () => {
@@ -99,10 +100,10 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
     const at = (e: { clientX: number; clientY: number }) => [(e.clientX / width) * 2 - 1, 1 - (e.clientY / height) * 2] as const
     const onStage = (target: EventTarget | null) => target instanceof Element && !target.closest(TOUCHABLE)
     const onKnob = (e: { clientX: number; clientY: number }) => !!world && knobLive(p) && world.knobAt(...at(e))
-    const input = (cover: number): Input => {
+    const input = (): Input => {
       const { order: o } = latest.current, price = o.service && estimate(o.service, o.kilo, o.shop)
       return {
-        progress: p, kilo, lean, push, hand: handFlow(calm), cover, lenses: lenses(performance.now()), display: { kilo: `${formatKilo(o.kilo)} KG`, line: price ? formatRupiah(price.total) : '' },
+        progress: p, kilo, lean, push, hand: handFlow(calm), flood: flood.now, keep: flood.wanted, calm, lenses: lenses(performance.now()), display: { kilo: `${formatKilo(o.kilo)} KG`, line: price ? formatRupiah(price.total) : '' },
         open: [shopStatus(SHOPS[0], o.now).open, shopStatus(SHOPS[1], o.now).open],
       }
     }
@@ -119,14 +120,11 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
       time += dt * flow(place, calm)
       const { order: o } = latest.current
       const goal = tripProgress()
-      p = Math.abs(goal - p) > 1.2 || cover > 0.98 ? goal : p + (goal - p) * (1 - Math.exp(-dt * 9))
+      flood.pass(dt)
+      p = Math.abs(goal - p) > 1.2 || flood.now ? goal : p + (goal - p) * (1 - Math.exp(-dt * 9))
       kilo += (o.kilo - kilo) * (1 - Math.exp(-dt * 14))
-      cover = coverTo > cover ? Math.min(1, cover + dt / 0.3) : Math.max(0, cover - dt / 0.5)
-      if (cover === 1 && covered) {
-        covered()
-        covered = null
-      }
-      world.frame(time, dt, input(cover * cover * (3 - 2 * cover)))
+      world.frame(time, dt, input())
+      flood.kept()
       if (place !== world.info().place) {
         place = world.info().place
         pacer.again(now)
@@ -198,20 +196,11 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
     const loader = theLoader()
     if (standIn.empty()) loader.show(() => latest.current.onLight())
     const undoSea = followSea(() => world?.heave() ?? null)
-    const undoJump = onJump(() => new Promise((done) => {
-      if (!world) return done()
-      coverTo = 1
-      const finish = () => {
-        done()
-        // Two frames later the page has moved and the new place can be shown.
-        setTimeout(() => void (coverTo = 0), 60)
-      }
-      covered = finish
-      setTimeout(() => {
-        if (covered !== finish) return
-        covered = null
-        finish()
-      }, 900)
+    const undoJump = onJump((way) => new Promise((done) => {
+      if (!world || !canvas.dataset.siap) return done()
+      flood.ask(way, done)
+      // No pictures are drawn in a hidden tab.
+      setTimeout(flood.skip, 400)
     }))
     load(level).then(async ([code, shapes]) => {
       if (stopped) return
@@ -222,10 +211,10 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
       if (import.meta.env.DEV) Object.assign(window, { world })
       measure()
       p = tripProgress()
-      await made.warm(input(0))
+      await made.warm(input())
       if (stopped) return
       // Chosen before anybody sees the scene, so the picture does not get softer in front of the visitor.
-      const fits = sharpFor(made.pace(input(0)), limits)
+      const fits = sharpFor(made.pace(input()), limits)
       if (!fits) return level === 'full' ? setLevel('phone') : fail()
       if (fits < limits.most) {
         sharpness = createSharpness(fits, limits)
@@ -233,7 +222,7 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
       }
       p = tripProgress()
       frame = requestAnimationFrame(draw)
-      made.frame(time, 0.016, input(0))
+      made.frame(time, 0.016, input())
       canvas.dataset.siap = 'ya'
       standIn.arrive()
       loader.done()
@@ -255,7 +244,7 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
     return () => {
       stopped = true
       cancelAnimationFrame(frame)
-      covered?.()
+      flood.skip()
       undoJump()
       undoSea()
       sizes.disconnect()
@@ -269,7 +258,7 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
       document.body.style.cursor = ''
       delete document.body.dataset.putar
       if (world && canvas.dataset.siap) {
-        world.frame(time, 0, input(0))
+        world.frame(time, 0, input())
         standIn.leave(copyOf(canvas))
       }
       world?.dispose()

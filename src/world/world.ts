@@ -4,7 +4,10 @@ import { setDaylight } from './daylight.ts'
 import { createEngine, type Engine, type Level, type Rest } from './engine.ts'
 import { clock } from './materials.ts'
 import type { Shapes } from './models.ts'
+import { floodLine } from '../lib/flood.ts'
 import type { Lens } from '../lib/lens.ts'
+import type { Way } from '../trip/steps.ts'
+import { createFloodPass } from './flood.ts'
 import { createGlass } from './glass.ts'
 import { createPost } from './post.ts'
 import { createRig, setAt, type Free, type Place, type Rig } from './rig.ts'
@@ -29,8 +32,11 @@ export type Input = {
   push: boolean
   /** How fast splashes and the hollow run, 1 = normal. */
   hand: number
-  /** 0 to 1: water over the whole screen, for jumps from the menu. */
-  cover: number
+  /** Water between two places after a jump. keep: this picture is the last one of the old place. */
+  flood: { way: Way; at: number } | null
+  keep: boolean
+  /** The visitor wants less motion. */
+  calm: boolean
   /** Glass of the page that lies over the picture. */
   lenses: readonly Lens[]
 }
@@ -70,7 +76,7 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
   const deep = await createDeep(engine, shapes, aspect, rest)
   await rest()
   const scenes: Record<Place, THREE.Scene> = { sea: sea.scene, drum: drum.scene, deep: deep.scene }
-  const post = level === 'full' ? createPost(engine) : null, wipe = createWipe(engine), glass = createGlass(engine), field = createRingField(engine)
+  const post = level === 'full' ? createPost(engine) : null, wipe = createWipe(engine), glass = createGlass(engine), field = createRingField(engine), flooding = createFloodPass(engine)
   if (post) {
     sea.uniforms.tScene.value = post.below.texture
     sea.uniforms.tDepth.value = post.depthBelow
@@ -122,12 +128,13 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
       camera.aspect = ratio
       post?.resize(size.w, size.h)
       glass.resize(w, h, size)
+      flooding.resize(size.w, size.h)
       sea.uniforms.uRes.value.set(size.w, size.h)
       sea.lens.uniforms.uAspect.value = ratio
       rig?.dispose()
       rig = createRig({ aspect: ratio, ...free })
     },
-    frame(t: number, dt: number, { progress: p, kilo, display, open, lean: want, push, hand, cover, lenses }: Input) {
+    frame(t: number, dt: number, { progress: p, kilo, display, open, lean: want, push, hand, flood, keep, calm, lenses }: Input) {
       if (!rig) return
       const s = rig.at(p), ease = 1 - Math.exp(-dt * 3)
       lean.x += (want.x - lean.x) * ease
@@ -184,8 +191,9 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
         renderer.setRenderTarget(null)
         renderer.render(scene, camera)
       }
-      const line = Math.max(s.line, -0.2 + cover * 1.45)
-      wipe.draw(line, s.veil, s.tone, ratio)
+      wipe.draw(s.line, s.veil, s.tone, ratio)
+      if (flood) flooding.draw(floodLine(flood.at, flood.way), flood.way, flood.at, calm)
+      if (keep) flooding.keep()
       glass.draw(lenses)
     },
     /** Rings on the sea where the screen is touched, x and y from -1 to 1. */
@@ -231,7 +239,8 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
       dropRing(0, 0, 0.1)
       field.draw(0, 0)
       for (const progress of [2.4, 4.2, input.progress]) {
-        world.frame(4, 0.016, { ...input, progress, lenses: SAMPLE })
+        world.frame(4, 0.016, { ...input, progress, lenses: SAMPLE, keep: true })
+        flooding.draw(0.5, 'up', 0.5, false)
         if (progress !== input.progress) wipe.draw(0.5, 1, 1, ratio)
         await rest()
       }

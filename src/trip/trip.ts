@@ -166,6 +166,8 @@ async function travel(way: Way, place: number, move: () => void) {
   if (mine !== travels) return
   heading = null
   move()
+  // The words and the 3D world shall know it in this very moment, not one picture later.
+  ScrollTrigger.update()
 }
 const focusOn = (scene: Element | null) => scene?.querySelector<HTMLElement>('[tabindex="-1"]')?.focus({ preventScroll: true })
 
