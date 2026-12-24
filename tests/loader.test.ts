@@ -105,3 +105,37 @@ test('loader: page, style and pictures belong together', () => {
   assert.ok(size(pictures.filter((name) => !name.includes('lebar'))) < 92000, 'too much for a phone')
   assert.ok(size(pictures.filter((name) => !name.includes('tegak'))) < 108000, 'too much for a desktop')
 })
+test('loading screen: the whole door is seen, and its picture still covers every screen', () => {
+  const read = (from: RegExp) => { const found = from.exec(css); assert.ok(found, String(from)); return found.slice(1).map(Number) }
+  /** Width of the glass, in hundredths of the window: of its width when it is tall, of its height when it is wide. */
+  const [tall] = read(/\[data-muat\] \.muat\{--g:([\d.]+)vw/), [wide] = read(/\[data-muat\] \.muat\{--g:([\d.]+)vh/)
+  // The ring is 1.37 times as wide as the glass.
+  for (const glass of [tall, wide]) assert.ok(glass * 1.37 > 80 && glass * 1.37 < 92, `ring ${glass * 1.37} %`)
+  const pictures = [...css.matchAll(/\.m-muka\{[^}]*width:calc\(var\(--g\)\*([\d.]+)\);height:calc\(var\(--g\)\*([\d.]+)\)/g)].map((m) => [Number(m[1]), Number(m[2])])
+  assert.equal(pictures.length, 2)
+  const [[tallW, tallH], [wideW, wideH]] = pictures
+  assert.ok(tall * tallW >= 100 && wide * wideH >= 100, 'covers the short side')
+  const [a, b, veryWide] = read(/min-aspect-ratio:(\d+)\/(\d+)\)\{\[data-muat\] \.muat\{--g:([\d.]+)vw/), [c, d, veryTall] = read(/max-aspect-ratio:(\d+)\/(\d+)\)\{\[data-muat\] \.muat\{--g:([\d.]+)vh/)
+  assert.ok((wide * wideW * b) / a >= 99.9 && veryWide * wideW >= 100, 'covers a very wide window')
+  assert.ok((tall * tallH * c) / d >= 99.9 && veryTall * tallH >= 100, 'covers a very tall window')
+  // Drawn by scripts/door.ts for a glass of 200.
+  const drawn = [...fs.readFileSync(new URL('../scripts/door.ts', import.meta.url), 'utf8').matchAll(/door\(([\d.]+), ([\d.]+)\), (\d+), (\d+)/g)].map((m) => m.slice(1).map(Number))
+  assert.equal(drawn.length, 2)
+  drawn.forEach(([w, h, dotsW, dotsH], i) => {
+    assert.ok(Math.abs(w / 200 - pictures[i][0]) < 0.001 && Math.abs(h / 200 - pictures[i][1]) < 0.001, `${w} x ${h}`)
+    assert.ok(Math.abs(w / h - dotsW / dotsH) < 0.002, 'not stretched')
+  })
+  // At the end of the dive the hole is larger than a wide screen from corner to corner.
+  assert.ok(read(/@keyframes m-selam\{.*?scale\(([\d.]+)\)/)[0] * wide > Math.hypot(100, 178))
+})
+test('loading screen: the wide door is for lying windows only, a standing tablet is too narrow for it', () => {
+  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8')
+  // The page fetches the picture that the style shows.
+  assert.equal(/const wide = is\('([^']+)'\)/.exec(html)?.[1], '(orientation: landscape)')
+  assert.match(css, /@media \(orientation:landscape\)\{\s*\[data-muat\] \.muat\{--g:[\d.]+vh/)
+})
+test('loading screen: the waves reach well into the deep water, so that no line of the dark drum shows between them', () => {
+  const at = (from: RegExp) => Number(from.exec(css)?.[1])
+  const end = at(/\.m-depan\{top:calc\((-?\d+)px/) + at(/\.m-ombak\{[^}]*height:calc\((\d+)px/), deep = at(/\.m-air\{[^}]*top:calc\((\d+)px/)
+  assert.ok(end - deep >= 3, `${end - deep} px`)
+})

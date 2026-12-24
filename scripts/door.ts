@@ -55,13 +55,13 @@ const arc = (r: number, from: number, to: number) => {
 /** A shine with a soft edge: three strokes over each other. */
 const shine = (d: string, colour: string, w: number, o: number) => [[2.6, 0.16], [1.7, 0.3], [1, 1]].map(([wide, much]) => `<path d="${d}" fill="none" stroke="${colour}" stroke-width="${f(w * wide)}" stroke-opacity="${f(o * much)}" stroke-linecap="round"/>`).join('')
 const fill = (d: string, id: string) => `<path fill-rule="evenodd" d="${d}" fill="url(#${id})"/>`
-/** The glass is 200 wide in both; the picture is larger than any screen of its shape. A tall screen cuts the ring at the sides, so it has no handle. */
-const door = (width: number, height: number, handle: boolean) => `<svg viewBox="${-width / 2} ${-height / 2} ${width} ${height}"><defs>
-${across('m-enamel', 150, 230, [[0, '#9df4ec'], [0.32, '#66dfdc'], [0.7, '#46cbce'], [1, '#33b3ba']])}${across('m-krem', 90, 104, [[0, '#fff9f2'], [0.45, '#fce9d8'], [1, '#e6c7ac']])}
+/** The glass is 200 wide in both; the picture is larger than any screen of its shape. */
+const door = (width: number, height: number) => `<svg viewBox="${-width / 2} ${-height / 2} ${width} ${height}"><defs>
+${across('m-enamel', 210, 322, [[0, '#9df4ec'], [0.32, '#66dfdc'], [0.7, '#46cbce'], [1, '#33b3ba']])}${across('m-krem', 90, 104, [[0, '#fff9f2'], [0.45, '#fce9d8'], [1, '#e6c7ac']])}
 ${across('m-luar', 90, 104, [[0, '#fff'], [0.42, '#fff', 0], [0.55, '#9a5c36', 0], [1, '#9a5c36', 0.7]])}${across('m-dalam', 74, 86, [[0, '#8a5432', 0.75], [0.45, '#8a5432', 0], [0.56, '#fff', 0], [1, '#fff']])}
 ${across('m-karet', 70, 70, [[0, '#0b3a6e'], [0.55, '#2f7fb4'], [1, '#c4efff']])}${line('m-gagang', '#ffb29b', '#d9674f')}
 <linearGradient id="m-kilap" gradientUnits="userSpaceOnUse" x1="-80" y1="-64" x2="-22" y2="6"><stop stop-color="#fff" stop-opacity=".72"/><stop offset=".55" stop-color="#fff" stop-opacity=".26"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-${around('m-cahaya', -190, -230, 0, 270, '#fff', 0.8)}${around('m-jatuh', 9, 16, 126, 168, '#004a56', 0.7)}${around('m-tepi', 2.5, 4.5, 134, 143, '#003f4a', 0.5)}
+${around('m-cahaya', -266, -322, 0, 378, '#fff', 0.8)}${around('m-jatuh', 9, 16, 126, 168, '#004a56', 0.7)}${around('m-tepi', 2.5, 4.5, 134, 143, '#003f4a', 0.5)}
 ${around('m-a', 7, 9, 149, 131, '#fff', 0.92)}${around('m-b', -7, -9, 149, 124, '#9a5c36', 0.8)}${around('m-c', -5, -6, 90, 109, '#8a5432', 0.72)}${around('m-d', 5, 6, 91, 106, '#fff', 1)}
 ${around('m-gelap', 7, 11, 113, 80, '#020c26', 0.85)}${around('m-sinar', -54, -109, 10, 92, '#fff', 1)}</defs>
 <circle r="100" fill="url(#m-gelap)"/><path d="M-95-31A100 100 0 0 1-33-94.4C-42-60-60-22-86 12A92 92 0 0 1-95-31Z" fill="url(#m-kilap)"/><path d="M-22.5-95C-30-62-46-26-70 10L-64 10C-40-26-23-62-15-96.5Z" fill="url(#m-kilap)" opacity=".6"/>
@@ -70,12 +70,12 @@ ${fill(ALL + ring(100), 'm-enamel')}${fill(ALL + ring(100), 'm-cahaya')}${fill(r
 ${['m-krem', 'm-b', 'm-a', 'm-c', 'm-d'].map((id) => fill(ring(137) + ring(100), id)).join('')}
 <circle r="136.4" fill="none" stroke="url(#m-luar)" stroke-width="1.1"/><circle r="100.8" fill="none" stroke="url(#m-dalam)" stroke-width="1.3"/>
 ${shine(arc(123, 190, 298), 'url(#m-sinar)', 3.2, 1)}<path d="${arc(130, -24, 30)}" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity=".4"/>
-${handle ? `<g transform="translate(118.5 0)">${[6, 4, 2].map((w) => `<rect x="${-6.5 - w / 2}" y="${-24 - w / 2}" width="${19 + w}" height="${62 + w}" rx="${9 + w / 2}" fill="#6b3518" opacity=".2"/>`).join('')}<rect x="-8.5" y="-30" width="17" height="60" rx="7" fill="#c9583f"/><rect x="-8.5" y="-30" width="17" height="58" rx="7" fill="url(#m-gagang)"/>${shine('M-4.5-22V16', '#fff', 1.6, 0.7)}</g>` : ''}</svg>`
+<g transform="translate(118.5 0)">${[6, 4, 2].map((w) => `<rect x="${-6.5 - w / 2}" y="${-24 - w / 2}" width="${19 + w}" height="${62 + w}" rx="${9 + w / 2}" fill="#6b3518" opacity=".2"/>`).join('')}<rect x="-8.5" y="-30" width="17" height="60" rx="7" fill="#c9583f"/><rect x="-8.5" y="-30" width="17" height="58" rx="7" fill="url(#m-gagang)"/>${shine('M-4.5-22V16', '#fff', 1.6, 0.7)}</g></svg>`
 
 /** name, drawing, width, height, dots per pixel, quality */
 const PICTURES: [string, string, number, number, number, number][] = [
-  ['muka-tegak', door(224.72, 516.85, false), 400, 920, 1.7, 0.66],
-  ['muka-lebar', door(545.45, 227.27, true), 1080, 450, 1.9, 0.72],
+  ['muka-tegak', door(312.6, 718.8), 400, 920, 2.1, 0.7],
+  ['muka-lebar', door(774.2, 322.6), 1080, 450, 1.9, 0.72],
   ['tabung', drum, 360, 360, 1.6, 0.72],
   ['ombak-depan', nearWave, 560, 220, 1.7, 0.72],
   ['ombak-belakang', farWave, 560, 72, 1.5, 0.8],
@@ -87,9 +87,10 @@ await withBrowser(1200, 1000, 1, async ({ send, run }) => {
     await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: dots, mobile: false })
     await run(`document.body.style.cssText = 'margin:0;overflow:hidden';document.body.innerHTML = ${JSON.stringify(`<style>svg{display:block;width:100vw;height:100vh}</style>${drawing}`)};new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))`)
     // The browser paints a heavy drawing piece by piece: it is done when two shots in a row are the same.
+    // A busy graphics card draws the ripples a hair different each time, so there is an end to it: after 3 seconds all is there.
     const shoot = async () => (await send<{ data: string }>('Page.captureScreenshot', { format: 'png' })).data
     let data = '', next = await shoot()
-    while (next !== data) {
+    for (let shots = 0; next !== data && shots < 12; shots++) {
       data = next
       await run('new Promise((done) => setTimeout(done, 250))')
       next = await shoot()

@@ -1,11 +1,12 @@
 /* Loading screen. Is put into index.html, so it is there before any other file. Its pictures come from "npm run door".
    Rule: only transform and opacity move, and nothing in it is slow to draw (tests/loader.test.ts).
    Back to front: page | .m-tabung drum | .m-naik > .m-tinggi > .m-goyang > waves, water, bubbles | .m-muka door with a real hole | .m-kata words
-   --g is the width of the glass. The pictures of the door are 516.85 : 224.72 (tall) and 545.45 : 227.27 (wide) for a glass of 200. */
+   --g is the width of the glass, the ring around it is 1.37 times as wide: about 85 % of the screen, so the whole door is seen.
+   The pictures of the door are 312.6 x 718.8 (tall) and 774.2 x 322.6 (wide) for a glass of 200. --k is the size of the waves. */
 @font-face{font-family:Getai;src:url(./fonts/DT-Getai.woff2) format('woff2');font-display:block}
 .muat{display:none}
 [data-muat]{background:#5bd8d6}
-[data-muat] .muat{--g:89vw;--k:1;display:block;position:fixed;inset:0;z-index:90;overflow:hidden;contain:strict;touch-action:none;user-select:none;-webkit-user-select:none;background:linear-gradient(155deg,#a5f3ec,#5bd8d6 40%,#3bbcc2)}
+[data-muat] .muat{--g:64vw;--k:.72;display:block;position:fixed;inset:0;z-index:90;overflow:hidden;contain:strict;touch-action:none;user-select:none;-webkit-user-select:none;background:linear-gradient(155deg,#a5f3ec,#5bd8d6 40%,#3bbcc2)}
 .muat div,.muat i{position:absolute}
 .m-gambar,.muat .m-kata{inset:0;opacity:0;transition:opacity .22s}
 [data-gambar] .m-gambar,[data-gambar] .m-kata{opacity:1}
@@ -23,16 +24,16 @@
 .m-depan{top:calc(-54px*var(--k));animation:m-hanyut 5s linear infinite}
 [data-muat] .m-belakang{background-image:url(./muat/ombak-belakang.webp)}
 [data-muat] .m-depan{background-image:url(./muat/ombak-depan.webp)}
-.m-air{left:0;right:0;top:calc(165px*var(--k));height:165vh;background:linear-gradient(#1277c0,#0b5da4 24%,#084a86 60%)}
-.m-gelembung{width:calc(17px*var(--k));height:calc(17px*var(--k));left:24%;top:calc(var(--g)*.53 - 165px*var(--k));opacity:0;animation:m-gelembung 3.2s linear infinite}
+.m-air{left:0;right:0;top:calc(162px*var(--k));height:165vh;background:linear-gradient(#1277c0,#0b5da4 24%,#084a86 60%)}
+.m-gelembung{width:calc(17px*var(--k));height:calc(17px*var(--k));left:calc(50% - var(--g)*.29);top:calc(var(--g)*.53 - 162px*var(--k));opacity:0;animation:m-gelembung 3.2s linear infinite}
 [data-muat] .m-gelembung{background-image:url(./muat/gelembung.webp)}
-.m-gelembung:nth-child(2){left:33%;top:calc(var(--g)*.69 - 165px*var(--k));scale:.6;animation-delay:-.9s}
-.m-gelembung:nth-child(3){left:45%;top:calc(var(--g)*.6 - 165px*var(--k));scale:1.4;animation-delay:-1.7s}
-.m-gelembung:nth-child(4){left:58%;top:calc(var(--g)*.75 - 165px*var(--k));scale:.75;animation-delay:-.4s}
-.m-gelembung:nth-child(5){left:68%;top:calc(var(--g)*.56 - 165px*var(--k));animation-delay:-2.3s}
+.m-gelembung:nth-child(2){left:calc(50% - var(--g)*.19);top:calc(var(--g)*.69 - 162px*var(--k));scale:.6;animation-delay:-.9s}
+.m-gelembung:nth-child(3){left:calc(50% - var(--g)*.06);top:calc(var(--g)*.6 - 162px*var(--k));scale:1.4;animation-delay:-1.7s}
+.m-gelembung:nth-child(4){left:calc(50% + var(--g)*.09);top:calc(var(--g)*.75 - 162px*var(--k));scale:.75;animation-delay:-.4s}
+.m-gelembung:nth-child(5){left:calc(50% + var(--g)*.2);top:calc(var(--g)*.56 - 162px*var(--k));animation-delay:-2.3s}
 
 /* The picture is larger than the screen on all sides. */
-.m-muka{left:50%;top:50%;width:calc(var(--g)*1.1236);height:calc(var(--g)*2.5843);margin:calc(var(--g)*-1.29215) 0 0 calc(var(--g)*-.5618)}
+.m-muka{left:50%;top:50%;width:calc(var(--g)*1.563);height:calc(var(--g)*3.594);margin:calc(var(--g)*-1.797) 0 0 calc(var(--g)*-.7815)}
 [data-muat] .m-muka{background-image:url(./muat/muka-tegak.webp)}
 
 .muat .m-kata{font:400 20px/1 Getai,system-ui,sans-serif}
@@ -58,8 +59,8 @@
 [data-muat=siap] .m-tabung{animation:m-hilang .12s .3s linear forwards}
 [data-muat=siap] .m-muka{animation:m-selam .78s .24s cubic-bezier(.6,0,.4,1) forwards}
 [data-muat=siap] .m-naik{animation:m-turun .72s .56s cubic-bezier(.45,0,.55,1) forwards}
-@keyframes m-selam{55%{opacity:1}85%,to{opacity:0}to{transform:scale(3.1)}}
-@keyframes m-selam-kata{40%,to{opacity:0}to{transform:scale(3.1)}}
+@keyframes m-selam{55%{opacity:1}85%,to{opacity:0}to{transform:scale(4.4)}}
+@keyframes m-selam-kata{40%,to{opacity:0}to{transform:scale(4.4)}}
 @keyframes m-hilang{to{opacity:0}}
 @keyframes m-turun{to{transform:translate3d(0,calc(52vh + var(--g)*.64 + 60px*var(--k)),0)}}
 
@@ -71,19 +72,20 @@
 [data-muat=gagal] .m-kata{opacity:1}
 [data-muat=gagal] .m-ulang{visibility:visible}
 
-@media (min-width:1000px),(orientation:landscape){
-  [data-muat] .muat{--g:88vh;--k:1.9}
-  .m-muka{width:calc(var(--g)*2.7273);height:calc(var(--g)*1.1364);margin:calc(var(--g)*-.5682) 0 0 calc(var(--g)*-1.36365)}
+@media (orientation:landscape){
+  [data-muat] .muat{--g:62vh;--k:1.35}
+  .m-muka{width:calc(var(--g)*3.871);height:calc(var(--g)*1.613);margin:calc(var(--g)*-.8065) 0 0 calc(var(--g)*-1.9355)}
   [data-muat] .m-muka{background-image:url(./muat/muka-lebar.webp)}
   .m-tombol{left:auto;right:48px;bottom:54px;transform:none}
 }
+@media (min-width:700px) and (orientation:portrait){[data-muat] .muat{--k:1.35}}
 /* Very wide or very tall windows: the picture grows with the glass until it covers them. */
-@media (min-aspect-ratio:12/5){[data-muat] .muat{--g:37vw}}
-@media (max-aspect-ratio:10/23){[data-muat] .muat{--g:38.7vh}}
+@media (min-aspect-ratio:12/5){[data-muat] .muat{--g:25.84vw}}
+@media (max-aspect-ratio:10/23){[data-muat] .muat{--g:27.83vh}}
 @media (max-height:520px) and (orientation:landscape){
   .m-tombol{right:16px;bottom:16px;height:48px}
 }
-@media (min-width:1900px){[data-muat] .muat{--k:2.8}}
+@media (min-width:1900px){[data-muat] .muat{--k:2}}
 @media (prefers-reduced-motion:reduce){
   .m-tabung,.m-goyang,.m-ombak,.m-gelembung{animation:none}.m-gelembung{opacity:1}
   [data-muat=siap] .muat{opacity:0;transition:opacity .4s .4s}

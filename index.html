@@ -24,7 +24,7 @@
         load({ rel: 'preload', as: 'fetch', href: light ? './models-hp.kl' : './models.kl' })
         // The door appears in one piece, not part by part.
         const pictures = ['muka', 'tabung', 'ombak-depan', 'ombak-belakang', 'gelembung']
-        const wide = is('(min-width: 1000px), (orientation: landscape)')
+        const wide = is('(orientation: landscape)')
         // The app waits for this (src/main.ts): it keeps a slow phone busy, and the door has to be there and moving before that.
         window.pintu = Promise.allSettled(pictures.map((name) => {
           const picture = new Image()
