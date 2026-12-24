@@ -1,0 +1,145 @@
+# Kilo Laundry landing page: design
+
+Status: draft, waiting for the team's approval.
+"Decided" marks what the team chose. "Call" marks a choice made by the designer that the team can change.
+
+## 1. Why
+
+Kilo Laundry is a small laundry (UMKM) in Denpasar, Bali, with two shops. Today people find it through Google Maps and Instagram. The page should make a visitor remember the shop and send a WhatsApp message.
+
+It is also an entry for VibeIT 2026 (Landing Page Vibe Coding, Informatika UII). Hand-in closes 31 December 2026, 23.00 WIB.
+
+| Judges look at | Share | What answers it here |
+|---|---|---|
+| Functionality: features, navigation, interaction | 25% | price counter, shop status, nearest shop, WhatsApp order, menu |
+| Creativity and added value | 25% | one sea trip in 3D; the washing machine is the price counter |
+| Use of AI in the process | 20% | process log in the repo (section 11) |
+| UI/UX, consistency, responsiveness | 15% | one 3D style, phone first, light version |
+| Theme fit and clear purpose | 15% | a real UMKM, one clear action |
+
+## 2. Goals, non-goals, anti-goals
+
+Goals
+1. In 5 seconds a visitor knows: laundry by the kilo, Denpasar, two shops, message on WhatsApp.
+2. A visitor can get a price estimate and send a ready-written WhatsApp order in under 30 seconds.
+3. Every feature works on a mid-range Android phone, with and without 3D.
+
+Non-goals: login, online payment, order tracking, admin panel, a server or database, an English version (add only if everything else is finished).
+
+Anti-goals: beautiful but slow; any unconfirmed fact shown as true; looking like a standard AI template (section 9).
+
+## 3. Approaches
+
+- **One sea trip (decided).** The whole page is one 3D world and scrolling moves the camera through it. Most memorable. Costs more work and needs a good light version.
+- 3D hero, normal page below. Safer and faster, but forgettable after the first screen.
+- Separate 3D scene per section. Many ideas, but heavy on phones and it breaks the story.
+
+Look: **B, glossy toy with the blue sea (decided).** Source: `mockups/hero-looks/look-b2.js` and `kit.js`. These are throwaway mockups: take over the look, models, colors and wave function, but write clean modules for the site.
+
+## 4. The trip, scene by scene
+
+All text below is real HTML on top of the 3D canvas, never drawn inside it. Page language is Indonesian (call). Final wording is the builder's, in short friendly Indonesian.
+
+0. **Loading.** A washing machine door fills with water as files load. A link "Versi ringan" is there from the first moment.
+1. **Hero.** Look B: machine, shirt and basket float on the waving sea. Title "Kilo Laundry", slogan "Hemat - Bersih - Harum", buttons "Pesan lewat WhatsApp" and "Hitung harga". Touching the sea sends rings across the water. Title letters bob a little, as if they float.
+2. **Dive.** The machine leans back a little first, the door opens, the camera goes through it and water fills the screen.
+3. **Inside the drum.** Message: "Satu mesin, satu customer." One customer's clothes tumble as the visitor scrolls, never mixed with others.
+4. **Price counter.** The camera faces the machine panel. See 5.1. This is the heart of the page.
+5. **Under water, services.** Services drift past on cloth care labels, one at a time. Only services the shop confirms. **If nothing is confirmed by the freeze date**, the scene becomes "Cara pesan" with three labels: pilih kilo, kirim WhatsApp, bawa ke cabang. It never says how clothes are dried or ironed (call).
+6. **Up to the sunset, two shops.** The sky turns from morning to a Bali sunset with Mount Agung far away (this is where Bali enters; the hero stays as chosen). Two buoys carry the two shops. See 5.2.
+7. **End.** The clean shirt gets a "BERSIH" stamp. Google rating with date and link, WhatsApp button, Instagram, credits, privacy note.
+
+A fixed menu always offers: Harga, Layanan, Cabang, and the WhatsApp button. Menu links move straight to a scene without playing the whole trip.
+
+## 5. Features
+
+### 5.1 Price counter on the machine
+- Turn the 3D knob, or use the slider or the minus and plus buttons under it. All control the same number.
+- 1 to 30 kg in steps of 0.5. The field accepts "5,5", "5.5" and "5,5 kg".
+- The machine display shows the kilos, and the price counts up to its new value.
+- Choose the service when more than one is confirmed. Choose the shop, or keep the suggested one.
+- **Which shop gets the message (call).** Every general WhatsApp button (hero, menu, ending) opens a small picker with both shops and their open or closed status. One is marked as suggested: the nearest if the visitor shared location, else the one that is open, else the first listed. Nothing is sent to a shop the visitor did not see and tap. Buttons on a shop's own buoy go straight to that shop.
+- "Pesan lewat WhatsApp" opens WhatsApp with a written message: shop, service, kilos, estimate. The visitor sends it.
+- Always shown: "Perkiraan. Berat dan harga pasti dihitung di toko."
+- **Until prices are confirmed** the counter shows kilos only, the text "Harga dikonfirmasi lewat WhatsApp", and the message asks for the price. Prices live in one data file, so adding them is a one-place change.
+- **Price shape (call).** The file holds a list of services. Each has a name, a price per kilo, an optional minimum weight, an optional rounding step (for example up to the next full kilo), an optional finish time, and optional different values per shop. The counter starts at the minimum weight if there is one, and says so.
+
+### 5.2 Two shops
+
+| | Kilolaundry | Kilo Laundry 2 |
+|---|---|---|
+| Address | Jl. Pulau Adi No.23, Dauh Puri Kauh, Denpasar Barat, 80113 | Jl. Tukad Pancoran II Gang Lestari 2x No.40, Dauh Puri Klod, Denpasar Barat, 80225 |
+| Hours (WITA) | 08.00-20.00 every day | Sunday to Friday 08.30-19.00, Saturday 09.00-19.00 |
+| WhatsApp | 0819-3499-2684 | 0878-6021-3682 |
+| Coordinates | -8.6817004, 115.2042233 | -8.6896746, 115.229045 |
+| Google rating, 24 Dec 2026 | 4.5 from 33 reviews | 5.0 from 18 reviews |
+| Google Maps listing | https://www.google.com/maps?cid=16426170495293146684 | https://www.google.com/maps?cid=6739810603351531420 |
+
+- Status: "Buka sekarang, tutup 20.00" or "Tutup, buka besok 08.00", always counted in Bali time (Asia/Makassar) wherever the visitor is. Small note that holidays can differ.
+- "Cari yang terdekat" asks for location only after a tap. The distance is worked out on the phone and nothing is sent anywhere. Shown as a straight-line distance. If refused, both shops stay visible and nothing breaks.
+- Each shop: "Buka di Google Maps" and its own WhatsApp button. No embedded map.
+- Source: public Google Maps listings, 24 December 2026. The team asks the shop to confirm. With no answer they still ship, because they are what the shop itself lists publicly, with the note "Sumber: Google Maps, 24 Desember 2026" (call).
+- Instagram: https://www.instagram.com/kilolaundrydenpasar/
+
+### 5.3 Phone version of the 3D
+The mockup is heavy: it draws the scene twice a frame, with a large shadow map, 4x smoothing and a blur chain. So a cheaper phone level is built from day one, not at the end (call): scene drawn once, small shadow map or painted shadows, no blur chain, fewer foam balls and bubbles, simpler sea mesh. Colors, shapes and motion stay the same. The page starts on this level on phones, and moves up only if there is speed to spare. If even this is too slow, the light version takes over.
+
+### 5.4 Light version
+- Same text, same features, still pictures from our own 3D scenes in place of live 3D.
+- Used when: the visitor picks it, the phone has no WebGL2, "reduce motion" or data saver is on, or 3D stays under 24 frames a second after sharpness was already lowered.
+- The visitor can switch both ways at any time and does not lose the chosen kilos.
+
+## 6. Ideas taken from the reels
+
+| Reel | Taken | Left out |
+|---|---|---|
+| 10 website effects | pond ripple (hero), pour (water fills the dive), sunset on scroll (scene 6) | glass shatter, silk, flashlight, photo trail, book flip, eyes in text, liquid glass: do not fit a laundry or look common |
+| 20 motion effects | zoom through (dive), count-up (price), pop-in with overshoot (foam, labels), light sweep and stamp (scene 7) | glitch, burst, typewriter and the rest: too many effects fight each other |
+| 3 font sites | Death of Typography, as already chosen | the other two stay as backup |
+| 30 signs of a vibecoded site | used as the checklist in section 9 | |
+| 20 motion and UX rules | squash and stretch, wind-up before the dive, small parts settle late, curves not straight lines; big touch areas, few choices, phone numbers in groups, answer within 400 ms, interface motion under 300 ms | |
+
+## 7. Type and color
+
+- Headlines: DT Getai Grotesk Display. Text: DT Strait Sans. Both from Death of Typography, SIL Open Font License, credited in the footer and README. Files are kept in the repo, not linked from their site.
+- If a font lacks a needed letter or is hard to read small, use DT Strait Sans for everything.
+- Sea blue #2c9fd6 to #0b62a8, machine turquoise #69d2db, shirt pink, laundry yellow #ffd766, dark ink #12395c for text. Text contrast at least 4.5 to 1.
+
+## 8. Technology
+
+- Vite, React, TypeScript, Tailwind, Three.js for the world, GSAP for scroll and camera, Motion for buttons and numbers, one Magic UI part where it helps (the count-up). p5.js is left out: it does the same job as Three.js and slows phones (call).
+- No server. Everything is static and hosted on GitHub Pages from the public repo `Mekitek/kilo-laundry` (call).
+- Text and features load first, 3D after. The page is usable before 3D is ready.
+- Limits: at least 30 frames a second on a mid-range Android phone at reduced sharpness; first text within 2.5 seconds on 4G; under 3 MB for the first visit.
+
+## 9. Must not look like a template
+
+Checked before hand-in: no purple gradients, no icon-pack icons, no emoji, no three equal cards in a row, no bento grid, no liquid glass, no fake reviews, no "it's not X, it's Y" lines, no long dashes in the text, no stock pastel cards, no default fonts, a real privacy note, a real product demo (the counter). Buttons and labels borrow from laundry care labels: flat color, dark ink, stitched edge.
+
+Reviews: only the Google rating with date and link. No reviewer names or photos.
+
+## 10. Facts and permission
+
+- Allowed now: name, slogan, "laundry kiloan", addresses, hours, numbers, rating, "satu mesin satu customer" (the shop's own words).
+- Not allowed until the shop confirms: prices, list of services, pickup or delivery, drying and ironing method. The old opening promo from 2022 is never shown.
+- The team asks the shop for permission to use its name and logo. The page uses the name as text; the logo is added only after permission.
+
+## 11. Contest hand-in
+
+- README in Indonesian: what it is, how to run it, features, credits, live link.
+- `docs/proses-ai.md`: how AI was used, what the team decided, what went wrong and how it was solved. It includes the looks that were tried and why one was rejected ("objects look like paper").
+- Team's own work: poster, video of 3 to 5 minutes, statement letter, team names and photos.
+- Freeze the page on 29 December, video and poster on 30 December, hand in on 31 December in the morning.
+- Build order: features and light version first, then the 3D trip scene by scene. If time runs out, scenes 3 and 5 become simpler, never the features.
+
+## 12. Done means
+
+1. All features work on phone and desktop, in 3D and in the light version.
+2. Automatic tests cover: open and closed times (also around midnight, Saturday, and from another time zone), price and kilo reading, distance, WhatsApp message.
+3. Whole page can be used with the keyboard, and text can be read by a screen reader.
+4. Tested on at least one real Android phone by the team.
+5. Live page and public repo open without login.
+
+## 13. Left to the builder
+
+File layout, exact camera path, wording details, sizes and spacing, easing curves, how the 3D is split and loaded, testing tools.
