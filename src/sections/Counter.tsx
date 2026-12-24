@@ -4,26 +4,23 @@ import { shopStatus } from '../lib/hours.ts'
 import { formatKilo } from '../lib/kilo.ts'
 import { estimate, formatRupiah, termsAt } from '../lib/price.ts'
 import { orderMessage, waLink } from '../lib/whatsapp.ts'
-import type { Mode } from '../state/decideMode.ts'
 import { useOrder } from '../state/order.ts'
 import { SPOTS, stand } from '../trip/spots.ts'
 import { CountUp } from '../ui/CountUp.tsx'
 import { Chat } from '../ui/icons.tsx'
 import { KiloControl } from '../ui/KiloControl.tsx'
 import { Sheet } from '../ui/Sheet.tsx'
-import { Still } from '../ui/Still.tsx'
 import { Roll } from '../ui/Roll.tsx'
 
-export function Counter({ mode }: { mode: Mode }) {
+export function Counter() {
   const { kilo, service, setListing, shop: shopId, setShop, suggested, now } = useOrder()
   const shop = SHOPS.find((s) => s.id === shopId)!
   const price = service && estimate(service, kilo, shopId)
   return (
     <section id="harga" className="adegan" style={{ '--panjang': 2.3 }} aria-labelledby="harga-judul">
       <div className="panggung">
-        {mode === 'light' && <Still name="harga" />}
         <Sheet side="kanan" className="penghitung kaca" {...stand(SPOTS.harga)}>
-          <h2 id="harga-judul" tabIndex={-1} className="tajuk">{mode === '3d' ? 'Putar' : 'Geser'}, lihat kilonya.</h2>
+          <h2 id="harga-judul" tabIndex={-1} className="tajuk">Putar, lihat kilonya.</h2>
           {service && (
             <button type="button" className="tombol t-garis layanan" data-bunyi="buka" aria-haspopup="dialog" onClick={() => setListing('kilo')}>
               <span className="sr-only">Ganti layanan, sekarang </span><span>{service.name}</span> <b>{formatRupiah(termsAt(service, shopId).pricePerKilo)}/kg</b>

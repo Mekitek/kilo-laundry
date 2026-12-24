@@ -13,18 +13,11 @@
     <!--mulai-->
     <!--muat-gaya-->
     <script data-awal>
-      // Runs before the first picture: will this visit open in 3D? Then show the loading screen at once and fetch the big files together with the app.
+      // Runs before the first picture: shows the loading screen at once and fetches the big files together with the app.
       ;(() => {
         const page = document.documentElement
         addEventListener('error', (event) => event.target.tagName === 'SCRIPT' && (page.dataset.muat = 'gagal'), true)
-        let saved = null
-        try {
-          saved = localStorage.getItem('kilo-laundry-tampilan')
-        } catch {
-          // No storage: decide by the device.
-        }
         const is = (query) => matchMedia(query).matches
-        if (saved ? saved !== '3d' : is('(prefers-reduced-motion: reduce)') || navigator.connection?.saveData === true) return
         page.dataset.muat = ''
         const light = is('(pointer: coarse)') || innerWidth < 900 || (navigator.hardwareConcurrency ?? 8) < 6
         const load = (link) => document.head.append(Object.assign(document.createElement('link'), link, { crossOrigin: 'anonymous' }))
@@ -58,9 +51,7 @@
       </div>
       <div class="m-kata">
         <p class="m-baca" role="status">Halaman sedang dimuat</p>
-        <!-- Works before the app is there. When it is, src/loader/loader.ts takes over the first button. -->
-        <button type="button" class="m-tombol m-ringan" data-ringan onclick="try { localStorage.setItem('kilo-laundry-tampilan', 'light') } catch {} location.reload()">Pakai versi ringan</button>
-        <button type="button" class="m-tombol m-ulang" onclick="location.reload()">Gagal dimuat, coba lagi</button>
+        <button type="button" class="m-tombol m-ulang" onclick="location.reload()">Coba muat ulang</button>
       </div>
     </div>
     <div id="root"></div>

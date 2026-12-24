@@ -183,6 +183,3 @@ export function createAmbience(ctx: BaseAudioContext, random: () => number = Mat
   }
 }
 export type Ambience = ReturnType<typeof createAmbience>
-
-/** Waves for the light version, which has no 3D sea to follow. */
-export const heaveAt = (t: number) => Math.exp(Math.sin(t * 0.9) - 1) * 1.1 + Math.exp(Math.sin(t * 0.53 + 2) - 1) * 0.9 - 0.95

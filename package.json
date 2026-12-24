@@ -6,7 +6,6 @@
   "scripts": {
     "dev": "vite",
     "bake": "node scripts/bake.ts",
-    "stills": "node scripts/stills.ts",
     "door": "node scripts/door.ts",
     "signs": "node scripts/signs.ts",
     "build": "tsc -b && vite build",

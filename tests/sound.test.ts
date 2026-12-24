@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { mixAt } from '../src/sound/mix.ts'
-import { heaveAt } from '../src/sound/ambience.ts'
 import { CUTS } from '../src/world/rig.ts'
 import { waveAt } from '../src/world/sea.ts'
 
@@ -30,10 +29,6 @@ test('water over the ears takes the treble away', () => {
 test('evening comes with the sunset at the shops', () => {
   assert.equal(mixAt(3).evening, 0)
   assert.equal(mixAt(5.6).evening, 1)
-})
-test('the light version has waves too: they rise and fall inside the range', () => {
-  const high = Array.from({ length: 600 }, (_, i) => heaveAt(i / 10))
-  assert.ok(Math.max(...high) > 0.6 && Math.max(...high) <= 1.1 && Math.min(...high) < -0.3 && Math.min(...high) >= -1)
 })
 test('the 3D sea gives the sound the same range', () => {
   const high = Array.from({ length: 1200 }, (_, i) => waveAt(-1.75, 0.2, i / 10) * 2.4 - 0.2)

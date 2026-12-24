@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { overMax } from '../src/lib/kilo.ts'
-import { howTo } from '../src/data/howto.ts'
 import { isOutside } from '../src/lib/outside.ts'
 
 test('overMax: tells only while the control still stands at the most it can', () => {
@@ -17,9 +16,4 @@ test('isOutside: a tap on the edge of the dialog itself does not close it', () =
   assert.equal(isOutside(box, { clientX: 355, clientY: 300 }), true)
   // A key press on a button gives a click at 0, 0. That is no tap beside the dialog.
   assert.equal(isOutside(box, { clientX: 0, clientY: 0, detail: 0 }), false)
-})
-test('howTo: the light version does not ask to turn a knob that is only a picture', () => {
-  assert.match(howTo('3d')[0].text, /kenop/)
-  assert.doesNotMatch(howTo('light')[0].text, /kenop/)
-  assert.deepEqual(howTo('light').map((s) => s.title), howTo('3d').map((s) => s.title))
 })

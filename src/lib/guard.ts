@@ -5,12 +5,12 @@ const LONG = 0.5
 const MOST_STEPS = 4
 
 /**
- * Watches the time between frames. Says "softer" when the picture has to get less sharp, and "light" once, when even that is too slow.
+ * Watches the time between frames. Says "softer" when the picture has to get less sharp, and "least" once, when even that is too slow.
  * "sharper": all is smooth and canSharpen() says there is room. If that costs smoothness, "softer" takes it back and it stays there.
  */
 export function createGuard(canSharpen: () => boolean = () => false) {
   let time = 0, frames = 0, slow = 0, crawling = 0, calm = 0, steps = 0, done = false, before = 0, tried = 0, settled = false
-  return (dt: number): 'softer' | 'sharper' | 'light' | null => {
+  return (dt: number): 'softer' | 'sharper' | 'least' | null => {
     if (done || dt > LONG) return null
     time += dt
     frames++
@@ -35,7 +35,7 @@ export function createGuard(canSharpen: () => boolean = () => false) {
     crawling = fps < 24 ? crawling + 1 : 0
     if (steps === MOST_STEPS && crawling >= 2) {
       done = true
-      return 'light'
+      return 'least'
     }
     // Some phones show 30 pictures a second at most. If the last step changed nothing there, more steps only blur.
     const capped = fps > 27 && before > 0 && fps < before * 1.08
@@ -62,21 +62,28 @@ export const sharpLimits = (level: Level, dpr: number): Limits => level === 'ful
 
 /** One step: about a third less to draw. */
 const SOFTER = 0.82
+/** The last resort, for devices that crawl: about half to draw. */
+const RESCUE = 0.75
 /** Dots per CSS pixel right now, and the steps the guard asks for. */
 export function createSharpness(start: number, { most, least }: Limits) {
-  let now = start, back = 0
+  let now = start, back = 0, floor = least
   return {
     get now() { return now },
     /** Can it get visibly sharper? */
     get room() { return now < most * 0.95 },
-    get lowest() { return now <= least },
+    get lowest() { return now <= floor },
     sharper() {
       back = now
       now = Math.min(most, now / SOFTER)
     },
     /** Takes the last step up back, or goes one down. */
     softer() {
-      now = Math.max(least, back || now * SOFTER)
+      now = Math.max(floor, back || now * SOFTER)
+      back = 0
+    },
+    /** Softer than it should be, but it moves. */
+    rescue() {
+      now = floor = least * RESCUE
       back = 0
     },
   }

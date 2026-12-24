@@ -98,7 +98,7 @@ test('start sharpness: only what the pixels cost counts, because a slow processo
   const slow = sharpFor({ full: 24, half: 9 }, phone)!
   assert.ok(slow > 1.4 && slow < 1.8, `${slow}`)
   assert.equal(sharpFor({ full: 80, half: 23 }, phone), 1.2, 'very slow graphics')
-  assert.equal(sharpFor({ full: 420, half: 130 }, phone), null, 'hopeless: light version')
+  assert.equal(sharpFor({ full: 420, half: 130 }, phone), null, 'hopeless at any usual sharpness')
   assert.equal(sharpFor({ full: 5, half: 6 }, phone), 2.25, 'noise in the clock')
 })
 

@@ -3,7 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useEffect, useRef } from 'react'
 import { note, resumed, saveVisit } from '../state/visit.ts'
 import { startGlide } from './glide.ts'
-import { progressAt, sceneAt, scrollAt } from './progress.ts'
+import { progressAt, scrollAt } from './progress.ts'
 import { placeOf, placeWords } from './spots.ts'
 import { createSteps, jumpNeeded, type Way } from './steps.ts'
 
@@ -73,7 +73,7 @@ export function startTrip(): () => void {
   }
   // The Tab key went to a button of words that are away: go where they stand.
   const focused = ({ target }: FocusEvent) => {
-    if (!(target instanceof Element) || !target.matches(':focus-visible') || !target.closest('[data-mode="3d"]')) return
+    if (!(target instanceof Element) || !target.matches(':focus-visible')) return
     update()
     const place = placeOf(target)
     if (place === null) return
@@ -147,12 +147,6 @@ export function startTrip(): () => void {
     removeEventListener('popstate', arrive)
     trigger.kill()
   }
-}
-
-/** 3D and light have different heights. Call right after switching, before the browser paints. */
-export function keepPlace() {
-  const i = sceneAt(progress)
-  scrollTo({ top: i ? document.getElementById(SCENES[i])!.getBoundingClientRect().top + scrollY : 0, behavior: 'instant' })
 }
 
 let travels = 0, heading: number | null = null

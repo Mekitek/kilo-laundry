@@ -15,8 +15,7 @@ export const canSound = typeof AudioContext !== 'undefined'
 let on = false
 let context: AudioContext | null = null
 let ambience: Ambience | null = null
-let heave: (t: number) => number = () => 0
-let readSea: () => number | null = () => null
+let readSea: () => number | null = () => null, heave = 0
 let timer: ReturnType<typeof setInterval> | undefined, rest: ReturnType<typeof setTimeout> | undefined
 let planned = 0
 const listeners = new Set<() => void>()
@@ -52,7 +51,9 @@ const open = () => (context ??= new AudioContext({ latencyHint: 'balanced' }))
 function tick() {
   if (!context || !ambience || context.state !== 'running') return
   const now = context.currentTime
-  ambience.follow(tripProgress(), readSea() ?? heave(now), now)
+  // While the 3D world is built again the sea stays as high as it was.
+  heave = readSea() ?? heave
+  ambience.follow(tripProgress(), heave, now)
   planned = Math.max(planned, now)
   ambience.plan(planned, now + AHEAD)
   planned = now + AHEAD
@@ -105,7 +106,6 @@ async function start() {
   try {
     const code = await import('./ambience.ts')
     ambience ??= code.createAmbience(context!)
-    heave = code.heaveAt
     await woken
     if (!on) return
     ambience.level(1, context!.currentTime)

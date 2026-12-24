@@ -5,9 +5,9 @@ import { createLoader, waterAt } from '../src/loader/loader.ts'
 
 function setup() {
   const water: Record<string, string> = {}
-  const page = { dataset: {} as Record<string, string | undefined> }, app = { inert: false }, light = { onclick: null as null | (() => void) }
-  const loader = createLoader({ page, app, light, water: { setProperty: (name: string, value: string) => void (water[name] = value) } })
-  return { loader, page, app, light, height: () => Number(water['--f']) }
+  const page = { dataset: {} as Record<string, string | undefined> }, app = { inert: false }
+  const loader = createLoader({ page, app, water: { setProperty: (name: string, value: string) => void (water[name] = value) } })
+  return { loader, page, app, height: () => Number(water['--f']) }
 }
 
 test('waterAt: starts low, never reaches the top before everything is ready', () => {
@@ -18,7 +18,7 @@ test('waterAt: starts low, never reaches the top before everything is ready', ()
 })
 test('loader: the water only rises', () => {
   const { loader, height } = setup()
-  loader.show(() => {})
+  loader.show()
   loader.part(0.6)
   const high = height()
   loader.part(0.3)
@@ -27,7 +27,7 @@ test('loader: the water only rises', () => {
 test('loader: keeps the page behind it out of reach, and leaves completely', () => {
   mock.timers.enable({ apis: ['setTimeout'] })
   const { loader, page, app } = setup()
-  loader.show(() => {})
+  loader.show()
   assert.deepEqual([page.dataset.muat, app.inert], ['', true])
   loader.done()
   assert.deepEqual([page.dataset.muat, app.inert], ['siap', false])
@@ -38,11 +38,11 @@ test('loader: keeps the page behind it out of reach, and leaves completely', () 
 test('loader: shown again while it leaves, it stays and starts from the bottom', () => {
   mock.timers.enable({ apis: ['setTimeout'] })
   const { loader, page, app, height } = setup()
-  loader.show(() => {})
+  loader.show()
   loader.part(1)
   loader.done()
   mock.timers.tick(200)
-  loader.show(() => {})
+  loader.show()
   mock.timers.tick(5000)
   assert.deepEqual([page.dataset.muat, app.inert, height()], ['', true, 0.2])
   mock.timers.reset()
@@ -52,21 +52,13 @@ test('loader: hide goes away without the dive, and does nothing when nothing is 
   const { loader, page, app } = setup()
   loader.hide()
   assert.equal('muat' in page.dataset, false)
-  loader.show(() => {})
+  loader.show()
   loader.hide()
   assert.deepEqual([page.dataset.muat, app.inert], ['pergi', false])
   mock.timers.tick(1000)
   assert.equal('muat' in page.dataset, false)
   mock.timers.reset()
 })
-test('loader: the button goes to the light version', () => {
-  const { loader, light } = setup()
-  let asked = 0
-  loader.show(() => void asked++)
-  light.onclick?.()
-  assert.equal(asked, 1)
-})
-
 const css = fs.readFileSync(new URL('../src/loader/loader.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
 test('loader style: moves only what keeps moving while the 3D starts', () => {
   const frames = [...css.matchAll(/@keyframes [\w-]+\s*\{((?:[^{}]*\{[^{}]*\})*)[^{}]*\}/g)].map((m) => m[1]).join(' ')
@@ -88,6 +80,16 @@ test('loading screen: only the machine is seen, words are for screen readers or 
   // Every word stands in one of these two.
   const words = box.replace(/<!--[\s\S]*?-->/g, '').replace(/<(p|button)[^>]*class="m-(?:baca|tombol)[^>]*>[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, '').trim()
   assert.equal(words, '')
+})
+test('loading screen: one button, to load again: at once when a file is lost, and after a long wait', () => {
+  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8'), box = html.slice(html.indexOf('<div class="muat">'), html.indexOf('<div id="root">'))
+  assert.equal(box.match(/<button/g)?.length, 1)
+  assert.match(box, /onclick="location\.reload\(\)"/)
+  const wait = Number(/\.m-ulang\{animation:m-ada 0s (\d+)s forwards\}/.exec(css)?.[1])
+  assert.ok(wait >= 15 && wait <= 30, String(wait))
+  assert.match(css, /\[data-muat=gagal\] \.m-ulang\{visibility:visible/)
+  // While it leaves, nobody shall see it flash up.
+  assert.match(css, /\[data-muat=siap\] \.m-ulang\{animation:none\}/)
 })
 test('loader: page, style and pictures belong together', () => {
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8')

@@ -8,6 +8,7 @@ import { formatKilo, toKilo } from '../lib/kilo.ts'
 import { knobTurn } from '../lib/knob.ts'
 import { startLevel } from '../lib/level.ts'
 import { createPacer, flow, handFlow, skipFrame } from '../lib/pace.ts'
+import { createRestarts } from '../lib/restart.ts'
 import { theLoader } from '../loader/loader.ts'
 import { estimate, formatRupiah } from '../lib/price.ts'
 import { followSea } from '../sound/sound.ts'
@@ -20,7 +21,6 @@ import { createLenses } from './lenses.ts'
 import { ropeLine, tieRopes } from '../lib/hang.ts'
 import { createStir, inCanvas } from '../lib/words.ts'
 import { createStandIn } from './standin.ts'
-import { Still } from './Still.tsx'
 import { createWords } from './words.ts'
 
 /** Phones get lighter shapes: less to load and less to draw. */
@@ -29,7 +29,7 @@ const TOUCHABLE = 'a, button, input, select, label, summary, dialog, .lembar, .r
 const PIXELS_PER_KILO = 20
 type Load = typeof import('../world/world.ts')
 type Shapes = Awaited<ReturnType<Load['loadShapes']>>
-/** Kept between mounts: switching to the light version and back does not load everything again. */
+/** Kept: a world that is built again does not load everything again. */
 const loading: Partial<Record<Level, Promise<[Load, Shapes]>>> = {}
 const load = (level: Level) => (loading[level] ??= Promise.all([
   import('../world/world.ts').then(async (code) => [code, await code.loadShapes(file(MODELS[level]), (part) => theLoader().part(0.1 + part * 0.4))] as [Load, Shapes]),
@@ -65,14 +65,23 @@ function copyOf(canvas: HTMLCanvasElement) {
   return { remove: () => void copy.animate({ opacity: [1, 0] }, 450).finished.finally(() => copy.remove()) }
 }
 
-export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => void }) {
+/** After a stop the graphics chip needs a moment, and a page in the background gets none at all. */
+async function whenReady(attempt: number) {
+  if (!attempt) return
+  if (document.hidden) await new Promise((done) => document.addEventListener('visibilitychange', done, { once: true }))
+  await new Promise((done) => setTimeout(done, Math.min(1500, 400 * attempt)))
+}
+
+/** onStop: this device cannot show the 3D world. */
+export function Stage({ onStop }: { onStop: () => void }) {
   const holder = useRef<HTMLDivElement>(null)
   const [standIn] = useState(createStandIn)
   const order = useOrder()
-  const latest = useRef({ order, onFail, onLight })
+  const latest = useRef({ order, onStop })
   useEffect(() => {
-    latest.current = { order, onFail, onLight }
+    latest.current = { order, onStop }
   })
+  const [restarts] = useState(createRestarts), [attempt, setAttempt] = useState(0)
   const [level, setLevel] = useState(() => startLevel({ coarse: matchMedia('(pointer: coarse)').matches, width: innerWidth, cores: navigator.hardwareConcurrency }))
   const [tall, setTall] = useState(() => innerWidth / innerHeight < 0.85)
 
@@ -89,9 +98,14 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
     const lean = { x: 0, y: 0 }, hangs = createHangs(calm), lenses = createLenses(hangs.hungOf)
     const flood = createFlood(), titles = createWords(), stir = createStir()
     let drag: { id: number; x: number; y: number; raw: number } | null = null
-    let push = false, place: ReturnType<World['info']>['place'] = 'sea'
-    const fail = () => {
-      if (!stopped) latest.current.onFail()
+    let push = false, lost = false, place: ReturnType<World['info']>['place'] = 'sea'
+    /** The world stopped or did not start: build it again, until there is no more hope. */
+    const again = (giveUp: () => void) => {
+      if (stopped) return
+      const how = restarts(performance.now())
+      if (how === 'stop') return giveUp()
+      if (how === 'lighter') setLevel('phone')
+      setAttempt((n) => n + 1)
     }
 
     let wind = 0
@@ -170,10 +184,9 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
         }
       }
       const says = document.hidden ? null : guard(real)
-      if (says === 'light') fail()
-      if (says === 'softer' && level === 'full' && sharpness.lowest) setLevel('phone')
-      else if (says === 'softer' || says === 'sharper') {
-        sharpness[says]()
+      if (level === 'full' && (says === 'least' || (says === 'softer' && sharpness.lowest))) setLevel('phone')
+      else if (says) {
+        sharpness[says === 'least' ? 'rescue' : says]()
         pacer.fresh()
         newSize = true
       }
@@ -226,13 +239,13 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
       const finger = e.touches[0]
       if (e.touches.length === 1 && onStage(e.target) && onKnob(finger)) e.preventDefault()
     }
-    const lost = (e: Event) => {
-      e.preventDefault()
-      fail()
+    const stop = () => {
+      lost = true
+      again(() => latest.current.onStop())
     }
 
     const loader = theLoader()
-    if (standIn.empty()) loader.show(() => latest.current.onLight())
+    if (standIn.empty()) loader.show()
     const undoSea = followSea(() => world?.heave() ?? null)
     const undoJump = onJump((way) => new Promise((done) => {
       if (!world || !canvas.dataset.siap) return done()
@@ -242,10 +255,15 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
       // No pictures are drawn in a hidden tab.
       setTimeout(flood.skip, 400)
     }))
-    load(level).then(async ([code, shapes]) => {
-      if (stopped) return
+    const ready = whenReady(attempt).then(() => load(level)).catch((error: unknown) => {
+      console.warn('a file of the 3D world did not arrive', error)
+      again(loader.fail)
+    })
+    ready.then(async (loaded) => {
+      if (!loaded || stopped) return
+      const [code, shapes] = loaded
       box.prepend(canvas)
-      canvas.addEventListener('webglcontextlost', lost)
+      canvas.addEventListener('webglcontextlost', stop)
       const made = await code.createWorld(canvas, shapes, level, innerWidth / innerHeight, (part) => theLoader().part(0.5 + part * 0.45), () => stopped)
       world = made
       if (import.meta.env.DEV) Object.assign(window, { world })
@@ -255,9 +273,10 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
       if (stopped) return
       // Chosen before anybody sees the scene, so the picture does not get softer in front of the visitor.
       const fits = sharpFor(made.pace(input()), limits)
-      if (!fits) return level === 'full' ? setLevel('phone') : fail()
-      if (fits < limits.most) {
-        sharpness = createSharpness(fits, limits)
+      if (!fits && level === 'full') return setLevel('phone')
+      if (!fits || fits < limits.most) {
+        sharpness = createSharpness(fits ?? limits.least, limits)
+        if (!fits) sharpness.rescue()
         measure()
       }
       p = tripProgress()
@@ -270,7 +289,7 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
     }).catch((error: unknown) => {
       if (stopped) return
       console.warn('3D could not start', error)
-      fail()
+      stop()
     })
 
     const sizes = new ResizeObserver(() => void (newSize = true))
@@ -300,10 +319,10 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
       removeEventListener('touchstart', hold)
       removeEventListener('touchmove', swipe)
       removeEventListener('touchend', stir.lift)
-      canvas.removeEventListener('webglcontextlost', lost)
+      canvas.removeEventListener('webglcontextlost', stop)
       document.body.style.cursor = ''
       delete document.body.dataset.putar
-      if (world && canvas.dataset.siap) {
+      if (world && canvas.dataset.siap && !lost) {
         world.frame(time, 0, input())
         standIn.leave(copyOf(canvas))
       }
@@ -312,11 +331,11 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
       world?.dispose()
       canvas.remove()
     }
-  }, [level, tall, standIn])
+  }, [level, tall, attempt, standIn, restarts])
 
   return (
     <>
-      <div className="laut-awal" aria-hidden="true"><Still name="beranda" first /></div>
+      <div className="laut-awal" aria-hidden="true" />
       <div ref={holder} className="kanvas" />
     </>
   )

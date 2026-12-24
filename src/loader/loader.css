@@ -38,10 +38,10 @@
 .muat .m-kata{font:400 20px/1 Getai,system-ui,sans-serif}
 /* Only the machine is seen. This line is for screen readers. */
 .m-baca{position:absolute;margin:0;width:1px;height:1px;overflow:hidden;opacity:0}
-/* Two ways out, only when it takes very long and when a file did not arrive */
+/* Load again: when a file did not arrive, and when it takes very long */
 .m-tombol{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;display:grid;place-items:center;bottom:max(16px,25% - var(--g)*.3425 - 28px);height:52px;padding:.26em 24px 0;border:0;border-radius:26px;font:400 17px/1 Getai,system-ui,sans-serif;color:#fff;background:#0a2d5e;cursor:pointer;visibility:hidden}
 .m-tombol:focus-visible{outline:3px solid #ffd766;outline-offset:3px}
-.m-ringan{animation:m-ada 0s 9s forwards}
+.m-ulang{animation:m-ada 0s 20s forwards}
 
 @keyframes m-putar{to{transform:rotate(360deg)}}
 @keyframes m-hanyut{to{transform:translate3d(calc(-560px*var(--k)),0,0)}}
@@ -54,7 +54,7 @@
 [data-muat=siap] .muat{pointer-events:none;background:none}
 [data-muat=siap] .m-tinggi{--f:1.14!important;transition:transform .32s cubic-bezier(.4,0,.6,1)}
 [data-muat=siap] .m-kata{animation:m-selam-kata .78s .24s cubic-bezier(.6,0,.4,1) forwards}
-[data-muat=siap] .m-ringan{animation:none}
+[data-muat=siap] .m-ulang{animation:none}
 [data-muat=siap] .m-tabung{animation:m-hilang .12s .3s linear forwards}
 [data-muat=siap] .m-muka{animation:m-selam .78s .24s cubic-bezier(.6,0,.4,1) forwards}
 [data-muat=siap] .m-naik{animation:m-turun .72s .56s cubic-bezier(.45,0,.55,1) forwards}
@@ -69,7 +69,6 @@
 
 /* A file did not arrive */
 [data-muat=gagal] .m-kata{opacity:1}
-[data-muat=gagal] .m-ringan{visibility:hidden;animation:none}
 [data-muat=gagal] .m-ulang{visibility:visible}
 
 @media (min-width:1000px),(orientation:landscape){

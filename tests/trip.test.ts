@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { decideMode } from '../src/state/decideMode.ts'
-import { knobLive, progressAt, sceneAt, scrollAt } from '../src/trip/progress.ts'
+import { knobLive, progressAt, scrollAt } from '../src/trip/progress.ts'
 import { readVisit } from '../src/state/visit.ts'
 import { stampAt } from '../src/trip/stamp.ts'
 
@@ -38,49 +37,13 @@ test('unmeasured sections do not give NaN', () => {
   assert.equal(progressAt(0, [0, 0, 0], [0, 0, 0], 800), 0)
 })
 
-test('light version: the dive has no height and never counts, so the hero stays the hero', () => {
-  const light = [1000, 0, 1500, 1200, 2000, 1800, 1000]
-  // A hidden section measures 0 at the top of the window, wherever the page is scrolled to.
-  for (const hiddenTop of [0, 60, 400, 999]) {
-    const at = light.map((_, i) => (i === 1 ? hiddenTop : light.slice(0, i).reduce((a, b) => a + b, 0)))
-    assert.equal(progressAt(60, at, light, view), 0.06, `hidden top ${hiddenTop}`)
-    assert.equal(progressAt(999, at, light, view), 0.999)
-    assert.equal(progressAt(1750, at, light, view), 2.5)
-  }
-})
 test('the knob takes a finger only where the machine stands in front of the visitor', () => {
   for (const p of [3, 3.3, 3.6]) assert.equal(knobLive(p), true, String(p))
   for (const p of [0, 0.5, 1.8, 2.5, 4, 5, 5.5, 6.2, 7]) assert.equal(knobLive(p), false, String(p))
-})
-
-const good = { saved: null, webgl2: true, reducedMotion: false, saveData: false, failed: false } as const
-test('3D is the default on a phone that can do it', () => assert.equal(decideMode(good), '3d'))
-test('light when the phone cannot do 3D, even if 3D was chosen before', () => {
-  assert.equal(decideMode({ ...good, webgl2: false, saved: '3d' }), 'light')
-  assert.equal(decideMode({ ...good, failed: true, saved: '3d' }), 'light')
-})
-test('light for reduced motion and data saver', () => {
-  assert.equal(decideMode({ ...good, reducedMotion: true }), 'light')
-  assert.equal(decideMode({ ...good, saveData: true }), 'light')
-})
-test('the choice of the visitor wins over reduced motion and data saver', () => {
-  assert.equal(decideMode({ ...good, reducedMotion: true, saveData: true, saved: '3d' }), '3d')
-  assert.equal(decideMode({ ...good, saved: 'light' }), 'light')
 })
 
 test('stamp is not there early, lands flat and stays', () => {
   assert.equal(stampAt(0).opacity, 0)
   assert.deepEqual(stampAt(1), { scale: 1, opacity: 1 })
   assert.ok(stampAt(0.3).scale > 1)
-})
-
-test('switching between 3D and light stays at the scene the visitor sees', () => {
-  assert.equal(sceneAt(0), 0)
-  assert.equal(sceneAt(3.3), 3)
-  assert.equal(sceneAt(3.95), 4)
-  assert.equal(sceneAt(7), 6)
-})
-test('the dive has no place in the light version, so it becomes the drum', () => {
-  assert.equal(sceneAt(1), 2)
-  assert.equal(sceneAt(1.6), 2)
 })

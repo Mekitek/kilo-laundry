@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createRig, CUTS, setAt } from '../src/world/rig.ts'
 import { knobTurn } from '../src/lib/knob.ts'
-import { createGuard } from '../src/lib/guard.ts'
+import { createGuard, createSharpness } from '../src/lib/guard.ts'
 
 const views = {
   phone: { aspect: 390 / 844, counter: { x: 0, y: 0.45, w: 1, h: 0.42 }, end: { x: 0, y: 0.45, w: 1, h: 0.5 } },
@@ -56,15 +56,27 @@ const run = (guard: ReturnType<typeof createGuard>, fps: number, seconds: number
   return out
 }
 test('guard: a fast phone keeps full sharpness', () => assert.deepEqual(run(createGuard(), 60, 30), []))
-test('guard: a slow phone gets less sharpness first, then the light version', () => {
+test('guard: a slow phone gets less sharpness first, then the least of all, once', () => {
   const said = run(createGuard(), 15, 30)
   assert.equal(said[0], 'softer')
-  assert.equal(said.at(-1), 'light')
-  assert.equal(said.filter((s) => s === 'light').length, 1)
+  assert.equal(said.at(-1), 'least')
+  assert.equal(said.filter((s) => s === 'least').length, 1)
 })
-test('guard: 30 frames a second is lowered but stays 3D', () => {
+test('sharpness: the last resort goes under the usual least, stays there, and can get better again', () => {
+  const sharpness = createSharpness(1.2, { most: 2.25, least: 1.2, worst: 70 })
+  sharpness.rescue()
+  const low = sharpness.now
+  assert.ok(low < 1.2 && low >= 0.85, String(low))
+  sharpness.softer()
+  assert.equal(sharpness.now, low)
+  sharpness.sharper()
+  assert.ok(sharpness.now > low)
+  sharpness.softer()
+  assert.equal(sharpness.now, low)
+})
+test('guard: 30 frames a second is lowered, but not to the least', () => {
   const said = run(createGuard(), 30, 60)
-  assert.ok(said.includes('softer') && !said.includes('light'))
+  assert.ok(said.includes('softer') && !said.includes('least'))
 })
 test('guard: a phone that only ever shows 30 pictures a second is not made blurred again and again', () => {
   assert.equal(run(createGuard(), 30, 60).filter((s) => s === 'softer').length, 1)

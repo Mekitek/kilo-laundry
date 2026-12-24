@@ -32,9 +32,9 @@ test('without scripts a visitor still reads all prices, hours and numbers', () =
   }
 })
 test('a file comes from its folder, or from inside the page when the page is one single file', () => {
-  assert.equal(file('stills/a.webp', './', undefined), './stills/a.webp')
-  assert.equal(file('stills/a.webp', './', { 'stills/a.webp': 'data:image/webp;base64,AA' }), 'data:image/webp;base64,AA')
-  assert.equal(file('stills/b.webp', './', { 'stills/a.webp': 'data:,' }), './stills/b.webp')
+  assert.equal(file('tanda/a.webp', './', undefined), './tanda/a.webp')
+  assert.equal(file('tanda/a.webp', './', { 'tanda/a.webp': 'data:image/webp;base64,AA' }), 'data:image/webp;base64,AA')
+  assert.equal(file('tanda/b.webp', './', { 'tanda/a.webp': 'data:,' }), './tanda/b.webp')
 })
 
 test('somebody with a blanket or a doll does not send a message about kilos', () => {

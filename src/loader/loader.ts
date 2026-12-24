@@ -4,7 +4,7 @@
  * everything that moves is a CSS transform or opacity: the browser keeps those moving by itself.
  */
 type Water = { setProperty: (name: string, value: string) => void }
-type Parts = { page: { dataset: Record<string, string | undefined> }; app: { inert: boolean }; light: { onclick: unknown }; water: Water }
+type Parts = { page: { dataset: Record<string, string | undefined> }; app: { inert: boolean }; water: Water }
 
 /** How long the way out takes. Must match the last animation in loader.css. */
 const LEAVE = 1300, FADE = 300
@@ -12,7 +12,7 @@ const LEAVE = 1300, FADE = 300
 /** Height of the water in the glass, 0 to 1, for the part that is ready. The rest of the glass is filled when the sea is really there. */
 export const waterAt = (part: number) => 0.2 + 0.66 * Math.min(1, Math.max(0, part))
 
-export function createLoader({ page, app, light, water }: Parts) {
+export function createLoader({ page, app, water }: Parts) {
   let most = 0, leaving: ReturnType<typeof setTimeout> | undefined
   const shown = () => page.dataset.muat === ''
   const leave = (how: string, after: number) => {
@@ -22,9 +22,8 @@ export function createLoader({ page, app, light, water }: Parts) {
     leaving = setTimeout(() => delete page.dataset.muat, after)
   }
   return {
-    show(onLight: () => void) {
+    show() {
       clearTimeout(leaving)
-      light.onclick = onLight
       app.inert = true
       if (!shown()) page.dataset.muat = page.dataset.gambar = ''
       most = 0
@@ -39,6 +38,13 @@ export function createLoader({ page, app, light, water }: Parts) {
     done: () => leave('siap', LEAVE),
     /** Not needed after all. */
     hide: () => leave('pergi', FADE),
+    /** A file did not arrive: offers to load the page again. */
+    fail() {
+      clearTimeout(leaving)
+      app.inert = true
+      page.dataset.muat = 'gagal'
+      page.dataset.gambar = ''
+    },
   }
 }
 export type Loader = ReturnType<typeof createLoader>
@@ -50,7 +56,7 @@ export function theLoader(): Loader {
   const box = document.querySelector<HTMLElement>('.muat')!
   one = createLoader({
     page: document.documentElement, app: document.getElementById('root')!,
-    light: box.querySelector<HTMLButtonElement>('[data-ringan]')!, water: box.querySelector<HTMLElement>('.m-tinggi')!.style,
+    water: box.querySelector<HTMLElement>('.m-tinggi')!.style,
   })
   return one
 }

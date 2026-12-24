@@ -2,13 +2,11 @@ import { FACTS_DATE, SHOPS } from '../data/shops.ts'
 import { distanceKm, formatKm } from '../lib/distance.ts'
 import { file } from '../lib/file.ts'
 import { orderMessage, waLink } from '../lib/whatsapp.ts'
-import type { Mode } from '../state/decideMode.ts'
 import { useOrder, type LocateState } from '../state/order.ts'
 import { SPOTS, stand } from '../trip/spots.ts'
 import { Chat } from '../ui/icons.tsx'
 import { Sheet } from '../ui/Sheet.tsx'
 import { Status } from '../ui/Status.tsx'
-import { Still } from '../ui/Still.tsx'
 import { Roll } from '../ui/Roll.tsx'
 
 const SAYS: Record<Exclude<LocateState, 'ok'>, string> = {
@@ -20,13 +18,12 @@ const SAYS: Record<Exclude<LocateState, 'ok'>, string> = {
 }
 const SOURCE = `Sumber: Google Maps, ${FACTS_DATE}. Jam bisa berbeda di hari libur.`
 
-export function Shops({ mode }: { mode: Mode }) {
+export function Shops() {
   const { here, locate, locateState, suggested, kilo, service } = useOrder()
   const nearest = SHOPS.find((s) => s.id === suggested)!
   return (
     <section id="cabang" className="adegan" style={{ '--panjang': 2 }} aria-labelledby="cabang-judul">
       <div className="panggung dua-cabang">
-        {mode === 'light' && <Still name="cabang" />}
         <div className="kepala" {...stand(SPOTS.cabang, SPOTS.toko[0])}>
           <h2 id="cabang-judul" tabIndex={-1} data-air="">Dua cabang<br />di Denpasar.</h2>
           <div className="terdekat">

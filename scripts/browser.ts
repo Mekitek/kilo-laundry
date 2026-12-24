@@ -10,7 +10,7 @@ type Send = <T>(method: string, params?: object) => Promise<T>
 export type Page = { send: Send; run: (expression: string) => Promise<unknown> }
 
 export async function withBrowser(width: number, height: number, scale: number, work: (page: Page) => Promise<void>) {
-  const folder = mkdtempSync(join(tmpdir(), 'kilo-stills-'))
+  const folder = mkdtempSync(join(tmpdir(), 'kilo-browser-'))
   const browser = spawn(BROWSER, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${folder}`, '--no-first-run', '--hide-scrollbars', '--enable-gpu', '--ignore-gpu-blocklist', `--window-size=${width},${height}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] })
   try {
     const port = await new Promise<string>((done, stop) => {
