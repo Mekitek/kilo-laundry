@@ -11,13 +11,14 @@ import { createPacer, flow, handFlow, skipFrame } from '../lib/pace.ts'
 import { createRestarts } from '../lib/restart.ts'
 import { theLoader } from '../loader/loader.ts'
 import { estimate, formatRupiah } from '../lib/price.ts'
-import { followSea } from '../sound/sound.ts'
+import { followSea, playDrop } from '../sound/sound.ts'
 import { useOrder } from '../state/order.ts'
 import { knobLive } from '../trip/progress.ts'
 import { onJump, tripProgress } from '../trip/trip.ts'
 import type { Free, Input, Level, PointName, World } from '../world/world.ts'
 import { createHangs } from './hang.ts'
 import { createLenses } from './lenses.ts'
+import { BIG } from '../lib/bubble.ts'
 import { createTies, gust, ropeLine, tieRopes } from '../lib/hang.ts'
 import { pageSize } from '../lib/lens.ts'
 import { createStir, inCanvas } from '../lib/words.ts'
@@ -99,6 +100,8 @@ export function Stage({ onStop }: { onStop: () => void }) {
     const lean = { x: 0, y: 0 }, hangs = createHangs(calm), lenses = createLenses(hangs.hungOf)
     const flood = createFlood(), titles = createWords(), stir = createStir(), ties = createTies()
     let drag: { id: number; x: number; y: number; raw: number } | null = null
+    /** A finger that lies on the bubble. */
+    let finger: { id: number; at: readonly [number, number] } | null = null
     let push = false, lost = false, place: ReturnType<World['info']>['place'] = 'sea'
     /** The world stopped or did not start: build it again, until there is no more hope. */
     const again = (giveUp: () => void) => {
@@ -139,7 +142,7 @@ export function Stage({ onStop }: { onStop: () => void }) {
       titles.air(written && !!canvas.dataset.siap)
       const { order: o } = latest.current, price = o.service && estimate(o.service, o.kilo, o.shop)
       return {
-        progress: p, kilo, lean, push, hand: handFlow(calm), flood: flood.now, keep: flood.wanted, calm, words: { places: written ? places : [], stroke, steps: stir.pass(dt * handFlow(calm)), strength: stir.strength }, lenses: lenses(now),
+        progress: p, kilo, lean, push, finger: finger && finger.at, hand: handFlow(calm), flood: flood.now, keep: flood.wanted, calm, words: { places: written ? places : [], stroke, steps: stir.pass(dt * handFlow(calm)), strength: stir.strength }, lenses: lenses(now),
         ropes: tieRopes(held, ties.at(held.length > 0, () => (world ? [pageOf('ringA'), pageOf('ringB')] : [])), width).map(({ points, sags }) => ropeLine(points, sags)), display: { kilo: `${formatKilo(o.kilo)} KG`, line: price ? formatRupiah(price.total) : '' },
         open: [shopStatus(SHOPS[0], o.now).open, shopStatus(SHOPS[1], o.now).open],
       }
@@ -172,15 +175,16 @@ export function Stage({ onStop }: { onStop: () => void }) {
         pacer.again(now)
       }
       if (p > 5.7) {
-        // Set on the stamp itself: on the root of the page it would restyle everything in every picture.
-        const spot = world.point('shirt'), mark = document.querySelector<HTMLElement>('.cap-tempat'), stamp = mark?.style
-        if (spot && stamp) {
-          // The panel moves up when the foot of the page comes, the shirt does not.
-          const top = mark!.parentElement!.getBoundingClientRect().top
-          stamp.setProperty('--cap-x', `${(((spot.x + 1) / 2) * width).toFixed(1)}px`)
-          stamp.setProperty('--cap-y', `${(((1 - spot.y) / 2) * height - top).toFixed(1)}px`)
-          stamp.setProperty('--cap-besar', `${(spot.unit * height * 0.5 * 0.36).toFixed(1)}px`)
+        // Set on the button itself: on the root of the page it would restyle everything in every picture.
+        const spot = world.point('bubble'), button = document.querySelector<HTMLElement>('.gelembung'), style = button?.style
+        if (spot && style) {
+          // The panel moves up when the foot of the page comes, the bubble does not.
+          const top = button!.parentElement!.getBoundingClientRect().top
+          style.setProperty('--x', `${(((spot.x + 1) / 2) * width).toFixed(1)}px`)
+          style.setProperty('--y', `${(((1 - spot.y) / 2) * height - top).toFixed(1)}px`)
+          style.setProperty('--besar', `${(spot.unit * height * BIG).toFixed(1)}px`)
         }
+        if (world.landed()) playDrop('tutup', undefined, 0.6)
       }
       const says = document.hidden ? null : guard(real)
       if (level === 'full' && (says === 'least' || (says === 'softer' && sharpness.lowest))) setLevel('phone')
@@ -200,6 +204,17 @@ export function Stage({ onStop }: { onStop: () => void }) {
         drag = { id: e.pointerId, x: e.clientX, y: e.clientY, raw: latest.current.order.kilo }
         document.body.dataset.putar = 'ya'
       } else world.touch(x, y, 0.17)
+      if (e.pointerType !== 'mouse' && world.bubbleAt(x, y)) finger = { id: e.pointerId, at: [x, y] }
+    }
+    // Not when the finger goes down: it may only want to scroll.
+    const click = (e: MouseEvent) => {
+      if (!world || !(e.target instanceof Element)) return
+      const button = e.target.closest('.gelembung')
+      if (!button && !onStage(e.target)) return
+      const what = button ? world.pop() : world.pop(...at(e))
+      if (what === 'pop') delete document.querySelector<HTMLElement>('.gelembung')?.dataset.ajak
+      // The button has its own sound.
+      if (what && !button) playDrop(what === 'pop' ? 'buka' : 'tombol', undefined, what === 'pop' ? 1.25 : 1.5)
     }
     const move = (e: PointerEvent) => {
       if (!world) return
@@ -213,6 +228,7 @@ export function Stage({ onStop }: { onStop: () => void }) {
         latest.current.order.setKilo(toKilo(drag.raw))
         return
       }
+      if (finger?.id === e.pointerId) finger.at = at(e)
       if (e.pointerType !== 'mouse') return
       stir.move(e.clientX, e.clientY)
       hangs.brush(e.target, e.movementX, e.movementY)
@@ -220,7 +236,7 @@ export function Stage({ onStop }: { onStop: () => void }) {
       lean.x = x
       lean.y = y
       push = onStage(e.target)
-      document.body.style.cursor = push && onKnob(e) ? 'grab' : ''
+      document.body.style.cursor = !push ? '' : onKnob(e) ? 'grab' : world.bubbleAt(x, y) ? 'pointer' : ''
     }
     const leave = () => {
       push = false
@@ -229,6 +245,7 @@ export function Stage({ onStop }: { onStop: () => void }) {
     // A finger that scrolls stirs the words on its way.
     const swipe = (e: TouchEvent) => stir.move(e.touches[0].clientX, e.touches[0].clientY)
     const release = (e: PointerEvent) => {
+      if (finger?.id === e.pointerId) finger = null
       if (drag?.id !== e.pointerId) return
       drag = null
       delete document.body.dataset.putar
@@ -265,7 +282,7 @@ export function Stage({ onStop }: { onStop: () => void }) {
       const [code, shapes] = loaded
       box.prepend(canvas)
       canvas.addEventListener('webglcontextlost', stop)
-      const made = await code.createWorld(canvas, shapes, level, innerWidth / innerHeight, (part) => theLoader().part(0.5 + part * 0.45), () => stopped)
+      const made = await code.createWorld(canvas, shapes, level, innerWidth / innerHeight, (part) => theLoader().part(0.5 + part * 0.45), () => stopped, calm)
       world = made
       if (import.meta.env.DEV) Object.assign(window, { world })
       measure()
@@ -297,6 +314,7 @@ export function Stage({ onStop }: { onStop: () => void }) {
     sizes.observe(box)
     for (const card of document.querySelectorAll('#harga .lembar, #selesai .lembar')) sizes.observe(card)
     addEventListener('pointerdown', down)
+    addEventListener('click', click)
     addEventListener('pointermove', move)
     document.documentElement.addEventListener('pointerleave', leave)
     addEventListener('pointerup', release)
@@ -314,6 +332,7 @@ export function Stage({ onStop }: { onStop: () => void }) {
       unwatch()
       sizes.disconnect()
       removeEventListener('pointerdown', down)
+      removeEventListener('click', click)
       removeEventListener('pointermove', move)
       document.documentElement.removeEventListener('pointerleave', leave)
       removeEventListener('pointerup', release)

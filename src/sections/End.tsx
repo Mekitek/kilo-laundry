@@ -1,9 +1,6 @@
-import { useRef } from 'react'
 import { FACTS_DATE, INSTAGRAM, SHOPS } from '../data/shops.ts'
 import { useOrder } from '../state/order.ts'
 import { SPOTS, stand } from '../trip/spots.ts'
-import { stampAt } from '../trip/stamp.ts'
-import { useTrip } from '../trip/trip.ts'
 import { Chat, Instagram } from '../ui/icons.tsx'
 import { Sheet } from '../ui/Sheet.tsx'
 import { Roll } from '../ui/Roll.tsx'
@@ -12,17 +9,14 @@ const TITLE = <>Giliran <br />cucianmu.</>
 
 export function End() {
   const { setPicking } = useOrder()
-  const stamp = useRef<HTMLSpanElement>(null)
-  useTrip((p) => {
-    if (!stamp.current) return
-    const { scale, opacity } = stampAt(p - 6)
-    stamp.current.style.transform = `scale(${scale})`
-    stamp.current.style.opacity = String(opacity)
-  })
   return (
     <section id="selesai" className="adegan" style={{ '--panjang': 2.1 }} aria-label="Giliran cucianmu">
       <div className="panggung">
-        <p className="cap-tempat"><span ref={stamp} className="cap">Bersih</span></p>
+        <p className="sr-only">Kaus di dalam gelembung: bersih, wangi, rapi.</p>
+        {/* For the keyboard. Mouse and finger touch the bubble itself, see src/ui/Stage.tsx, which also says where it is. */}
+        <button type="button" className="gelembung" data-bunyi="buka" data-ajak="" {...stand(SPOTS.gelembung)}>
+          <svg viewBox="0 0 200 200"><path id="lengkung-gelembung" d="M19 100a81 81 0 0 0 162 0" fill="none" /><text textAnchor="middle"><textPath href="#lengkung-gelembung" startOffset="50%">Pecahkan gelembungnya</textPath></text></svg>
+        </button>
         <div className="kepala hanya-meja" {...stand(SPOTS.selesai)}><h2 tabIndex={-1} className="judul-akhir" data-air="">{TITLE}</h2></div>
         <Sheet side="kiri" className="penutup kaca" {...stand(SPOTS.selesai)}>
           <h2 tabIndex={-1} className="judul-akhir hanya-hp">{TITLE}</h2>

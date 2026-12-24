@@ -1,15 +1,21 @@
 // The sea: hero, price counter, two shops at sunset, and the clean shirt at the end.
 import * as THREE from 'three'
 import { createBubbles, createGlints, createLensBubbles, type Bubble } from '../bubbles.ts'
+import { BIG, createBubbleToy, type Direction } from '../../lib/bubble.ts'
+import { stampAt } from '../../trip/stamp.ts'
 import { daylight } from '../daylight.ts'
 import type { Engine } from '../engine.ts'
 import { studio, type Rest } from '../engine.ts'
 import { createRandom, createSuds, Foam, foamMaterial } from '../foam.ts'
+import { createBurst, createFilm } from '../film.ts'
 import { createClouds, createMountAgung, createSky } from '../land.ts'
 import { clock, waterLine, type WaterLine } from '../materials.ts'
 import { buildBasket, buildBuoy, buildMachine, buildShirt, createMaker, step, type Shapes } from '../models.ts'
+import { createMoons } from '../moons.ts'
+import { createPrint } from '../print.ts'
 import { actAt, buoysFor, SHIRT_END, type Shot } from '../rig.ts'
 import { floatOn, seaHeight, type Float } from '../sea.ts'
+import { dropRing } from '../touch.ts'
 import { WATER_FRAG, WATER_VERT } from '../water.ts'
 
 const v3 = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z)
@@ -28,8 +34,12 @@ const TALL: typeof WIDE = {
   basket: { ...WIDE.basket, x: 3.0, z: -4.2 },
 }
 
-export async function createSea(engine: Engine, shapes: Shapes, aspect: number, rest: Rest) {
-  const { keep, level, foam, ripple } = engine, full = level === 'full', tall = aspect < 0.85, share = full ? 1 : 0.34
+const FRONT: Direction = [0, 0.15, 0.99]
+/** When and where the drops of the burst bubble fall into the sea, and how hard. */
+const FALLEN = [[0.5, 0.1, 0.2, 0.13], [0.62, -1.1, 0.7, 0.05], [0.7, 0.9, 1.1, 0.05], [0.82, -0.4, 1.5, 0.04], [0.95, 1.5, -0.2, 0.04]] as const
+
+export async function createSea(engine: Engine, shapes: Shapes, aspect: number, rest: Rest, calm: boolean) {
+  const { keep, level, foam, ripple } = engine, full = level === 'full', tall = aspect < 0.85, share = full ? 1 : 0.34, AGUNG = tall ? 7 : 17
   const random = createRandom(7), { next, range } = random
   const layout = tall ? TALL : WIDE
   const scene = new THREE.Scene()
@@ -64,7 +74,7 @@ export async function createSea(engine: Engine, shapes: Shapes, aspect: number, 
   buoyB.add(sign(engine, '2', '#c23b61'))
   // The clean shirt never touches the water, so its water line lies far below.
   const dry: WaterLine = { value: v3(-99, 0, 0) }
-  const clean = buildShirt(createMaker(engine, shapes, 'dry'), swayEnd, dry, '#fff0f4')
+  const print = createPrint(engine), dryMaker = createMaker(engine, shapes, 'dry'), clean = buildShirt(dryMaker, swayEnd, dry, '#ffffff', print.uniforms)
   const shops = new THREE.Group()
   shops.add(buoyA, buoyB, clean)
   scene.add(toys, shops)
@@ -99,7 +109,7 @@ export async function createSea(engine: Engine, shapes: Shapes, aspect: number, 
   const sky = createSky(engine)
   const clouds = createClouds(engine, random, [[13.5, -34, 5.2, 3.1], [21.5, -38, 6, 4.0], [-17, -38, 6.5, 1.25], [-6.5, -42, 4.5, 0.8]])
   const cloudsEvening = createClouds(engine, random, [[-26, -46, 8, 2.2], [36, -44, 8, 3.2], [52, -50, 9, 2.4]])
-  const agung = createMountAgung(engine, tall ? 7 : 17, -66)
+  const agung = createMountAgung(engine, AGUNG, -66)
   scene.add(water, sky, clouds, cloudsEvening, agung)
   await rest()
 
@@ -134,10 +144,10 @@ export async function createSea(engine: Engine, shapes: Shapes, aspect: number, 
   toys.add(createBubbles(engine, [...rising(toySources, full ? 46 : 18), ...resting([{ at: layout.machine, hx: 1.3, hz: 1.1 }, { at: layout.shirt, hx: 0.85, hz: 0.55 }, { at: layout.basket, hx: 1.15, hz: 0.85 }], full ? 60 : 18)], daylight, 'sea', !tall))
   const e = SHIRT_END
   shops.add(createBubbles(engine, [...rising([[spots[0].x + 1, spots[0].z + 1], [spots[1].x - 1, spots[1].z + 1], [e.x - 2.4, e.z + 0.5], [e.x + 2.2, e.z], [e.x + 1, e.z - 2], [e.x - 1.4, e.z - 2]], full ? 34 : 16), ...resting([{ at: A1.at, hx: 1.2, hz: 1.2 }, { at: A2.at, hx: 1.2, hz: 1.2 }], full ? 24 : 10)], daylight, 'sea'))
-  const lift = { value: v3(0, 0, 0) }
-  const bigBubble = createBubbles(engine, [{ x: e.x, z: e.z, r: 1.78, top: 0, seed: 0.62, speed: 0, drift: 0, rest: true }], { ...daylight, uMove: lift }, 'sea', false, true)
-  bigBubble.renderOrder = 11
-  shops.add(bigBubble)
+  const toy = createBubbleToy(), film = createFilm(engine, daylight, BIG, 0.62, 11), burst = createBurst(engine, daylight, BIG, next), moons = createMoons(engine, dryMaker, daylight, tall)
+  const around = new THREE.Group()
+  around.add(film.group, burst.mesh, moons.group)
+  shops.add(around)
 
   const glints = createGlints(engine, Array.from({ length: full ? 70 : 30 }, () => {
     const z = 7 - 22 * next() ** 1.1, w = 3 + (14.2 - z) * 0.45
@@ -147,7 +157,9 @@ export async function createSea(engine: Engine, shapes: Shapes, aspect: number, 
   scene.add(glints, lens.mesh)
   scene.updateMatrixWorld()
 
-  const cleanAt = v3(e.x, 0, e.z), out = v3(0, 0, 0)
+  const cleanAt = v3(e.x, 0, e.z), out = v3(0, 0, 0), globe = new THREE.Sphere(), hit = v3(0, 0, 0)
+  /** The shirt has come up, so the bubble is there to play with. idle: seconds since it was last touched. */
+  let up = false, idle = 0, popped = false
   const front = (object: THREE.Object3D, x: number, y: number, z: number) => object.localToWorld(out.set(x, y, z))
   let act: 'toys' | 'shops' = 'toys'
   return {
@@ -179,10 +191,21 @@ export async function createSea(engine: Engine, shapes: Shapes, aspect: number, 
         // Comes up out of the sea and hangs in the air, a little push up and down.
         const h = seaHeight(e.x, e.z, t), high = 2.15 + Math.sin(t * 0.8) * 0.07
         cleanAt.y = h * 0.35 * s.rise - 2.6 + s.rise * (2.6 + high)
+        const { now } = toy, risen = Math.min(1, s.rise)
         clean.position.copy(cleanAt)
-        clean.rotation.set(Math.sin(t * 0.55) * 0.05, Math.sin(t * 0.42) * 0.1 + (1 - Math.min(1, s.rise)) * 1.2, Math.sin(t * 0.63) * 0.04)
-        lift.value.y = cleanAt.y - h
-        clean.visible = bigBubble.visible = s.rise > 0.001
+        clean.position.y += now.jump
+        clean.position.x -= now.yaw * 0.16 // the hand pushes it away a little
+        clean.rotation.set(Math.sin(t * 0.55) * 0.05 + now.pitch, Math.sin(t * 0.42) * 0.1 + (1 - risen) * 1.2 + now.yaw + now.spin, Math.sin(t * 0.63) * 0.04 - now.yaw * 0.12)
+        swayEnd.value = 0.55 + now.flap * 1.5
+        up = s.rise > 0.9
+        clean.visible = around.visible = s.rise > 0.001
+        // On a wide screen the mountain would stand right behind the collar.
+        agung.position.x = AGUNG - (tall ? 0 : 19) * step(5.72, 6.12, p)
+        print.show(now, stampAt(p - 6))
+        C.tint.copy(print.dye(now))
+        film.show(cleanAt, now)
+        burst.show(cleanAt, now.axis, now.age)
+        moons.show(cleanAt, t, risen)
       }
       scene.updateMatrixWorld()
       list.forEach((i, k) => {
@@ -198,6 +221,43 @@ export async function createSea(engine: Engine, shapes: Shapes, aspect: number, 
       foamNow.update(t)
       if (act === 'toys') suds.update(t)
     },
+    /** Lets time pass for the bubble, in seconds as they are, not in those of the slow sea. */
+    play(dt: number) {
+      const age = toy.now.age
+      toy.pass(dt)
+      moons.pass(dt)
+      // The drops arrive on the water.
+      if (toy.now.age >= 0) for (const [when, x, z, strength] of FALLEN) if (age < when && toy.now.age >= when) dropRing(e.x + x, e.z + z, strength)
+      idle = up && !popped ? idle + dt : 0
+      // Shows by itself that it can be touched, until somebody has done it.
+      if (idle > (calm ? 9 : 4.5)) {
+        idle = 0
+        toy.nudge()
+      }
+    },
+    /** Where a line from the eye meets the big bubble, seen from its middle. */
+    bubbleUnder(ray: THREE.Ray): Direction | null {
+      if (act !== 'shops' || !up || !ray.intersectSphere(globe.set(cleanAt, BIG), hit)) return null
+      hit.sub(cleanAt).divideScalar(BIG)
+      return [hit.x, hit.y, hit.z]
+    },
+    /** A hand over the water. null: there is none. Tells whether it is on a bubble. */
+    hand(ray: THREE.Ray | null): boolean {
+      const under = ray && this.bubbleUnder(ray)
+      toy.aim(under)
+      return moons.aim(ray && up && act === 'shops' && !under ? ray : null) || !!under
+    },
+    /** No ray: from the keyboard, in the middle. False: nothing was hit, or the last pop still runs. */
+    pop(ray?: THREE.Ray): 'pop' | 'poke' | null {
+      const under = ray ? this.bubbleUnder(ray) : act === 'shops' && up ? FRONT : null
+      if (!under) return ray && up && act === 'shops' && moons.poke(ray) ? 'poke' : null
+      popped = true
+      if (!toy.pop(under)) return null
+      moons.blow()
+      return 'pop'
+    },
+    /** True once when the stamp has come down. */
+    landed: () => toy.landed(),
     /** After the camera has its place. */
     look(camera: THREE.PerspectiveCamera, s: Shot) {
       const { x } = camera.position, middle = act === 'toys' ? 1.2 : x
@@ -219,7 +279,7 @@ export async function createSea(engine: Engine, shapes: Shapes, aspect: number, 
       buoyB.lamp(b ? 1 : 0)
     },
     point: {
-      shirt: () => front(clean, 0, -0.22, 0.3),
+      bubble: () => out.copy(cleanAt),
       buoyA: () => front(buoyA, 0, 1, 0),
       buoyB: () => front(buoyB, 0, 1, 0),
       // Under the upper arc of the rings on top.

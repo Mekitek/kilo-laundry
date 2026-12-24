@@ -87,13 +87,13 @@ const fetchAll = () => (fetched ??= Promise.all([
   console.warn('Sound did not arrive', error)
 }))
 
-/** One water drop. Silent when the sound is off. */
-export function playDrop(name: Click, tone?: string) {
+/** One water drop. speed: lower than 1 is deeper. Silent when the sound is off. */
+export function playDrop(name: Click, tone?: string, speed = 1) {
   const drop = drops[name]
   if (!on || !context || !drop) return
   const source = context.createBufferSource(), level = context.createGain()
   source.buffer = drop.buffer
-  source.playbackRate.value = pitchFor(tone, Math.random())
+  source.playbackRate.value = pitchFor(tone, Math.random()) * speed
   level.gain.value = DROP
   source.connect(level).connect(context.destination)
   source.start(0, drop.from)

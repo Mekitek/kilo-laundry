@@ -378,9 +378,11 @@ h2.tajuk { font-weight: 400; }
   .penutup .kecil { margin-bottom: calc(18 * var(--s)); font-size: max(13px, 14 * var(--s)); }
   .penutup .t-kuning { gap: 10px; }
 }
-/* Stamp on the shirt. src/ui/Stage.tsx says where the shirt is. */
-.cap-tempat { position: absolute; left: var(--cap-x, 50%); top: var(--cap-y, 30%); translate: -50% -50%; font: 400 var(--cap-besar, 60px) / 1 var(--judul); }
-.cap { display: inline-block; padding: 0.12em 0.3em 0.06em; border: 0.08em solid currentColor; border-radius: 0.12em; color: #08508e; font: inherit; text-transform: uppercase; rotate: -9deg; }
+/* The bubble around the shirt as a button. The words lie along its lower edge until somebody has burst it. */
+.situs .gelembung[data-hadir] { position: absolute; left: var(--x, 50%); top: var(--y, 30%); width: var(--besar, 0); height: var(--besar, 0); padding: 0; border: 0; border-radius: 50%; background: none; color: var(--kata); translate: -50% -50%; transform: none; pointer-events: none; }
+.gelembung svg { display: block; width: 100%; overflow: visible; opacity: 0; transition: opacity 0.6s; }
+.gelembung[data-ajak] svg, .gelembung:focus-visible svg { opacity: 1; }
+.gelembung text { fill: currentColor; font: 400 7.6px / 1 var(--judul); letter-spacing: 0.03em; }
 
 /* ---------- instead of the page, when a device cannot show 3D ---------- */
 .tanpa-laut { display: grid; place-items: center; min-height: 100dvh; padding: 24px var(--sela); background: linear-gradient(#cdeef3, #fdeee2 42%, #8fd3ec 56%, #2c9fd6); }
@@ -402,7 +404,7 @@ h2.tajuk { font-weight: 400; }
 @keyframes naik { from { opacity: 0; transform: translateY(40px); } }
 @keyframes muncul { from { opacity: 0; } }
 /* The words of the scene make room for it. */
-:root:has(.lapis[open]) .situs :is([data-hadir], #harga .lembar, .menu, .cap-tempat) { opacity: 0; transition: opacity 0.25s; }
+:root:has(.lapis[open]) .situs :is([data-hadir], #harga .lembar, .menu) { opacity: 0; transition: opacity 0.25s; }
 .lapis h2 { font-size: calc(36 * var(--s)); line-height: 1; margin-left: -0.03em; text-box: trim-both cap alphabetic; }
 .lapis > p { margin-top: calc(15 * var(--s)); font-size: max(14px, 14.5 * var(--s)); text-wrap: balance; }
 .pemilih ul { margin: calc(18 * var(--s)) 0 0; padding: 0; list-style: none; }

@@ -4,6 +4,7 @@ import type { Engine } from './engine.ts'
 import { CARD_GLSL } from './glsl.ts'
 import { ringView } from './rings.ts'
 import { SEA_GLSL, swell } from './sea.ts'
+import { PRINT_GLSL, type Print } from './print.ts'
 import { push } from './touch.ts'
 
 /** sea = has a water line. dry = inside the drum. deep = under water, fades into the haze. */
@@ -29,6 +30,8 @@ type Look = {
   line?: WaterLine
   /** Cloth moves by itself; the value is how much. */
   sway?: { value: number }
+  /** Cloth that is dyed and stamped while one looks: see print.ts. */
+  print?: Print
 }
 
 /** Height of the threads at a place on the cloth, 0 to 1. They fade out before they get smaller than the dots of the screen. */
@@ -48,10 +51,12 @@ float threadAt(vec3 p, out float seen){
 
 /** Same neck line as shirt() in scripts/shapes.ts. Colours are what turns the cloth into the rib and the inside. */
 const COLLAR_GLSL = /* glsl */ `
-vec3 collarAt(vec3 p){
-  float n = length(vec2(p.x, (p.y-1.12)*.95)) - .36, w = max(fwidth(n), .004), high = smoothstep(.55, .6, p.y);
-  vec3 c = mix(vec3(1.), vec3(.928,.532,.591), high*step(0., p.z)*(1. - smoothstep(.100-w, .100+w, n)));
-  return mix(c, vec3(.991,.650,.484), high*(1. - smoothstep(-.02-w, -.02+w, n)));
+varying vec3 vFront;
+float neckAt(vec3 p){ return length(vec2(p.x, (p.y-1.12)*.95)) - .36; }
+vec3 collarAt(vec3 p, vec3 rib){
+  float n = neckAt(p), w = max(fwidth(n), .004), high = smoothstep(.55, .6, p.y);
+  vec3 c = mix(vec3(1.), rib, high*step(0., p.z)*(1. - smoothstep(.100-w, .100+w, n)));
+  return mix(c, rib*vec3(1.068,1.222,.819), high*(1. - smoothstep(-.02-w, -.02+w, n)));
 }`
 
 const SWAY_GLSL = /* glsl */ `
@@ -68,16 +73,16 @@ export function createMaterials(engine: Engine, place: Place) {
   const exact = place === 'sea' && level === 'full'
 
   function toy<M extends THREE.MeshStandardMaterial>(material: M, look: Look = {}): M {
-    const { rim = '#ffd9c8', rimPower = 0.22, gloss = 0, stripe = 0, fuzz = 0, thread, collar, line = waterLine(), sway } = look
+    const { rim = '#ffd9c8', rimPower = 0.22, gloss = 0, stripe = 0, fuzz = 0, thread, collar, line = waterLine(), sway, print } = look
     const uniforms = {
       ...clock, ...haze, tFoamT: { value: foam }, tRippleT: { value: ripple }, uRim: { value: new THREE.Color(rim) }, uRimK: { value: rimPower }, uGloss: { value: gloss },
-      uStripe: { value: stripe }, uFuzz: { value: fuzz }, uLine: line, uSway: sway ?? { value: 0 },
+      uStripe: { value: stripe }, uFuzz: { value: fuzz }, uLine: line, uSway: sway ?? { value: 0 }, ...print,
     }
-    material.defines = { ...material.defines, ...(sway ? { SWAY: '' } : {}), [`PLACE_${place.toUpperCase()}`]: '', ...(exact ? { EXACT: '' } : {}), ...(thread ? { THREAD: '', [thread.toUpperCase()]: '' } : {}), ...(collar ? { COLLAR: '' } : {}) }
+    material.defines = { ...material.defines, ...(sway ? { SWAY: '' } : {}), [`PLACE_${place.toUpperCase()}`]: '', ...(exact ? { EXACT: '' } : {}), ...(thread ? { THREAD: '', [thread.toUpperCase()]: '' } : {}), ...(collar ? { COLLAR: '' } : {}), ...(print ? { PRINT: '' } : {}) }
     material.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, uniforms)
       s.vertexShader = s.vertexShader
-        .replace('#include <common>', `#include <common>\nvarying vec3 vWp, vLp;\n#ifdef WELDED\nattribute vec3 aLocal;\n#endif\n#ifdef SWAY\nuniform float uTime;\n${SWAY_GLSL}\n#endif`)
+        .replace('#include <common>', `#include <common>\nvarying vec3 vWp, vLp;\n#ifdef WELDED\nattribute vec3 aLocal;\n#endif\n#ifdef SWAY\nuniform float uTime;\n${SWAY_GLSL}\n#endif\n#ifdef COLLAR\nvarying vec3 vFront;\n#endif`)
         .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
           #ifdef SWAY
             vec2 swaySlope; vec2 swayMove = swayOffset(position, swaySlope); objectNormal = normalize(vec3(objectNormal.xy - objectNormal.z*swaySlope, objectNormal.z));
@@ -96,26 +101,40 @@ export function createMaterials(engine: Engine, place: Place) {
           #ifdef USE_INSTANCING
             wp4 = instanceMatrix*wp4;
           #endif
-          vWp = (modelMatrix*wp4).xyz; }`)
+          vWp = (modelMatrix*wp4).xyz; }
+          #ifdef COLLAR
+            vFront = normalMatrix*vec3(0., .35, 1.);
+          #endif`)
       s.fragmentShader = s.fragmentShader
         .replace('#include <common>', `#include <common>
           varying vec3 vWp, vLp; uniform sampler2D tFoamT, tRippleT; uniform vec3 uRim, uLine, uHaze; uniform float uRimK, uGloss, uStripe, uFuzz;
           ${CARD_GLSL}${thread ? THREAD_GLSL : ''}${collar ? COLLAR_GLSL : ''}
-          ${exact ? SEA_GLSL : 'uniform float uTime;'}`)
+          ${exact ? SEA_GLSL : 'uniform float uTime;'}${print ? PRINT_GLSL : ''}`)
         .replace('#include <color_fragment>', `#include <color_fragment>
           if (uStripe > 0.5) { // woven lines on the towels
             float q = uStripe > 1.5 ? vLp.y - 0.60 : 0.80 - abs(vLp.x + 0.06), w = fwidth(q);
             float b = smoothstep(.12-w,.12+w,q)*(1.-smoothstep(.16-w,.16+w,q)) + smoothstep(.20-w,.20+w,q)*(1.-smoothstep(.27-w,.27+w,q));
             diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.,.965,.92)*mix(vec3(1.), diffuseColor.rgb, .25), b*.85);
           }
+          vec3 rib = vec3(.928,.532,.591);
+          #ifdef PRINT
+            float washAt = washEdge(vLp), washed = smoothstep(-.012, .012, washAt);
+            diffuseColor.rgb *= mix(uDyeOld, uDyeNew, washed); rib = mix(uRibOld, uRibNew, washed);
+          #endif
           #ifdef COLLAR
-            diffuseColor.rgb *= collarAt(vLp);
+            diffuseColor.rgb *= collarAt(vLp, rib);
+          #endif
+          #ifdef PRINT
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.0025,.080,.270), inkOn(vLp, washed)*.93);
           #endif
           #ifdef THREAD
             float threadSeen, threadHigh = threadAt(vLp, threadSeen);
             diffuseColor.rgb *= mix(vec3(1.), mix(diffuseColor.rgb*.35 + .42, vec3(1.05), threadHigh), threadSeen*.38);
           #endif`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+          #ifdef COLLAR // the shape is cut open at the neck, which leaves it without good normals inside
+            normal = normalize(mix(normal, normalize(vFront), smoothstep(.55, .6, vLp.y)*(1. - smoothstep(-.05, -.01, neckAt(vLp)))));
+          #endif
           if (uFuzz > 0.) { vec3 g = vec3(texture2D(tRippleT, vLp.xy*1.1 + vLp.z*.37).rg, texture2D(tRippleT, vLp.zy*1.1 + vLp.x*.41).r); normal = normalize(normal + (viewMatrix*vec4(g,0.)).xyz*uFuzz); }`)
         .replace('#include <opaque_fragment>', `{
           vec3 Nw = inverseTransformDirection(normal, viewMatrix);
@@ -135,6 +154,9 @@ export function createMaterials(engine: Engine, place: Place) {
           #endif
           vec3 Rw = reflect(normalize(vWp - cameraPosition), Nw); // soft boxes mirrored in the clear coat
           outgoingLight += uGloss * (vec3(1.,.985,.96)*card(Rw, vec3(.02,.20,.95), vec2(.20,.13), .035)*.26 + vec3(1.,.985,.96)*card(Rw, vec3(-.66,.16,.75), vec2(.14,.22), .06)*.22 + vec3(1.,.93,.88)*card(Rw, vec3(1.,.22,.42), vec2(.16,.5), .1)*.30 + vec3(.95,1.,1.)*card(Rw, vec3(-.25,1.,-.55), vec2(.6,.22), .12)*.32);
+          #ifdef PRINT
+            outgoingLight += vec3(.80,.96,1.)*(exp(-washAt*washAt*700.)*.75 + step(0., washAt)*exp(-washAt*6.)*(.10 + .22*web2(vLp))); // the water that runs down over it
+          #endif
           #ifdef PLACE_SEA
             outgoingLight *= mix(vec3(.60,.80,.86), vec3(1.), smoothstep(-0.02, 0.36, h)); // shade right at the water line
           #endif

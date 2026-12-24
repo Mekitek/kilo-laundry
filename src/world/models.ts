@@ -3,6 +3,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { mergeGeometries, toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import type { Engine } from './engine.ts'
 import { createMaterials, type WaterLine } from './materials.ts'
+import type { Print } from './print.ts'
 import { weld } from './weld.ts'
 
 export type Shapes = Record<string, THREE.BufferGeometry>
@@ -285,9 +286,9 @@ export function buildBasket({ materials: m, add, shapes, engine }: Maker, line: 
 }
 
 /** T-shirt that moves like cloth. */
-export function buildShirt({ materials: m, add, shapes }: Maker, sway: { value: number }, line?: WaterLine, color = '#ffc6dd'): THREE.Group {
+export function buildShirt({ materials: m, add, shapes }: Maker, sway: { value: number }, line?: WaterLine, color = '#ffc6dd', print?: Print): THREE.Group {
   const g = new THREE.Group()
-  const mesh = add(g, shapes.shirt, m.cloth(color, '#ffe6f0', { vertexColors: true, roughness: 0.78 }, { sway, line, collar: true }))
+  const mesh = add(g, shapes.shirt, m.cloth(color, '#ffe6f0', { vertexColors: true, roughness: 0.78 }, { sway, line, collar: true, print }))
   mesh.customDepthMaterial = m.swayDepth(sway)
   return g
 }

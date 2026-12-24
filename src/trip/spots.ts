@@ -7,6 +7,8 @@ export type Now = 'nanti' | 'ada' | 'lewat'
 
 export const SPOTS = {
   beranda: [-1, 0.3], tabung: [1.95, 2.68], harga: [2.93, 3.56], layanan: [3.93, 4.68], cabang: [4.93, 5.71], selesai: [5.97, 9],
+  /** The bubble, once the stamp is on the shirt. */
+  gelembung: [6.5, 9],
   /** On a phone there is room for one shop at a time. */
   toko: [[4.93, 5.2], [5.42, 5.71]],
 } as const satisfies Record<string, Spot | Spot[]>

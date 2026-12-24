@@ -34,6 +34,8 @@ export type Input = {
   lean: { x: number; y: number }
   /** The mouse is on the water, not on a card or button: it pushes the sea down a little. */
   push: boolean
+  /** A finger on the screen, -1 to 1. It presses the bubble like the mouse does. */
+  finger: readonly [x: number, y: number] | null
   /** How fast splashes and the hollow run, 1 = normal. */
   hand: number
   /** Water between two places after a jump. keep: this picture is the last one of the old place. */
@@ -48,7 +50,7 @@ export type Input = {
   /** Ropes over it, as points with x, y and how clear. */
   ropes: readonly (readonly (readonly number[])[])[]
 }
-export type PointName = 'shirt' | 'buoyA' | 'buoyB' | 'ringA' | 'ringB' | 'display' | 'knob'
+export type PointName = 'bubble' | 'buoyA' | 'buoyB' | 'ringA' | 'ringB' | 'display' | 'knob'
 
 /** How often the start rests: 4 in build, 6 in the sea, 1 each in drum and deep, 6 in warm. */
 const RESTS = 18
@@ -56,7 +58,7 @@ const RESTS = 18
 const SAMPLE: Lens[] = [[10, 200, 340, 380, 24, 1], [10, 600, 340, 60, 30, 0], [28, 520, 300, 48, 24, 0]].map(([x, y, w, h, round, soft]) => ({ x, y, w, h, round, rim: 22, bend: 30, soft, alpha: 1 }))
 
 /** Builds the world in small steps. onPart hears 0 to 1, stopped() ends the work early. */
-export async function createWorld(canvas: HTMLCanvasElement, shapes: Shapes, level: Level, aspect: number, onPart: (part: number) => void, stopped: () => boolean) {
+export async function createWorld(canvas: HTMLCanvasElement, shapes: Shapes, level: Level, aspect: number, onPart: (part: number) => void, stopped: () => boolean, calm = false) {
   const engine = createEngine(canvas, level)
   let rests = 0
   const rest: Rest = async () => {
@@ -65,7 +67,7 @@ export async function createWorld(canvas: HTMLCanvasElement, shapes: Shapes, lev
     if (stopped()) throw new Error('stopped')
   }
   try {
-    return await build(engine, shapes, level, aspect, rest)
+    return await build(engine, shapes, level, aspect, rest, calm)
   } catch (error) {
     engine.dispose()
     engine.renderer.forceContextLoss()
@@ -73,11 +75,11 @@ export async function createWorld(canvas: HTMLCanvasElement, shapes: Shapes, lev
   }
 }
 
-async function build(engine: Engine, shapes: Shapes, level: Level, aspect: number, rest: Rest) {
+async function build(engine: Engine, shapes: Shapes, level: Level, aspect: number, rest: Rest, calm: boolean) {
   const { renderer } = engine
   await rest()
   const camera = new THREE.PerspectiveCamera(30, aspect, 0.5, 120)
-  const sea = await createSea(engine, shapes, aspect, rest)
+  const sea = await createSea(engine, shapes, aspect, rest, calm)
   await rest()
   const drum = await createDrum(engine, shapes, aspect, rest)
   await rest()
@@ -118,10 +120,15 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
     camera.updateMatrixWorld()
   }
 
-  /** The place on the water under x, y of the screen, -1 to 1. */
-  const onWater = (x: number, y: number) => {
+  /** The line from the eye through x, y of the screen, -1 to 1. */
+  const through = (x: number, y: number) => {
     ray.setFromCamera(spot.set(x, y), camera)
-    return seaUnder(ray.ray.origin, ray.ray.direction, clock.uTime.value)
+    return ray.ray
+  }
+  /** The place on the water under x, y of the screen. */
+  const onWater = (x: number, y: number) => {
+    const { origin, direction } = through(x, y)
+    return seaUnder(origin, direction, clock.uTime.value)
   }
   stillWater()
 
@@ -144,13 +151,14 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
       rig?.dispose()
       rig = createRig({ aspect: ratio, ...free })
     },
-    frame(t: number, dt: number, { progress: p, kilo, display, open, lean: want, push, hand, flood, keep, calm, words, lenses, ropes }: Input) {
+    frame(t: number, dt: number, { progress: p, kilo, display, open, lean: want, push, finger, hand, flood, keep, calm, words, lenses, ropes }: Input) {
       if (!rig) return
       const s = rig.at(p), ease = 1 - Math.exp(-dt * 3)
       lean.x += (want.x - lean.x) * ease
       lean.y += (want.y - lean.y) * ease
       clock.uTime.value = t
       moveTouch(dt * hand)
+      sea.play(dt)
       swell.value = s.swell
       place = setAt(p)
       sea.lens.uniforms.uLean.value.set(lean.x, lean.y)
@@ -167,7 +175,7 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
         placeCamera(s)
         project(s.sx, s.sy)
         sea.look(camera, s)
-        const under = push ? onWater(want.x, want.y) : null
+        const held = sea.hand(finger ? through(...finger) : push ? through(want.x, want.y) : null), under = push && !held ? onWater(want.x, want.y) : null
         aimPush(under && under.x, under?.z)
         field.draw(camera.position.x, camera.position.z - 14)
       } else {
@@ -212,14 +220,19 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
     setWords: (titles: readonly WordPicture[]) => letters.set(titles),
     /** Rings on the sea where the screen is touched, x and y from -1 to 1. */
     touch(x: number, y: number, strength: number) {
-      const under = place === 'sea' ? onWater(x, y) : null
+      const under = place === 'sea' && !world.bubbleAt(x, y) ? onWater(x, y) : null
       if (under) dropRing(under.x, under.z, strength)
     },
+    bubbleAt: (x: number, y: number) => place === 'sea' && !!sea.bubbleUnder(through(x, y)),
+    /** Bursts the bubble at x, y of the screen, or in its middle. Tells what happened. */
+    pop: (x?: number, y?: number) => (place !== 'sea' ? null : sea.pop(x === undefined || y === undefined ? undefined : through(x, y))),
+    /** True once when the stamp has come down on the shirt. */
+    landed: () => sea.landed(),
     /** How high the wave under the machine stands, about -1 to 1, for the sound. */
     heave: () => waveAt(sea.machine.position.x, sea.machine.position.z, clock.uTime.value) * 2.4 - 0.2,
     knobAt(x: number, y: number) {
       if (place !== 'sea' || !rig) return false
-      ray.setFromCamera(spot.set(x, y), camera)
+      through(x, y)
       ball.set(sea.point.knob(), 0.27)
       if (ray.ray.intersectsSphere(ball)) return true
       ball.center.copy(sea.machine.localToWorld(hit.set(-0.47, 2.65, 1.05)))

@@ -7,10 +7,21 @@ import { SEA_GLSL } from './sea.ts'
 
 export const PREMULTIPLIED = { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor } as const
 
+/** Colours of thin soap film, and one point of it: colour and cover. more: thicker here by that much. lamp: where its light comes from. */
+export const FILM_GLSL = /* glsl */ `
+vec3 filmColour(float t){ return 0.5 + 0.5*cos(6.2832*(t + vec3(0.0,0.33,0.62))); }
+vec4 filmAt(vec3 N, vec3 V, float t, float seed, float more, vec3 lamp, vec4 sizes, vec2 soft){
+  float nv = clamp(dot(N,V),0.,1.), rim = pow(1.0-nv, 2.2);
+  float th = 0.55*N.y + 0.9*rim + 0.16*sin(N.x*4.0+t*0.7+seed*20.) + 0.12*sin(N.y*7.0 - t*0.5) + seed*3.0 + more;
+  vec3 ir = mix(vec3(1.0), filmColour(th), 0.72), R = reflect(-V,N);
+  float s1 = card(R, lamp, sizes.xy, soft.x), s2 = card(vec3(-R.x,-R.y,R.z), lamp, sizes.zw, soft.y);
+  return vec4(ir*(rim*0.78 + 0.04) + vec3(1.)*s1*0.95 + ir*s2*0.30, clamp(rim*0.80 + 0.04 + s1*0.7, 0., 1.))*smoothstep(0.0,0.16,nv);
+}`
+
 export type Bubble = { x: number; z: number; r: number; top: number; seed: number; speed: number; drift: number; /** stays in the foam */ rest?: boolean }
 /** floor: 'sea' starts at the waves, a number starts at that height. */
-export function createBubbles({ keep, level }: Engine, list: Bubble[], uniforms: Record<string, THREE.IUniform>, floor: 'sea' | number, calmCorner = false, big = false) {
-  const ball = level === 'full' || big ? new THREE.SphereGeometry(1, 28, 18) : new THREE.SphereGeometry(1, 20, 13), geometry = keep(new THREE.InstancedBufferGeometry())
+export function createBubbles({ keep, level }: Engine, list: Bubble[], uniforms: Record<string, THREE.IUniform>, floor: 'sea' | number, calmCorner = false) {
+  const ball = level === 'full' ? new THREE.SphereGeometry(1, 28, 18) : new THREE.SphereGeometry(1, 20, 13), geometry = keep(new THREE.InstancedBufferGeometry())
   geometry.index = ball.index
   geometry.setAttribute('position', ball.attributes.position)
   geometry.setAttribute('aA', new THREE.InstancedBufferAttribute(Float32Array.from(list.flatMap((b) => [b.x, b.z, b.r, b.top])), 4))
@@ -32,24 +43,18 @@ export function createBubbles({ keep, level }: Engine, list: Bubble[], uniforms:
         vec3 sq = 1.0 + 0.05*vec3(sin(uTime*2.1+aB.x*40.), -sin(uTime*2.1+aB.x*40.), 0.);
         vec4 clip = projectionMatrix*viewMatrix*vec4(c,1.); vec2 s = clip.xy/clip.w*.5+.5;
         vA = ${calmCorner ? '1.0 - smoothstep(0.62,0.72,s.y)*(1.0-smoothstep(0.62,0.72,s.x))' : '1.0'}; // no bubbles over the headline
-        ${big ? '' : 'r *= smoothstep(2.6, 5.2, distance(c, cameraPosition));'} // none right in front of the lens
+        r *= smoothstep(2.6, 5.2, distance(c, cameraPosition)); // none right in front of the lens
         vN = normalize(position/sq); vW = c + position*sq*r; vS = aB.x;
         gl_Position = projectionMatrix*viewMatrix*vec4(vW,1.);
       }`,
     fragmentShader: /* glsl */ `
       uniform float uTime; varying vec3 vN, vW; varying float vS, vA;
-      ${SKY_GLSL}
-      vec3 film(float t){ return 0.5 + 0.5*cos(6.2832*(t + vec3(0.0,0.33,0.62))); }
+      ${SKY_GLSL}${FILM_GLSL}
       void main(){
-        vec3 N = normalize(vN), V = normalize(cameraPosition - vW); float nv = clamp(dot(N,V),0.,1.), rim = pow(1.0-nv, 2.2);
-        float th = 0.55*N.y + 0.9*rim + 0.16*sin(N.x*4.0+uTime*0.7+vS*20.) + 0.12*sin(N.y*7.0 - uTime*0.5) + vS*3.0;
-        vec3 ir = mix(vec3(1.0), film(th), 0.72), R = reflect(-V,N);
-        float s1 = card(R, ${big ? 'vec3(-.80,.92,-.10), vec2(.26,.40), .10' : 'vec3(-0.6,0.75,0.75), vec2(.42,.42), .07'}), s2 = card(vec3(-R.x,-R.y,R.z), ${big ? 'vec3(-.80,.92,-.25), vec2(.2,.3), .14' : 'vec3(-0.6,0.75,0.75), vec2(.3,.3), .12'});
-        vec3 c = ir*(rim*0.78 + 0.04) + vec3(1.)*s1*0.95 + ir*s2*0.30;
-        float a = clamp(rim*0.80 + 0.04 + s1*0.7, 0., 1.)*smoothstep(0.0,0.16,nv);
-        gl_FragColor = vec4(c*smoothstep(0.0,0.16,nv), 1.0);
+        vec4 c = filmAt(normalize(vN), normalize(cameraPosition - vW), uTime, vS, 0., vec3(-0.6,0.75,0.75), vec4(.42,.42,.3,.3), vec2(.07,.12));
+        gl_FragColor = vec4(c.rgb, 1.0);
         ${OUT_GLSL}
-        gl_FragColor = vec4(gl_FragColor.rgb, a)*vA;
+        gl_FragColor = vec4(gl_FragColor.rgb, c.a)*vA;
       }`,
   }))
   const mesh = new THREE.Mesh(geometry, material)
