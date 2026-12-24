@@ -10,6 +10,25 @@
     <meta property="og:description" content="Laundry kiloan di Denpasar, Bali. Satu mesin, satu customer." />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="preload" href="./fonts/DT-Getai.woff2" as="font" type="font/woff2" crossorigin />
+    <script data-awal>
+      // Runs before the first picture: will this visit open in 3D? Then show the loading screen at once and fetch the big files together with the app.
+      ;(() => {
+        let saved = null
+        try {
+          saved = localStorage.getItem('kilo-laundry-tampilan')
+        } catch {
+          // No storage: decide by the device.
+        }
+        const is = (query) => matchMedia(query).matches
+        if (saved ? saved !== '3d' : is('(prefers-reduced-motion: reduce)') || navigator.connection?.saveData === true) return
+        document.documentElement.dataset.muat = ''
+        const light = is('(pointer: coarse)') || innerWidth < 900 || (navigator.hardwareConcurrency ?? 8) < 6
+        const load = (link) => document.head.append(Object.assign(document.createElement('link'), link, { crossOrigin: 'anonymous' }))
+        load({ rel: 'preload', as: 'fetch', href: light ? './models-hp.kl' : './models.kl' })
+        const world = '%world%'
+        if (world.endsWith('.js')) load({ rel: 'modulepreload', href: world })
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -4,6 +4,7 @@ import { createGuard, sharpFor } from '../lib/guard.ts'
 import { shopStatus } from '../lib/hours.ts'
 import { formatKilo, toKilo } from '../lib/kilo.ts'
 import { knobTurn } from '../lib/knob.ts'
+import { startLevel } from '../lib/level.ts'
 import { skipFrame } from '../lib/pace.ts'
 import { estimate, formatRupiah } from '../lib/price.ts'
 import { followSea } from '../sound/sound.ts'
@@ -31,7 +32,6 @@ const load = (level: Level) => (loading[level] ??= Promise.all([
   throw error
 }))
 
-const startLevel = (): Level => (matchMedia('(pointer: coarse)').matches || innerWidth < 900 || (navigator.hardwareConcurrency ?? 8) < 6 ? 'phone' : 'full')
 const sharpness = (level: Level) => Math.min(devicePixelRatio, level === 'phone' ? 1.6 : 1.5)
 
 /** Part of the screen that the card of a section leaves free, once that section stands still. */
@@ -57,7 +57,7 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
   })
   const [part, setPart] = useState(0.05)
   const [ready, setReady] = useState(false)
-  const [level, setLevel] = useState(startLevel)
+  const [level, setLevel] = useState(() => startLevel({ coarse: matchMedia('(pointer: coarse)').matches, width: innerWidth, cores: navigator.hardwareConcurrency }))
   const [tall, setTall] = useState(() => innerWidth / innerHeight < 0.85)
 
   useEffect(() => {
