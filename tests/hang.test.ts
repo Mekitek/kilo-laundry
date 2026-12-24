@@ -1,7 +1,7 @@
 // The shop cards hang on a rope like laundry.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { MOST_TILT, createSwing, layDown, ropeLine } from '../src/lib/hang.ts'
+import { MOST_TILT, createSwing, layDown, ropeLine, tieRopes } from '../src/lib/hang.ts'
 
 const near = (a: number, b: number, by = 1e-6) => assert.ok(Math.abs(a - b) <= by, `${a} is not ${b}`)
 const run = (swing: ReturnType<typeof createSwing>, seconds: number, fps: number, wind = 0) => {
@@ -78,3 +78,36 @@ test('the rope goes through its pegs and hangs between them', () => {
   near(line[2][1], 110)
   near(line[6][1], 80)
 })
+
+const card = (shop: 0 | 1, left: number, right: number, top: number) => ({ shop, light: 1, pegs: [[left, top], [right, top]] as [number, number][] })
+const rings: [number, number][] = [[610, 290], [820, 270]]
+test('on a wide screen one rope goes from card to card through the rings of both buoys', () => {
+  const [rope, ...more] = tieRopes([card(0, 96, 384, 410), card(1, 1056, 1344, 410)], rings, 1440)
+  assert.equal(more.length, 0)
+  assert.deepEqual(rope.points.slice(1, 7).map(([x]) => x), [96, 384, 610, 820, 1056, 1344])
+  assert.ok(rope.points[0][0] < 0 && rope.points[7][0] > 1440)
+  assert.equal(rope.sags.length, rope.points.length - 1)
+})
+test('with buoys right over the cards it stays under them, so that it does not cross their numbers', () => {
+  const [rope, ...more] = tieRopes([card(0, 78, 330, 675), card(1, 670, 925, 675)], [[378, 378], [562, 354]], 1000)
+  assert.equal(more.length, 0)
+  assert.deepEqual(rope.points.slice(1, 5).map(([x]) => x), [78, 330, 670, 925])
+  assert.equal(rope.points.length, 6)
+  assert.equal(rope.sags.length, 5)
+})
+test('a card alone on a phone has a rope from edge to edge', () => {
+  const [rope] = tieRopes([card(0, 63, 327, 530)], rings, 390)
+  assert.ok(rope.points[0][0] < 0 && rope.points[3][0] > 390)
+})
+test('a card on the right half is tied to its own buoy, so that the rope does not cross the title', () => {
+  const [first] = tieRopes([card(0, 492, 780, 112)], [[250, 155], [322, 145]], 844)
+  assert.deepEqual(first.points[0].slice(0, 2), [250, 155])
+  // It leaves the card at its corner, not across its words.
+  assert.ok(first.points[1][0] < 440 && Math.abs(first.points[1][1] - 112) < 1)
+  const [second] = tieRopes([card(1, 492, 780, 112)], [[250, 155], [322, 145]], 844)
+  assert.deepEqual(second.points[0].slice(0, 2), [322, 145])
+  // Its buoy is not in the picture: then the rope ends at the peg.
+  const [alone] = tieRopes([card(1, 492, 780, 112)], [[250, 155], null], 844)
+  assert.deepEqual(alone.points[0].slice(0, 2), [492, 112])
+})
+test('no card, no rope', () => assert.deepEqual(tieRopes([], rings, 1440), []))

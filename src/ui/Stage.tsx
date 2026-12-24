@@ -17,7 +17,7 @@ import { onJump, tripProgress } from '../trip/trip.ts'
 import type { Free, Input, Level, PointName, World } from '../world/world.ts'
 import { createHangs } from './hang.ts'
 import { createLenses } from './lenses.ts'
-import { ropeLine } from '../lib/hang.ts'
+import { ropeLine, tieRopes } from '../lib/hang.ts'
 import { createStir, inCanvas } from '../lib/words.ts'
 import { createStandIn } from './standin.ts'
 import { Still } from './Still.tsx'
@@ -126,7 +126,7 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
       const { order: o } = latest.current, price = o.service && estimate(o.service, o.kilo, o.shop)
       return {
         progress: p, kilo, lean, push, hand: handFlow(calm), flood: flood.now, keep: flood.wanted, calm, words: { places: written ? places : [], stroke, steps: stir.pass(dt * handFlow(calm)), strength: stir.strength }, lenses: lenses(now),
-        ropes: hangs.ropes(width < 1000 || !world ? [] : [pageOf('ringA'), pageOf('ringB')].filter((ring) => !!ring), width).map(({ points, sags }) => ropeLine(points, sags)), display: { kilo: `${formatKilo(o.kilo)} KG`, line: price ? formatRupiah(price.total) : '' },
+        ropes: tieRopes(hangs.held(), world ? [pageOf('ringA'), pageOf('ringB')] : [], width).map(({ points, sags }) => ropeLine(points, sags)), display: { kilo: `${formatKilo(o.kilo)} KG`, line: price ? formatRupiah(price.total) : '' },
         open: [shopStatus(SHOPS[0], o.now).open, shopStatus(SHOPS[1], o.now).open],
       }
     }

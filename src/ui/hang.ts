@@ -1,12 +1,10 @@
 // The shop cards hang on a rope: this moves them, and tells the canvas where their glass and the rope are.
-import { createSwing, layDown, type Turn } from '../lib/hang.ts'
+import { createSwing, layDown, type Held, type Turn } from '../lib/hang.ts'
 
 /** Where the pegs hold a card, as part of its width. Also in styles.css. */
 const PEGS = [0.14, 0.86]
 /** A piece of glass on a card that is not straight: its place on the straight card, and how the card is turned. */
 export type Hung = { rect: DOMRect; turn: Turn }
-/** x, y and how clear it is, for every point that holds the rope. sags: how far it hangs in between. */
-export type RopeHold = { points: [x: number, y: number, light: number][]; sags: number[] }
 
 export function createHangs(calm: boolean) {
   const strength = calm ? 0.5 : 1
@@ -67,17 +65,13 @@ export function createHangs(calm: boolean) {
       const card = cards.find((c) => c.box && c.parts.has(piece))
       return card ? { rect: card.parts.get(piece)!, turn: turnOf(card) } : null
     },
-    /** rings: where the rope is tied on the buoys, on the page. Without them every card has its own rope. */
-    ropes(rings: readonly (readonly [number, number])[], width: number): RopeHold[] {
-      const holds = cards.filter((c) => c.light).map((card) => {
+    /** The cards that are seen, with their pegs. */
+    held(): Held[] {
+      return cards.flatMap((card, shop) => {
+        if (!card.light) return []
         const box = card.box ?? card.element.getBoundingClientRect(), turn = turnOf({ ...card, box })
-        return { top: box.top, light: card.light, pegs: PEGS.map((at) => [...layDown(turn, box.left + box.width * at, box.top), card.light] as [number, number, number]) }
+        return [{ shop, light: card.light, pegs: PEGS.map((at) => layDown(turn, box.left + box.width * at, box.top)) }]
       })
-      if (!holds.length) return []
-      const end = (x: number, hold: (typeof holds)[number]): [number, number, number] => [x, hold.top - width * 0.02 - 18, hold.light]
-      if (rings.length < 2 || holds.length < 2) return holds.map((h) => ({ points: [end(-12, h), ...h.pegs, end(width + 12, h)], sags: [5, 3, 5] }))
-      const [a, b] = holds, light = Math.min(a.light, b.light)
-      return [{ points: [end(-12, a), ...a.pegs, ...rings.map(([x, y]) => [x, y, light] as [number, number, number]), ...b.pegs, end(width + 12, b)], sags: [4, 3, 26, 30, 26, 3, 4] }]
     },
     fresh: () => cards.forEach(straighten),
     stop() {

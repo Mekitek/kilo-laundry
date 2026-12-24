@@ -73,3 +73,28 @@ export function ropeLine(points: readonly (readonly number[])[], sags: readonly 
   }
   return line
 }
+
+/** A card that is seen, with its left and right peg on the page. light: how clear it is, 0 to 1. */
+export type Held = { shop: number; light: number; pegs: [x: number, y: number][] }
+type Spot = readonly [x: number, y: number]
+/** Every point that holds the rope: x, y and how clear. sags: how far it hangs in between. */
+export type Rope = { points: [x: number, y: number, light: number][]; sags: number[] }
+
+/** Which way the rope goes. rings: where it can be tied on the buoys of shop 1 and 2, null when they are not in the picture. */
+export function tieRopes(cards: readonly Held[], rings: readonly (Spot | null)[], width: number): Rope[] {
+  if (!cards.length) return []
+  const hold = ([x, y]: Spot, light: number): Rope['points'][number] => [x, y, light], edge = (x: number, { pegs, light }: Held) => hold([x, pegs[0][1] - width * 0.02 - 18], light)
+  const pegs = (card: Held) => card.pegs.map((peg) => hold(peg, card.light)), right = width + 12
+  if (cards.length > 1) {
+    const [a, b] = cards, [ringA, ringB] = rings, light = Math.min(a.light, b.light)
+    /** Not so steep that it hangs in front of the buoy. */
+    const flat = (peg: Spot, ring: Spot) => Math.abs(ring[0] - peg[0]) > Math.abs(ring[1] - peg[1]) * 0.7
+    const tied = ringA && ringB && flat(a.pegs[1], ringA) && flat(b.pegs[0], ringB) ? [hold(ringA, light), hold(ringB, light)] : []
+    return [{ points: [edge(-12, a), ...pegs(a), ...tied, ...pegs(b), edge(right, b)], sags: [4, 3, ...(tied.length ? [26, 30, 26] : [16]), 3, 4] }]
+  }
+  const [card] = cards, ring = rings[card.shop]
+  if (card.pegs[0][0] < width * 0.4) return [{ points: [edge(-12, card), ...pegs(card), edge(right, card)], sags: [5, 3, 5] }]
+  // Along the upper edge to the corner first, and from there to the buoy.
+  const [[x, y], [bx, by]] = card.pegs, corner: Spot = [x - (bx - x) * 0.2, y - (by - y) * 0.2]
+  return [ring ? { points: [hold(ring, card.light), hold(corner, card.light), ...pegs(card), edge(right, card)], sags: [14, 0, 3, 5] } : { points: [...pegs(card), edge(right, card)], sags: [3, 5] }]
+}
