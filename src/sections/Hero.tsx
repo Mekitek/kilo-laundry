@@ -16,7 +16,7 @@ export function Hero({ mode, onSwitch }: { mode: Mode; onSwitch?: () => void }) 
       <div className="panggung">
         {mode === 'light' && <Still name="beranda" first />}
         <div className="kepala" {...stand(SPOTS.beranda)}>
-          <h1 tabIndex={-1} className="nama"><img className="logo" src={file('logo.svg')} alt="" width="494" height="434" fetchPriority="high" /><span>Kilo <br />Laundry</span></h1>
+          <h1 tabIndex={-1} className="nama" data-air=""><img className="logo" src={file('logo.svg')} alt="" width="494" height="434" fetchPriority="high" /><span>Kilo <br />Laundry</span></h1>
         </div>
         <Sheet side="penuh" className="pembuka">
           <div className="semboyan kaca" {...stand(SPOTS.beranda)}>

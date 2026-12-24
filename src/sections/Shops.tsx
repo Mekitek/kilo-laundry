@@ -26,7 +26,7 @@ export function Shops({ mode }: { mode: Mode }) {
       <div className="panggung dua-cabang">
         {mode === 'light' && <Still name="cabang" />}
         <div className="kepala" {...stand(SPOTS.cabang, SPOTS.toko[0])}>
-          <h2 id="cabang-judul" tabIndex={-1}>Dua cabang<br />di Denpasar.</h2>
+          <h2 id="cabang-judul" tabIndex={-1} data-air="">Dua cabang<br />di Denpasar.</h2>
           <div className="terdekat">
             <button type="button" className="tombol t-garis t-lepas" onClick={locate} aria-disabled={locateState === 'busy'}><span>Cari yang terdekat</span></button>
             <p role="status">{locateState === 'ok' && here ? `Terdekat: ${nearest.name}, ${formatKm(distanceKm(here, nearest))} garis lurus dari kamu.` : SAYS[locateState === 'ok' ? 'idle' : locateState]}</p>

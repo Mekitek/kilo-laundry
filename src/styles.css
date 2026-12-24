@@ -181,6 +181,10 @@ h2.tajuk { font-weight: 400; }
   .pembuka .tombol { flex: none; padding-inline: calc(24 * var(--s)); }
 }
 
+/* The canvas draws these letters now (src/ui/words.ts), so that they can move like water. Here they are only unseen. */
+[data-air='kanvas'] { -webkit-text-fill-color: transparent; text-shadow: none !important; }
+[data-air='kanvas'] .logo { visibility: hidden; }
+
 /* ---------- drum ---------- */
 .judul-tabung { font-size: min(10.7vw, 62px, 9svh); line-height: 1.08; margin-left: -0.03em; }
 .kata p { font-size: max(15.5px, 16 * var(--s)); line-height: 1.5; }

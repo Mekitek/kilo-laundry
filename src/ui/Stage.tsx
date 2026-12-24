@@ -16,8 +16,10 @@ import { knobLive } from '../trip/progress.ts'
 import { onJump, tripProgress } from '../trip/trip.ts'
 import type { Free, Input, Level, World } from '../world/world.ts'
 import { createLenses } from './lenses.ts'
+import { createStir, inCanvas } from '../lib/words.ts'
 import { createStandIn } from './standin.ts'
 import { Still } from './Still.tsx'
+import { createWords } from './words.ts'
 
 /** Phones get lighter shapes: less to load and less to draw. */
 const MODELS: Record<Level, string> = { full: 'models.kl', phone: 'models-hp.kl' }
@@ -83,7 +85,7 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
     let sharpness = createSharpness(limits.most, limits)
     let time = 4, last = 0, p = tripProgress(), kilo = latest.current.order.kilo, width = 0, height = 0
     const lean = { x: 0, y: 0 }, lenses = createLenses()
-    const flood = createFlood()
+    const flood = createFlood(), titles = createWords(), stir = createStir()
     let drag: { id: number; x: number; y: number; raw: number } | null = null
     let push = false, place: ReturnType<World['info']>['place'] = 'sea'
     const fail = () => {
@@ -94,16 +96,27 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
       width = innerWidth
       height = canvas.clientHeight || innerHeight
       world?.resize(width, height, sharpness.now, { counter: freeBeside('#harga .lembar', width, height), end: freeBeside('#selesai .lembar', width, height) })
+      const pictures = world && titles.make(sharpness.now)
+      if (pictures) {
+        try {
+          world!.setWords(pictures)
+        } catch (error) {
+          console.warn('titles stay plain text', error)
+          titles.drop()
+        }
+      }
       // A keyboard on the screen makes it low for a moment. That is no reason to build the world again.
       if (!document.activeElement?.closest('.angka')) setTall(innerWidth / innerHeight < 0.85)
     }
     const at = (e: { clientX: number; clientY: number }) => [(e.clientX / width) * 2 - 1, 1 - (e.clientY / height) * 2] as const
     const onStage = (target: EventTarget | null) => target instanceof Element && !target.closest(TOUCHABLE)
     const onKnob = (e: { clientX: number; clientY: number }) => !!world && knobLive(p) && world.knobAt(...at(e))
-    const input = (): Input => {
+    const input = (dt = 0): Input => {
+      const now = performance.now(), places = titles.places(now), stroke = stir.take(places), written = inCanvas(sharpness.now, devicePixelRatio, stir)
+      titles.air(written && !!canvas.dataset.siap)
       const { order: o } = latest.current, price = o.service && estimate(o.service, o.kilo, o.shop)
       return {
-        progress: p, kilo, lean, push, hand: handFlow(calm), flood: flood.now, keep: flood.wanted, calm, lenses: lenses(performance.now()), display: { kilo: `${formatKilo(o.kilo)} KG`, line: price ? formatRupiah(price.total) : '' },
+        progress: p, kilo, lean, push, hand: handFlow(calm), flood: flood.now, keep: flood.wanted, calm, words: { places: written ? places : [], stroke, steps: stir.pass(dt * handFlow(calm)), strength: stir.strength }, lenses: lenses(now), display: { kilo: `${formatKilo(o.kilo)} KG`, line: price ? formatRupiah(price.total) : '' },
         open: [shopStatus(SHOPS[0], o.now).open, shopStatus(SHOPS[1], o.now).open],
       }
     }
@@ -123,7 +136,7 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
       flood.pass(dt)
       p = Math.abs(goal - p) > 1.2 || flood.now ? goal : p + (goal - p) * (1 - Math.exp(-dt * 9))
       kilo += (o.kilo - kilo) * (1 - Math.exp(-dt * 14))
-      world.frame(time, dt, input())
+      world.frame(time, dt, input(dt))
       flood.kept()
       if (place !== world.info().place) {
         place = world.info().place
@@ -152,6 +165,7 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
 
     const down = (e: PointerEvent) => {
       if (!world || !onStage(e.target)) return
+      stir.tap(e.clientX, e.clientY)
       const [x, y] = at(e)
       if (onKnob(e)) {
         drag = { id: e.pointerId, x: e.clientX, y: e.clientY, raw: latest.current.order.kilo }
@@ -171,13 +185,19 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
         return
       }
       if (e.pointerType !== 'mouse') return
+      stir.move(e.clientX, e.clientY)
       const [x, y] = at(e)
       lean.x = x
       lean.y = y
       push = onStage(e.target)
       document.body.style.cursor = push && onKnob(e) ? 'grab' : ''
     }
-    const leave = () => void (push = false)
+    const leave = () => {
+      push = false
+      stir.lift()
+    }
+    // A finger that scrolls stirs the words on its way.
+    const swipe = (e: TouchEvent) => stir.move(e.touches[0].clientX, e.touches[0].clientY)
     const release = (e: PointerEvent) => {
       if (drag?.id !== e.pointerId) return
       drag = null
@@ -224,6 +244,7 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
       frame = requestAnimationFrame(draw)
       made.frame(time, 0.016, input())
       canvas.dataset.siap = 'ya'
+      titles.air(inCanvas(sharpness.now, devicePixelRatio, stir))
       standIn.arrive()
       loader.done()
     }).catch((error: unknown) => {
@@ -241,6 +262,8 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
     addEventListener('pointerup', release)
     addEventListener('pointercancel', release)
     addEventListener('touchstart', hold, { passive: false })
+    addEventListener('touchmove', swipe, { passive: true })
+    addEventListener('touchend', stir.lift)
     return () => {
       stopped = true
       cancelAnimationFrame(frame)
@@ -254,6 +277,8 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
       removeEventListener('pointerup', release)
       removeEventListener('pointercancel', release)
       removeEventListener('touchstart', hold)
+      removeEventListener('touchmove', swipe)
+      removeEventListener('touchend', stir.lift)
       canvas.removeEventListener('webglcontextlost', lost)
       document.body.style.cursor = ''
       delete document.body.dataset.putar
@@ -261,6 +286,7 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
         world.frame(time, 0, input())
         standIn.leave(copyOf(canvas))
       }
+      titles.air(false)
       world?.dispose()
       canvas.remove()
     }

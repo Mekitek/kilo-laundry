@@ -12,7 +12,7 @@ export function Services({ mode }: { mode: Mode }) {
     <section id="layanan" className="adegan" style={{ '--panjang': 1.2 + steps.length * 0.75 }} aria-labelledby="layanan-judul">
       <div className="panggung bawah-laut">
         {mode === 'light' && <Still name="layanan" />}
-        <h2 id="layanan-judul" tabIndex={-1} {...stand(SPOTS.layanan)}>Cara pesan</h2>
+        <h2 id="layanan-judul" tabIndex={-1} data-air="" {...stand(SPOTS.layanan)}>Cara pesan</h2>
         <ol className="langkah-pesan">
           {steps.map(({ title, text, sign }, i) => (
             <li key={title} className="rambu kaca" {...stand(stepSpot(i, steps.length))}>

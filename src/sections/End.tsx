@@ -25,7 +25,7 @@ export function End({ mode }: { mode: Mode }) {
       <div className="panggung">
         {mode === 'light' && <Still name="selesai" />}
         <p className="cap-tempat"><span ref={stamp} key={mode} className="cap">Bersih</span></p>
-        <div className="kepala hanya-meja" {...stand(SPOTS.selesai)}><h2 className="judul-akhir">{TITLE}</h2></div>
+        <div className="kepala hanya-meja" {...stand(SPOTS.selesai)}><h2 className="judul-akhir" data-air="">{TITLE}</h2></div>
         <Sheet side="kiri" className="penutup kaca" {...stand(SPOTS.selesai)}>
           <h2 className="judul-akhir hanya-hp">{TITLE}</h2>
           <ul className="rating">
