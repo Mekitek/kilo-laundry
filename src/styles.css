@@ -65,7 +65,8 @@ h2.tajuk { font-weight: 400; }
 .ikon { flex: none; width: 20px; height: 20px; }
 
 /* ---------- scenes: the page scrolls, the words stand still ---------- */
-.adegan { position: relative; height: calc(var(--panjang) * 100lvh); }
+/* pan-y: a finger that slides sideways stays with the 3D and can turn the shirt in its bubble. */
+.adegan { position: relative; height: calc(var(--panjang) * 100lvh); touch-action: pan-y pinch-zoom; }
 .panggung { position: fixed; inset: 0 0 auto; display: flex; flex-direction: column; height: 100lvh; overflow: clip; pointer-events: none; }
 .kepala { position: relative; padding: calc(26 * var(--s)) var(--tepi) 0; }
 

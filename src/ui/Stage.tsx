@@ -27,7 +27,7 @@ import { createWords } from './words.ts'
 
 /** Phones get lighter shapes: less to load and less to draw. */
 const MODELS: Record<Level, string> = { full: 'models.kl', phone: 'models-hp.kl' }
-const TOUCHABLE = 'a, button, input, select, label, summary, dialog, .lembar, .rambu, .menu'
+const TOUCHABLE = 'a, button, input, select, label, summary, dialog, .lembar, .rambu, .menu, .kaki'
 const PIXELS_PER_KILO = 20
 type Load = typeof import('../world/world.ts')
 type Shapes = Awaited<ReturnType<Load['loadShapes']>>
@@ -102,6 +102,7 @@ export function Stage({ onStop }: { onStop: () => void }) {
     let drag: { id: number; x: number; y: number; raw: number } | null = null
     /** A finger that lies on the bubble. */
     let finger: { id: number; at: readonly [number, number] } | null = null
+    let mouse: { clientX: number; clientY: number } | null = null, seen = -1
     let push = false, lost = false, place: ReturnType<World['info']>['place'] = 'sea'
     /** The world stopped or did not start: build it again, until there is no more hope. */
     const again = (giveUp: () => void) => {
@@ -186,7 +187,12 @@ export function Stage({ onStop }: { onStop: () => void }) {
           // Its picture is 200 wide. The words are never smaller than 12 real pixels.
           style.setProperty('--huruf', `${Math.max(7.6, 2400 / wide).toFixed(1)}px`)
         }
-        if (world.landed()) playDrop('tutup', undefined, 0.6)
+      }
+      // Asked in every scene: a visitor who left during a burst must not hear its stamp when coming back.
+      if (world.landed() && p > 6) playDrop('tutup', undefined, 0.6)
+      if (p !== seen) {
+        seen = p
+        point()
       }
       const says = document.hidden ? null : guard(real)
       if (level === 'full' && (says === 'least' || (says === 'softer' && sharpness.lowest))) setLevel('phone')
@@ -197,6 +203,11 @@ export function Stage({ onStop }: { onStop: () => void }) {
       }
     }
 
+    /** The look of the mouse. Also while the page scrolls under a mouse at rest. */
+    const point = () => {
+      const look = !push || !mouse || !world ? '' : onKnob(mouse) ? 'grab' : world.bubbleAt(...at(mouse)) ? 'pointer' : ''
+      if (look !== document.body.style.cursor) document.body.style.cursor = look
+    }
     const down = (e: PointerEvent) => {
       hangs.tap(e.target, e.clientX)
       if (!world || !onStage(e.target)) return
@@ -215,8 +226,7 @@ export function Stage({ onStop }: { onStop: () => void }) {
       if (!button && !onStage(e.target)) return
       const what = button ? world.pop() : world.pop(...at(e))
       if (what === 'pop') delete document.querySelector<HTMLElement>('.gelembung')?.dataset.ajak
-      // The button has its own sound.
-      if (what && !button) playDrop(what === 'pop' ? 'buka' : 'tombol', undefined, what === 'pop' ? 1.25 : 1.5)
+      if (what) playDrop(what === 'pop' ? 'buka' : 'tombol', undefined, what === 'pop' ? 1.25 : 1.5)
     }
     const move = (e: PointerEvent) => {
       if (!world) return
@@ -238,10 +248,12 @@ export function Stage({ onStop }: { onStop: () => void }) {
       lean.x = x
       lean.y = y
       push = onStage(e.target)
-      document.body.style.cursor = !push ? '' : onKnob(e) ? 'grab' : world.bubbleAt(x, y) ? 'pointer' : ''
+      mouse = { clientX: e.clientX, clientY: e.clientY }
+      point()
     }
     const leave = () => {
       push = false
+      point()
       stir.lift()
     }
     // A finger that scrolls stirs the words on its way.

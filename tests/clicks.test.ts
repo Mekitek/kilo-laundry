@@ -25,6 +25,9 @@ test('what a button says about itself counts first', () => {
 test('a button that cannot be used stays silent', () => {
   assert.equal(clickFor(thing(['[aria-disabled="true"]'])), null)
 })
+test('a button that makes its own sound gets no second one', () => {
+  assert.equal(clickFor(thing([], { bunyi: 'sendiri' })), null)
+})
 test('plus sounds a little higher than minus, others almost the same each time', () => {
   assert.ok(pitchFor('tambah', 0.5) > 1.05)
   assert.ok(pitchFor('kurang', 0.5) < 0.95)

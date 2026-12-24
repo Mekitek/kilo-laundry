@@ -14,7 +14,7 @@ export function End() {
       <div className="panggung">
         <p className="sr-only">Kaus di dalam gelembung: bersih, wangi, rapi.</p>
         {/* For the keyboard. Mouse and finger touch the bubble itself, see src/ui/Stage.tsx, which also says where it is. */}
-        <button type="button" className="gelembung" data-bunyi="buka" data-ajak="" {...stand(SPOTS.gelembung)}>
+        <button type="button" className="gelembung" data-bunyi="sendiri" data-ajak="" {...stand(SPOTS.gelembung)}>
           <svg viewBox="0 0 200 200"><path id="lengkung-gelembung" d="M19 100a81 81 0 0 0 162 0" fill="none" /><text textAnchor="middle"><textPath href="#lengkung-gelembung" startOffset="50%">Pecahkan gelembungnya</textPath></text></svg>
         </button>
         <div className="kepala hanya-meja" {...stand(SPOTS.selesai)}><h2 tabIndex={-1} className="judul-akhir" data-air="">{TITLE}</h2></div>

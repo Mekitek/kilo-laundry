@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { knobLive, progressAt, scrollAt, spotAt } from '../src/trip/progress.ts'
 import { readVisit } from '../src/state/visit.ts'
-import { stampAt } from '../src/trip/stamp.ts'
+import { stampAt, stamped } from '../src/trip/stamp.ts'
+import { SPOTS } from '../src/trip/spots.ts'
 
 const heights = [1000, 1500, 1500, 1200, 2000, 1800, 1000]
 const tops = heights.map((_, i) => heights.slice(0, i).reduce((a, b) => a + b, 0))
@@ -53,4 +54,9 @@ test('stamp is not there early, lands flat and stays', () => {
   assert.equal(stampAt(0).opacity, 0)
   assert.deepEqual(stampAt(1), { scale: 1, opacity: 1 })
   assert.ok(stampAt(0.3).scale > 1)
+})
+test('the bubble bursts only when the first word is on the shirt, and always once its button is there', () => {
+  for (let p = 0; p <= 1; p += 0.01) if (stamped(p)) assert.equal(stampAt(p).opacity, 1, String(p))
+  assert.equal(stamped(0.2), false)
+  assert.equal(stamped(SPOTS.gelembung[0] - 6), true)
 })

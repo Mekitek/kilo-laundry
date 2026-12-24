@@ -6,9 +6,9 @@ export type Click = (typeof CLICKS)[number]
 /** Sound is on from the first visit. Only a visitor who turned it off keeps it off. */
 export const startsOn = (saved: string | null) => saved !== 'tidak'
 
-/** data-bunyi on the button says it, else its looks do. null: it cannot be used now, so it stays silent. */
+/** data-bunyi on the button says it, else its looks do. null: it cannot be used now, or it makes its own sound ("sendiri"). */
 export function clickFor(button: Pick<HTMLElement, 'matches' | 'dataset'>): Click | null {
-  if (button.matches('[aria-disabled="true"]')) return null
+  if (button.matches('[aria-disabled="true"]') || button.dataset.bunyi === 'sendiri') return null
   const own = CLICKS.find((name) => name === button.dataset.bunyi)
   return own ?? (button.matches('.t-kuning') ? 'utama' : button.matches('.menu a, .menu button') ? 'menu' : 'tombol')
 }
