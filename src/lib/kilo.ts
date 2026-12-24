@@ -16,3 +16,6 @@ export function toKilo(n: number, min = MIN_KILO): number {
 }
 
 export const formatKilo = (n: number) => String(n).replace('.', ',')
+
+/** Somebody asked for more than the control can show, and it still stands at the most. */
+export const overMax = (asked: number | null, kilo: number) => asked !== null && asked > MAX_KILO && kilo === MAX_KILO

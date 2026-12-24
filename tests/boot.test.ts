@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { test } from 'node:test'
 import vm from 'node:vm'
+import { openApp } from '../src/loader/open.ts'
 import { startLevel } from '../src/lib/level.ts'
 import { decideMode } from '../src/state/decideMode.ts'
 
@@ -61,4 +62,11 @@ test('start script: the app waits until the door is on the screen, also when a p
     assert.equal(on, true)
   }
   assert.equal(boot({ ...all[0], saved: 'light' }).outside.pintu, undefined)
+})
+test('openApp: says so when a part of the app does not arrive, and passes the error on', async () => {
+  const page = { dataset: {} as Record<string, string | undefined> }
+  await openApp(async () => 'there', page)
+  assert.equal('muat' in page.dataset, false)
+  await assert.rejects(openApp(() => Promise.reject(new Error('lost')), page), /lost/)
+  assert.equal(page.dataset.muat, 'gagal')
 })
