@@ -23,6 +23,9 @@ Tujuannya sederhana: calon pelanggan cepat paham layanannya, tahu cabang mana ya
 - **Cari cabang terdekat.** Jarak dihitung di perangkat pengunjung. Lokasi tidak dikirim ke mana pun.
 - **Pemilih cabang.** Halaman menyarankan cabang yang buka atau yang terdekat. Nama cabang selalu terlihat sebelum WhatsApp dibuka, dan pesan baru terkirim kalau pengunjung menekan kirim.
 - **Versi ringan.** Isi dan fitur sama, dengan gambar diam dari dunia 3D yang sama. Dipakai otomatis kalau perangkat tidak mendukung WebGL2, terlalu lambat, menghemat data, atau meminta gerakan dikurangi. Bisa diganti di bagian atas dan di kaki halaman.
+- **Tombol Kembali yang ikut bercerita.** Memilih menu membuat air naik menutup adegan lama. Tombol Kembali di browser membuat air turun lagi, dan pengunjung kembali ke titik yang sama persis dengan kilo yang sama.
+- **Judul dari air.** Nama dan judul besar bisa diaduk dengan mouse atau jari. Hurufnya membengkok dan bening sebentar, lalu pulih. Untuk pembaca layar judulnya tetap teks biasa.
+- **Kartu cabang di tali jemuran.** Kartunya dijepit di tali antara dua pelampung dan berayun pelan. Tombolnya terisi air saat disentuh.
 - **Suara laut.** Ombak di permukaan, putaran air di dalam tabung, gelembung di bawah laut. Ikut posisi halaman dan dibuat langsung di browser. Tombol berbunyi seperti tetes air. Suara menyala sejak kunjungan pertama; kebanyakan browser baru mengizinkannya setelah sentuhan, klik, atau tombol keyboard pertama. Tombol Suara mematikannya, juga untuk kunjungan berikutnya.
 - **Layar muat yang jujur.** Jendela ponsel menjadi pintu mesin cuci yang terisi air sesuai berkas yang sudah datang, lalu pengunjung menyelam lewat pintu itu.
 - **Bisa dipakai dengan keyboard** dan pembaca layar. Semua teks adalah HTML biasa, bukan gambar. Tanpa JavaScript, harga, jam buka, dan nomor WhatsApp tetap terbaca.

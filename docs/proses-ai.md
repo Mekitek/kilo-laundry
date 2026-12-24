@@ -110,6 +110,16 @@ Tesnya ditulis dulu dan dibiarkan gagal, baru kodenya: cincin tidak pernah terpo
 
 Dua agen pemeriksa membaca kode barunya dan menemukan yang terlewat. Cipratan dan cekungan muncul sampai 200 piksel dari mouse, karena tinggi air diukur di satu titik yang jauh. Halaman juga tetap di kecepatan setengah setelah komputer sibuk sebentar. Setiap temuan dibuatkan tes yang gagal dulu, baru diperbaiki.
 
+## Judul dari air, tali jemuran, dan tombol Kembali
+
+Tim mengirim rekaman sebuah situs pemenang penghargaan dan meminta AI menganalisisnya, lalu bertanya apa yang sebaiknya ditambahkan. AI mencatat apa yang membuat situs itu terasa hidup dan mengajukan pilihan yang cocok dengan cerita laundry. Tim memilih empat, dan menolak dua: gelembung yang menghindari mouse dan jejak sabun.
+
+- **Tombol Kembali.** Dulu halaman ini satu gulungan panjang, jadi tombol Kembali langsung keluar dari situs. Sekarang setiap pilihan menu menjadi satu langkah di riwayat browser. Air naik saat maju dan turun saat kembali.
+- **Judul dari air.** Judul digambar ke dalam dunia 3D, tepat di atas teks aslinya, supaya bisa dibengkokkan. Di layar yang gambar 3D-nya lebih kasar dari hurufnya, teks asli yang tampil dan gambarnya hanya dipakai saat diaduk, jadi judul yang diam selalu tajam.
+- **Kartu di tali.** Kartu, kaca, tali, dan jepitnya mengikuti satu hitungan ayunan, jadi tepi kacanya tidak pernah terlepas dari tulisannya. Percobaan pertama melewatkan tali di depan judul pada ponsel miring dan di depan angka pelampung pada tablet. Arah tali sekarang dihitung dari bentuk layar dan punya tes.
+- **Tulisan datang terlalu cepat.** Judul adegan baru sudah terlihat sebelum airnya lewat. Sekarang tulisannya menunggu air.
+- **Kecepatan.** Diukur bergantian dengan versi sebelumnya di GTX 750 Ti: 100 gambar per detik di 1035 x 940 dan 50 di 1920 x 1080, sama seperti sebelumnya, juga saat judul diaduk dan kartu berayun.
+
 ## Yang salah dan cara memperbaikinya
 
 - **Lisensi huruf.** AI awalnya mencatat DT Strait Sans sebagai huruf berlisensi terbuka. Saat diperiksa ulang ke situs pembuatnya sebelum rilis, ternyata lisensinya komersial. Huruf itu dihapus dari kode dan dari riwayat Git, dan tidak pernah dipublikasikan.
