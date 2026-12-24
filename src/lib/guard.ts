@@ -54,15 +54,17 @@ export function createGuard(canSharpen: () => boolean = () => false) {
   }
 }
 
+/** Most dots per CSS pixel on a phone, and what is left of them after the world died there (src/lib/restart.ts). */
+const PHONE_DOTS = [2.25, 1.5, 1.1]
 /** Drawn dots per CSS pixel, and the longest time in milliseconds one picture may take at the least of them. */
 export type Limits = { most: number; least: number; worst: number }
 /**
  * On a computer the picture is as fine as the screen, or the effects get lighter: a stretched picture shows big pixels there.
  * On phones the dots are tiny, 1.5 already looks sharp. An old computer with the lighter pictures gets more dots instead.
  */
-export const sharpLimits = (level: Level, dpr: number): Limits => level === 'full'
+export const sharpLimits = (level: Level, dpr: number, light = 0): Limits => level === 'full'
   ? { most: Math.min(dpr, 2), least: Math.min(dpr, 1.25), worst: 32 }
-  : { most: Math.min(Math.max(dpr, 1.5), 2.25), least: Math.max(1, Math.min(dpr, 1.2)), worst: 70 }
+  : { most: Math.min(Math.max(dpr, 1.5), PHONE_DOTS[light]), least: Math.min(PHONE_DOTS[light], Math.max(1, Math.min(dpr, 1.2))), worst: 70 }
 
 /** One step: about a third less to draw. */
 const SOFTER = 0.82
@@ -93,6 +95,11 @@ export function createSharpness(start: number, { most, least }: Limits) {
   }
 }
 
+/** What a picture costs at `most` dots per CSS pixel, measured at fewer. */
+export function scaled({ full, half }: { full: number; half: number }, at: number, most: number) {
+  const pixels = (full - half) / 0.75, rest = full - pixels, more = pixels * (most / at) ** 2
+  return { full: rest + more, half: rest + more / 4 }
+}
 const PICTURE = 14
 /**
  * How sharp to start. full and half = milliseconds for one picture at the most allowed sharpness and at half of it.

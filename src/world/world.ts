@@ -58,8 +58,8 @@ const RESTS = 18
 const SAMPLE: Lens[] = [[10, 200, 340, 380, 24, 1], [10, 600, 340, 60, 30, 0], [28, 520, 300, 48, 24, 0]].map(([x, y, w, h, round, soft]) => ({ x, y, w, h, round, rim: 22, bend: 30, soft, alpha: 1 }))
 
 /** Builds the world in small steps. onPart hears 0 to 1, stopped() ends the work early. */
-export async function createWorld(canvas: HTMLCanvasElement, shapes: Shapes, level: Level, aspect: number, onPart: (part: number) => void, stopped: () => boolean, calm = false) {
-  const engine = createEngine(canvas, level)
+export async function createWorld(canvas: HTMLCanvasElement, shapes: Shapes, level: Level, aspect: number, onPart: (part: number) => void, stopped: () => boolean, calm = false, light = 0) {
+  const engine = createEngine(canvas, level, light)
   let rests = 0
   const rest: Rest = async () => {
     onPart(Math.min(1, ++rests / RESTS))
@@ -274,7 +274,7 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
       }
       stillWater()
     },
-    /** Milliseconds for one picture, now and at half the sharpness. Needs resize() first. Reading a pixel back waits until the picture is really done. */
+    /** Milliseconds for one picture, now and at half the sharpness. Needs resize() first, and again after it. Reading a pixel back waits until the picture is really done. */
     pace(input: Input) {
       const gl = renderer.getContext(), pixel = new Uint8Array(4), [w, h, sharp, free] = sized!
       const time = () => {
@@ -289,9 +289,7 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
       }
       const full = time()
       world.resize(w, h, sharp / 2, free)
-      const half = time()
-      world.resize(w, h, sharp, free)
-      return { full, half }
+      return { full, half: time() }
     },
     info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, place }),
     scenes,

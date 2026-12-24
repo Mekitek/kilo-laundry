@@ -2,13 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { SHOPS } from '../data/shops.ts'
 import { file } from '../lib/file.ts'
 import { createFlood } from '../lib/flood.ts'
-import { createGuard, createSharpness, sharpFor, sharpLimits } from '../lib/guard.ts'
+import { createGuard, createSharpness, scaled, sharpFor, sharpLimits } from '../lib/guard.ts'
 import { shopStatus } from '../lib/hours.ts'
 import { formatKilo, toKilo } from '../lib/kilo.ts'
 import { knobTurn } from '../lib/knob.ts'
 import { startLevel } from '../lib/level.ts'
 import { createPacer, flow, handFlow, skipFrame } from '../lib/pace.ts'
-import { createRestarts } from '../lib/restart.ts'
+import { createRestarts, LIGHT_KEY, MOST_LIGHT, readLight, type Blow } from '../lib/restart.ts'
 import { theLoader } from '../loader/loader.ts'
 import { estimate, formatRupiah } from '../lib/price.ts'
 import { followSea, playDrop } from '../sound/sound.ts'
@@ -29,6 +29,24 @@ import { createWords } from './words.ts'
 const MODELS: Record<Level, string> = { full: 'models.kl', phone: 'models-hp.kl' }
 const TOUCHABLE = 'a, button, input, select, label, summary, dialog, .lembar, .rambu, .menu, .kaki'
 const PIXELS_PER_KILO = 20
+/** Phones find out how sharp they can be at this many dots, not at the most: a chip with little memory would stop right there. */
+const TRY_AT = 1.5
+/** What went wrong in this visit, for the card (NoSea.tsx). */
+const story: string[] = []
+function keptLight() {
+  try {
+    return readLight(sessionStorage.getItem(LIGHT_KEY))
+  } catch {
+    return 0
+  }
+}
+function keepLight(light: number) {
+  try {
+    sessionStorage.setItem(LIGHT_KEY, String(light))
+  } catch {
+    // No storage: a page that is loaded again starts as planned.
+  }
+}
 type Load = typeof import('../world/world.ts')
 type Shapes = Awaited<ReturnType<Load['loadShapes']>>
 /** Kept: a world that is built again does not load everything again. */
@@ -68,14 +86,16 @@ function copyOf(canvas: HTMLCanvasElement) {
 }
 
 /** After a stop the graphics chip needs a moment, and a page in the background gets none at all. */
-async function whenReady(attempt: number) {
-  if (!attempt) return
-  if (document.hidden) await new Promise((done) => document.addEventListener('visibilitychange', done, { once: true }))
-  await new Promise((done) => setTimeout(done, Math.min(1500, 400 * attempt)))
+async function whenReady(wait: number) {
+  if (!wait) return
+  do {
+    if (document.hidden) await new Promise((done) => document.addEventListener('visibilitychange', done, { once: true }))
+    await new Promise((done) => setTimeout(done, wait))
+  } while (document.hidden)
 }
 
-/** onStop: this device cannot show the 3D world. */
-export function Stage({ onStop }: { onStop: () => void }) {
+/** onStop: this device cannot show the 3D world, at least not now. */
+export function Stage({ onStop }: { onStop: (why: string) => void }) {
   const holder = useRef<HTMLDivElement>(null)
   const [standIn] = useState(createStandIn)
   const order = useOrder()
@@ -83,8 +103,8 @@ export function Stage({ onStop }: { onStop: () => void }) {
   useEffect(() => {
     latest.current = { order, onStop }
   })
-  const [restarts] = useState(createRestarts), [attempt, setAttempt] = useState(0)
-  const [level, setLevel] = useState(() => startLevel({ coarse: matchMedia('(pointer: coarse)').matches, width: innerWidth, cores: navigator.hardwareConcurrency }))
+  const [restarts] = useState(createRestarts), [attempt, setAttempt] = useState({ wait: 0 }), [light, setLight] = useState(keptLight)
+  const [level, setLevel] = useState(() => light ? 'phone' : startLevel({ coarse: matchMedia('(pointer: coarse)').matches, width: innerWidth, cores: navigator.hardwareConcurrency }))
   const [tall, setTall] = useState(() => innerWidth / innerHeight < 0.85)
 
   useEffect(() => {
@@ -92,10 +112,10 @@ export function Stage({ onStop }: { onStop: () => void }) {
     const canvas = document.createElement('canvas')
     canvas.className = 'kanvas'
     canvas.setAttribute('aria-hidden', 'true')
-    const limits = sharpLimits(level, devicePixelRatio), guard = createGuard(() => sharpness.room), calm = matchMedia('(prefers-reduced-motion: reduce)').matches, pacer = createPacer()
+    const limits = sharpLimits(level, devicePixelRatio, light), guard = createGuard(() => sharpness.room), calm = matchMedia('(prefers-reduced-motion: reduce)').matches, pacer = createPacer()
     // A new size empties the canvas, so it is set right before the next picture is drawn, never after one.
     let world: World | null = null, stopped = false, frame = 0, newSize = false
-    let sharpness = createSharpness(limits.most, limits)
+    let sharpness = createSharpness(level === 'phone' ? Math.min(TRY_AT, limits.most) : limits.most, limits)
     let time = 4, last = 0, p = tripProgress(), kilo = latest.current.order.kilo, width = 0, height = 0
     const lean = { x: 0, y: 0 }, hangs = createHangs(calm), lenses = createLenses(hangs.hungOf)
     const flood = createFlood(), titles = createWords(), stir = createStir(), ties = createTies()
@@ -103,14 +123,22 @@ export function Stage({ onStop }: { onStop: () => void }) {
     /** A finger that lies on the bubble. */
     let finger: { id: number; at: readonly [number, number] } | null = null
     let mouse: { clientX: number; clientY: number } | null = null, seen = -1
-    let push = false, lost = false, place: ReturnType<World['info']>['place'] = 'sea'
+    let push = false, lost = false, failed = false, place: ReturnType<World['info']>['place'] = 'sea'
     /** The world stopped or did not start: build it again, until there is no more hope. */
-    const again = (giveUp: () => void) => {
-      if (stopped) return
-      const how = restarts(performance.now())
-      if (how === 'stop') return giveUp()
-      if (how === 'lighter') setLevel('phone')
-      setAttempt((n) => n + 1)
+    const again = (blow: Blow, what: string, giveUp: () => void) => {
+      // One world fails once, also when it says so twice.
+      if (stopped || failed) return
+      failed = true
+      const line = `${blow} ${light}: ${what}`
+      if (story.at(-1) !== line) story.push(line)
+      const { wait, lighter, stop } = restarts(blow, Date.now())
+      if (lighter && light < MOST_LIGHT) {
+        keepLight(light + 1)
+        setLight(light + 1)
+      }
+      if (lighter) setLevel('phone')
+      if (stop) return giveUp()
+      setAttempt({ wait })
     }
 
     let wind = 0
@@ -269,10 +297,12 @@ export function Stage({ onStop }: { onStop: () => void }) {
       const finger = e.touches[0]
       if (e.touches.length === 1 && onStage(e.target) && onKnob(finger)) e.preventDefault()
     }
-    const stop = () => {
+    const stop = (error?: unknown) => {
       lost = true
-      again(() => latest.current.onStop())
+      const refused = error instanceof Error && error.name === 'Refused'
+      again(document.hidden ? 'away' : refused ? 'refused' : canvas.dataset.siap ? 'run' : 'start', error instanceof Error ? error.message : 'context lost', () => latest.current.onStop(story.slice(-6).join(' | ').slice(0, 400)))
     }
+    const gone = () => stop()
 
     const loader = theLoader()
     if (standIn.empty()) loader.show()
@@ -287,16 +317,16 @@ export function Stage({ onStop }: { onStop: () => void }) {
       // No pictures are drawn in a hidden tab.
       setTimeout(flood.skip, 400)
     }))
-    const ready = whenReady(attempt).then(() => load(level)).catch((error: unknown) => {
+    const ready = whenReady(attempt.wait).then(() => load(level)).catch((error: unknown) => {
       console.warn('a file of the 3D world did not arrive', error)
-      again(loader.fail)
+      again('refused', String(error), loader.fail)
     })
     ready.then(async (loaded) => {
       if (!loaded || stopped) return
       const [code, shapes] = loaded
       box.prepend(canvas)
-      canvas.addEventListener('webglcontextlost', stop)
-      const made = await code.createWorld(canvas, shapes, level, innerWidth / innerHeight, (part) => theLoader().part(0.5 + part * 0.45), () => stopped, calm)
+      canvas.addEventListener('webglcontextlost', gone)
+      const made = await code.createWorld(canvas, shapes, level, innerWidth / innerHeight, (part) => theLoader().part(0.5 + part * 0.45), () => stopped, calm, light)
       world = made
       if (import.meta.env.DEV) Object.assign(window, { world })
       measure()
@@ -304,13 +334,11 @@ export function Stage({ onStop }: { onStop: () => void }) {
       await made.warm(input())
       if (stopped) return
       // Chosen before anybody sees the scene, so the picture does not get softer in front of the visitor.
-      const fits = sharpFor(made.pace(input()), limits)
+      const fits = light === MOST_LIGHT ? limits.least : sharpFor(scaled(made.pace(input()), sharpness.now, limits.most), limits)
       if (!fits && level === 'full') return setLevel('phone')
-      if (!fits || fits < limits.most) {
-        sharpness = createSharpness(fits ?? limits.least, limits)
-        if (!fits) sharpness.rescue()
-        measure()
-      }
+      sharpness = createSharpness(fits ?? limits.least, limits)
+      if (!fits) sharpness.rescue()
+      measure()
       p = tripProgress()
       frame = requestAnimationFrame(draw)
       made.frame(time, 0.016, input())
@@ -321,7 +349,7 @@ export function Stage({ onStop }: { onStop: () => void }) {
     }).catch((error: unknown) => {
       if (stopped) return
       console.warn('3D could not start', error)
-      stop()
+      stop(error)
     })
 
     const sizes = new ResizeObserver(() => void (newSize = true))
@@ -354,7 +382,7 @@ export function Stage({ onStop }: { onStop: () => void }) {
       removeEventListener('touchstart', hold)
       removeEventListener('touchmove', swipe)
       removeEventListener('touchend', stir.lift)
-      canvas.removeEventListener('webglcontextlost', stop)
+      canvas.removeEventListener('webglcontextlost', gone)
       document.body.style.cursor = ''
       delete document.body.dataset.putar
       if (world && canvas.dataset.siap && !lost) {
@@ -368,7 +396,7 @@ export function Stage({ onStop }: { onStop: () => void }) {
       world?.dispose()
       canvas.remove()
     }
-  }, [level, tall, attempt, standIn, restarts])
+  }, [level, light, tall, attempt, standIn, restarts])
 
   return (
     <>

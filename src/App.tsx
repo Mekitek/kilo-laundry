@@ -5,8 +5,8 @@ import { End } from './sections/End.tsx'
 import { Hero } from './sections/Hero.tsx'
 import { Services } from './sections/Services.tsx'
 import { Shops } from './sections/Shops.tsx'
+import { WAITS } from './lib/restart.ts'
 import { theLoader } from './loader/loader.ts'
-import { hasWebgl2 } from './lib/webgl.ts'
 import { jumpTo, startTrip } from './trip/trip.ts'
 import { Footer } from './ui/Footer.tsx'
 import { Menu } from './ui/Menu.tsx'
@@ -17,7 +17,7 @@ import { Stage } from './ui/Stage.tsx'
 import { Roll } from './ui/Roll.tsx'
 import { fillOnTap } from './ui/fill.ts'
 
-function Page({ onStop }: { onStop: () => void }) {
+function Page({ onStop }: { onStop: (why: string) => void }) {
   useEffect(() => startTrip(), [])
   useEffect(fillOnTap, [])
   return (
@@ -44,9 +44,15 @@ function Page({ onStop }: { onStop: () => void }) {
 }
 
 export default function App() {
-  const [works, setWorks] = useState(hasWebgl2)
+  // Not asked here if the browser gives graphics: it can say no for a moment and yes a second later. The stage asks with patience.
+  const ever = 'WebGL2RenderingContext' in window
+  const [why, setWhy] = useState(ever ? null : 'WebGL 2'), [cards, setCards] = useState(0)
   useLayoutEffect(() => {
-    if (!works) theLoader().hide()
-  }, [works])
-  return works ? <Page onStop={() => setWorks(false)} /> : <NoSea />
+    if (why !== null) theLoader().hide()
+  }, [why])
+  if (why !== null) return <NoSea why={why} waits={ever ? WAITS.slice(cards - 1) : []} onSea={() => setWhy(null)} />
+  return <Page onStop={(reason) => {
+    setCards((n) => n + 1)
+    setWhy(reason)
+  }} />
 }

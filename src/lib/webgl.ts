@@ -1,4 +1,4 @@
-/** Can this browser draw the 3D world? */
+/** Does this browser give graphics right now? */
 export function hasWebgl2() {
   try {
     const gl = document.createElement('canvas').getContext('webgl2')

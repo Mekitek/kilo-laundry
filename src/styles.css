@@ -393,6 +393,7 @@ h2.tajuk { font-weight: 400; }
 .tanpa-laut .kaca > .tombol { width: max-content; margin: 16px 0; }
 .tanpa-laut ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px 28px; margin: 18px 0 0; padding: 18px 0 0; border-top: 1px solid var(--garis); list-style: none; }
 .tanpa-laut h2 { font: 400 calc(24 * var(--s)) / 1.1 var(--judul); }
+.tanpa-laut .sebab { margin-top: 18px; font-size: 11px; line-height: 1.4; opacity: 0.62; overflow-wrap: anywhere; }
 .tanpa-laut li .tombol { width: 100%; margin-top: 14px; }
 
 /* ---------- what opens over the page: a larger piece of the same glass ---------- */

@@ -24,8 +24,31 @@ if (THREE.ShaderChunk.tonemapping_pars_fragment.includes(HOOK)) {
   THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace(HOOK, `${GRADE_GLSL}\nvec3 CustomToneMapping( vec3 color ) { return grade( color ); }`)
 }
 
-export function createEngine(canvas: HTMLCanvasElement, level: Level): Engine {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: level === 'phone', powerPreference: 'high-performance', stencil: false, preserveDrawingBuffer: false })
+/** The browser gives no graphics right now. That says nothing about the world. */
+export class Refused extends Error {
+  override name = 'Refused'
+}
+function ask(canvas: HTMLCanvasElement, antialias: boolean) {
+  let why = ''
+  const hear = (event: Event) => void (why = (event as WebGLContextEvent).statusMessage)
+  canvas.addEventListener('webglcontextcreationerror', hear)
+  const context = canvas.getContext('webgl2', { antialias, powerPreference: 'high-performance', stencil: false })
+  canvas.removeEventListener('webglcontextcreationerror', hear)
+  if (!context || context.isContextLost()) throw new Refused(why || 'no context')
+  return context
+}
+
+/** light: how much lighter than planned (src/lib/restart.ts). At 2 there are no smooth edges, they need the most memory. */
+export function createEngine(canvas: HTMLCanvasElement, level: Level, light = 0): Engine {
+  const antialias = level === 'phone' && light < 2, context = ask(canvas, antialias)
+  try {
+    return build(new THREE.WebGLRenderer({ canvas, context, antialias }), level)
+  } catch (error) {
+    context.getExtension('WEBGL_lose_context')?.loseContext()
+    throw error
+  }
+}
+function build(renderer: THREE.WebGLRenderer, level: Level): Engine {
   renderer.debug.checkShaderErrors = import.meta.env.DEV
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = level === 'full' ? THREE.VSMShadowMap : THREE.PCFShadowMap
