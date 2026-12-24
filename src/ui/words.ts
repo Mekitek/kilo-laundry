@@ -72,7 +72,7 @@ export function createWords() {
     make(sharp: number): WordPicture[] | null {
       const elements = all(), key = [sharp, ...elements.map((e) => {
         const { left, top, width, height } = e.getBoundingClientRect(), [mx, my] = moved(getComputedStyle(e.closest<HTMLElement>('[data-hadir]')!))
-        return [left - mx, top - my, width, height, ...[...e.querySelectorAll('img')].map((img) => img.complete)].join()
+        return [e.textContent, left - mx, top - my, width, height, ...[...e.querySelectorAll('img')].map((img) => img.complete)].join()
       })].join('|')
       if (key === made) return null
       made = key
@@ -85,6 +85,16 @@ export function createWords() {
         if (title) titles.push(title)
       }
       return titles.map(({ picture }) => picture)
+    },
+    /** Tells when a title has other words, because the browser translates the page, or when the logo comes late. */
+    watch(changed: () => void) {
+      const eye = new MutationObserver(changed), logos = all().flatMap((element) => [...element.querySelectorAll('img')])
+      for (const element of all()) eye.observe(element, { characterData: true, childList: true, subtree: true })
+      for (const logo of logos) logo.addEventListener('load', changed)
+      return () => {
+        eye.disconnect()
+        for (const logo of logos) logo.removeEventListener('load', changed)
+      }
     },
     /** Who writes them: the canvas or the browser. */
     air(canvas: boolean) {

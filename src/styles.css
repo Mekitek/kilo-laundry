@@ -365,7 +365,7 @@ h2.tajuk { font-weight: 400; }
 .rating a::after { content: ''; position: absolute; inset: -14px -8px; }
 .penutup .kecil { margin-bottom: calc(14 * var(--s)); }
 .penutup .t-kuning { flex: 1; gap: 7px; padding-inline: 8px; }
-@media (max-width: 999px) { .penutup .t-garis { flex: none; width: 48px; padding: 0; } .nama-ig { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@media (max-width: 999px) { .penutup .t-garis { flex: none; width: 48px; padding: 0; } .tombol > span.nama-ig { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 @media (min-width: 1000px) {
   .judul-akhir { font-size: min(6.6vw, 12vh); line-height: 1.04; text-box: normal; }
   .penutup { width: calc(456 * var(--s)); min-width: 400px; }

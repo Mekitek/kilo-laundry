@@ -16,7 +16,7 @@ export function readVisit(text: string | null, shops: readonly string[], service
     return {}
   }
   const visit: Partial<Visit> = {}, { place, kilo, shop, service } = stored
-  if (typeof place === 'number' && place >= 0 && place <= 7) visit.place = place
+  if (typeof place === 'number' && place >= 0 && place < 8) visit.place = place
   if (typeof kilo === 'number' && toKilo(kilo) === kilo) visit.kilo = kilo
   if (typeof shop === 'string' && shops.includes(shop)) visit.shop = shop as ShopId
   if (typeof service === 'string' && services.includes(service)) visit.service = service

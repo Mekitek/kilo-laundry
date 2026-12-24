@@ -18,7 +18,7 @@ import { onJump, tripProgress } from '../trip/trip.ts'
 import type { Free, Input, Level, PointName, World } from '../world/world.ts'
 import { createHangs } from './hang.ts'
 import { createLenses } from './lenses.ts'
-import { ropeLine, tieRopes } from '../lib/hang.ts'
+import { gust, ropeLine, tieRopes } from '../lib/hang.ts'
 import { createStir, inCanvas } from '../lib/words.ts'
 import { createStandIn } from './standin.ts'
 import { createWords } from './words.ts'
@@ -161,9 +161,7 @@ export function Stage({ onStop }: { onStop: () => void }) {
       if (!flood.now && !flood.wanted) dry()
       const before = p
       p = Math.abs(goal - p) > 1.2 || flood.now ? goal : p + (goal - p) * (1 - Math.exp(-dt * 9))
-      // Scrolling is a wind for the cards on the rope.
-      const speed = flood.now ? 0 : (p - before) / dt
-      wind += (Math.max(-0.22, Math.min(0.22, -speed * 0.42)) - wind) * (1 - Math.exp(-dt * 7))
+      wind = gust(wind, flood.now ? 0 : p - before, dt)
       hangs.frame(dt, Math.abs(wind) < 0.004 ? 0 : wind)
       kilo += (o.kilo - kilo) * (1 - Math.exp(-dt * 14))
       world.frame(time, dt, input(dt))
@@ -246,6 +244,7 @@ export function Stage({ onStop }: { onStop: () => void }) {
 
     const loader = theLoader()
     if (standIn.empty()) loader.show()
+    const unwatch = titles.watch(() => void (newSize = true))
     const undoSea = followSea(() => world?.heave() ?? null)
     const undoJump = onJump((way) => new Promise((done) => {
       if (!world || !canvas.dataset.siap) return done()
@@ -310,6 +309,7 @@ export function Stage({ onStop }: { onStop: () => void }) {
       dry()
       undoJump()
       undoSea()
+      unwatch()
       sizes.disconnect()
       removeEventListener('pointerdown', down)
       removeEventListener('pointermove', move)
@@ -323,7 +323,9 @@ export function Stage({ onStop }: { onStop: () => void }) {
       document.body.style.cursor = ''
       delete document.body.dataset.putar
       if (world && canvas.dataset.siap && !lost) {
-        world.frame(time, 0, input())
+        // Without words and rope: the page moves on over this picture.
+        const still = input()
+        world.frame(time, 0, { ...still, words: { ...still.words, places: [] }, ropes: [] })
         standIn.leave(copyOf(canvas))
       }
       titles.air(false)

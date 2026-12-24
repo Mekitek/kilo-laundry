@@ -1,7 +1,7 @@
 // The shop cards hang on a rope like laundry.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { MOST_TILT, createSwing, layDown, ropeLine, tieRopes } from '../src/lib/hang.ts'
+import { MOST_TILT, createSwing, gust, layDown, ropeLine, tieRopes } from '../src/lib/hang.ts'
 
 const near = (a: number, b: number, by = 1e-6) => assert.ok(Math.abs(a - b) <= by, `${a} is not ${b}`)
 const run = (swing: ReturnType<typeof createSwing>, seconds: number, fps: number, wind = 0) => {
@@ -61,13 +61,21 @@ test('scrolling is a wind that leans it, and it swings back when the wind stops'
   assert.ok(least < -0.02, `${least}`)
 })
 test('the glass lies exactly where the browser draws the card', () => {
-  // Numbers of the browser for: transform-origin 200px 0, perspective(900px) rotateX(0.3rad) rotateZ(0.05rad), card at 40, 400.
+  // Corners measured in the browser: card of 400 x 300 at 40, 400 with perspective(900px) rotateX(0.3rad) rotateZ(0.05rad) around the middle of its upper edge.
   const turn = { x: 240, y: 400, a: 0.3, s: 0.05 }
+  for (const [x, y, seenX, seenY] of [[40, 400, 40.903, 390.482], [440, 400, 440.408, 409.581], [40, 700, 2.687, 705.773], [440, 700, 445.665, 729.267]]) {
+    const [left, top] = layDown(turn, x, y)
+    near(left, seenX, 0.02)
+    near(top, seenY, 0.02)
+  }
   assert.deepEqual(layDown({ x: 240, y: 400, a: 0, s: 0 }, 60, 500), [60, 500])
-  assert.deepEqual(layDown(turn, 240, 400), [240, 400])
-  // The part nearer to the eye gets larger: it stands further away from the middle.
-  const [low] = layDown(turn, 440, 700), [high] = layDown(turn, 440, 400)
-  assert.ok(low - 240 > high - 240)
+})
+test('two pictures at the very same moment do not break the wind', () => {
+  let wind = gust(0, 0.02, 1 / 60)
+  assert.ok(wind < 0 && wind > -0.22, `${wind}`)
+  for (const moved of [0, 0.1]) assert.equal(gust(wind, moved, 0), wind)
+  for (let i = 0; i < 300; i++) wind = gust(wind, 0, 1 / 60)
+  near(wind, 0, 1e-6)
 })
 test('the rope goes through its pegs and hangs between them', () => {
   const line = ropeLine([[0, 100], [100, 100], [300, 60]], [10, 0], 4)

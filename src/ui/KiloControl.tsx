@@ -4,6 +4,7 @@ import { MAX_KILO, MIN_KILO, STEP_KILO, formatKilo, overMax, parseKilo, toKilo }
 import { termsAt } from '../lib/price.ts'
 import { useOrder } from '../state/order.ts'
 import { Minus, Plus } from './icons.tsx'
+import { Live } from './Live.tsx'
 
 const STEPS = (MAX_KILO - MIN_KILO) / STEP_KILO
 const NUMBERS = [1, 5, 10, 15, 20, 25, 30]
@@ -55,7 +56,7 @@ export function KiloControl({ children }: { children?: React.ReactNode }) {
         <button type="button" className="tombol t-garis bulat" data-nada="tambah" aria-label="Tambah setengah kilo" aria-disabled={kilo >= MAX_KILO} onClick={() => choose(Math.min(MAX_KILO, kilo + STEP_KILO))}><Plus /></button>
       </div>
       <p className="kecil catatan" role="status">
-        {overMax(asked, kilo) ? 'Paling banyak 30 kg. Lebih dari itu, tulis di pesan.' : `${min > MIN_KILO ? `Mulai dari ${formatKilo(min)} kg.` : 'Perkiraan.'} Berat dan harga pasti dihitung di toko.`}
+        <Live>{overMax(asked, kilo) ? 'Paling banyak 30 kg. Lebih dari itu, tulis di pesan.' : `${min > MIN_KILO ? `Mulai dari ${formatKilo(min)} kg.` : 'Perkiraan.'} Berat dan harga pasti dihitung di toko.`}</Live>
       </p>
     </>
   )

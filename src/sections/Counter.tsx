@@ -2,6 +2,7 @@ import { PIECES } from '../data/services.ts'
 import { SHOPS } from '../data/shops.ts'
 import { shopStatus } from '../lib/hours.ts'
 import { formatKilo } from '../lib/kilo.ts'
+import { Live } from '../ui/Live.tsx'
 import { estimate, formatRupiah, termsAt } from '../lib/price.ts'
 import { orderMessage, waLink } from '../lib/whatsapp.ts'
 import { useOrder } from '../state/order.ts'
@@ -23,7 +24,7 @@ export function Counter() {
           <h2 id="harga-judul" tabIndex={-1} className="tajuk">Putar, lihat kilonya.</h2>
           {service && (
             <button type="button" className="tombol t-garis layanan" data-bunyi="buka" aria-haspopup="dialog" onClick={() => setListing('kilo')}>
-              <span className="sr-only">Ganti layanan, sekarang </span><span>{service.name}</span> <b>{formatRupiah(termsAt(service, shopId).pricePerKilo)}/kg</b>
+              <span className="sr-only">Ganti layanan, sekarang </span><Live>{service.name}</Live> <b><Live>{`${formatRupiah(termsAt(service, shopId).pricePerKilo)}/kg`}</Live></b>
             </button>
           )}
           <KiloControl>
@@ -31,7 +32,7 @@ export function Counter() {
               {price ? (
                 <>
                   <p className="tajuk"><CountUp value={price.total} format={formatRupiah} /></p>
-                  {price.billed !== kilo && <p className="kecil">Dihitung {formatKilo(price.billed)} kg</p>}
+                  {price.billed !== kilo && <p className="kecil"><Live>{`Dihitung ${formatKilo(price.billed)} kg`}</Live></p>}
                 </>
               ) : <p className="belum">Harga lewat WhatsApp</p>}
             </div>
@@ -43,12 +44,12 @@ export function Counter() {
               <label key={s.id}>
                 <input type="radio" name="cabang" checked={s.id === shopId} onChange={() => setShop(s.id)} />
                 <span className="tajuk">{s.name}</span>
-                <small>{shopStatus(s, now).open ? 'Buka' : 'Tutup'}{s.id === suggested && ', disarankan'}</small>
+                <small><Live>{`${shopStatus(s, now).open ? 'Buka' : 'Tutup'}${s.id === suggested ? ', disarankan' : ''}`}</Live></small>
               </label>
             ))}
           </fieldset>
           <a className="tombol t-kuning" target="_blank" rel="noopener" href={waLink(shop, orderMessage({ shop, kilo, service }))}>
-            <Chat /><Roll>Pesan {formatKilo(kilo)} kg lewat WhatsApp</Roll>
+            <Chat /><Roll key={kilo}>{`Pesan ${formatKilo(kilo)} kg lewat WhatsApp`}</Roll>
           </a>
         </Sheet>
       </div>

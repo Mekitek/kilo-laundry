@@ -8,6 +8,7 @@ import { Chat } from '../ui/icons.tsx'
 import { Sheet } from '../ui/Sheet.tsx'
 import { Status } from '../ui/Status.tsx'
 import { Roll } from '../ui/Roll.tsx'
+import { Live } from '../ui/Live.tsx'
 
 const SAYS: Record<Exclude<LocateState, 'ok'>, string> = {
   idle: 'Lokasi dihitung di ponsel kamu dan tidak dikirim ke mana pun.',
@@ -28,7 +29,7 @@ export function Shops() {
           <h2 id="cabang-judul" tabIndex={-1} data-air="">Dua cabang<br />di Denpasar.</h2>
           <div className="terdekat">
             <button type="button" className="tombol t-garis t-lepas" onClick={locate} aria-disabled={locateState === 'busy'}><Roll>Cari yang terdekat</Roll></button>
-            <p role="status">{locateState === 'ok' && here ? `Terdekat: ${nearest.name}, ${formatKm(distanceKm(here, nearest))} garis lurus dari kamu.` : SAYS[locateState === 'ok' ? 'idle' : locateState]}</p>
+            <p role="status"><Live>{locateState === 'ok' && here ? `Terdekat: ${nearest.name}, ${formatKm(distanceKm(here, nearest))} garis lurus dari kamu.` : SAYS[locateState === 'ok' ? 'idle' : locateState]}</Live></p>
             <p className="hanya-meja">{SOURCE}</p>
           </div>
         </div>
@@ -41,7 +42,7 @@ export function Shops() {
               <address>
                 {shop.street}<br />{shop.area}
                 {shop.hoursText.map((line) => <span key={line}>{line} WITA</span>)}
-                {here && <strong>{formatKm(distanceKm(here, shop))} dari kamu{shop.id === suggested && ', terdekat'}</strong>}
+                {here && <strong><Live>{`${formatKm(distanceKm(here, shop))} dari kamu${shop.id === suggested ? ', terdekat' : ''}`}</Live></strong>}
               </address>
               <div className="pasangan">
                 <a className="tombol t-kuning nomor" target="_blank" rel="noopener" href={waLink(shop, orderMessage({ shop, kilo, service }))}><Chat /><span className="sr-only">WhatsApp</span><Roll>{shop.phone}</Roll></a>

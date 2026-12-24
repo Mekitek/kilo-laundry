@@ -58,6 +58,13 @@ export function createSwing() {
   }
 }
 
+/** Scrolling is a wind for the cards. moved: how far the trip went in dt seconds. */
+export function gust(wind: number, moved: number, dt: number) {
+  if (!dt) return wind
+  const goal = Math.max(-0.22, Math.min(0.22, (-moved / dt) * 0.42))
+  return wind + (goal - wind) * (1 - Math.exp(-dt * 7))
+}
+
 /** Where a point of the page goes with a turned card: the same as perspective() rotateX() rotateZ() in CSS. */
 export function layDown({ x, y, a, s }: Turn, px: number, py: number): [number, number] {
   const dx = px - x, dy = py - y, along = dx * Math.cos(s) - dy * Math.sin(s), down = dx * Math.sin(s) + dy * Math.cos(s), w = 1 - (down * Math.sin(a)) / EYE

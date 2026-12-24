@@ -93,7 +93,7 @@ export function createWordPass({ keep, blit, renderer }: Engine) {
       wave.uCell.value.set(1 / across, 1 / down)
       rest()
     },
-    /** New titles. Throws when the browser does not hand out their picture. */
+    /** New titles. */
     set(titles: readonly WordPicture[]) {
       for (const { map } of pictures) map.dispose()
       pictures = titles.map(({ canvas, w, h }) => {

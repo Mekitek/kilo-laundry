@@ -19,6 +19,8 @@ test('the logo on the page is the picture alone: the name stands beside it as re
   assert.ok(starts.length > 5)
   for (const [px, py] of starts) assert.ok(px >= x && px <= x + width && py >= y && py <= y + height, `a shape outside the picture at ${px} ${py}`)
   assert.ok(width / height > 1 && width / height < 1.3, 'nothing empty around it')
+  // Firefox draws a picture of lines without its own size too narrow on a canvas.
+  assert.match(logo, new RegExp(`<svg [^>]*width="${width}" height="${height}"`))
 })
 test('the page that is one single file holds every picture the app asks for by name', () => {
   const asked = sources.flatMap((code) => [...code.matchAll(/\bfile\('([^']+)'\)/g)].map((found) => found[1]))

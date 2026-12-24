@@ -4,6 +4,7 @@ import { orderMessage, waLink } from '../lib/whatsapp.ts'
 import { useOrder } from '../state/order.ts'
 import { Dialog } from './Dialog.tsx'
 import { Chat } from './icons.tsx'
+import { Live } from './Live.tsx'
 import { Status } from './Status.tsx'
 import { Roll } from './Roll.tsx'
 
@@ -17,7 +18,7 @@ export function ShopPicker() {
         {[...SHOPS].sort((a, b) => Number(b.id === suggested) - Number(a.id === suggested)).map((shop) => (
           <li key={shop.id}>
             <h3>{shop.name}</h3>
-            <p>{shop.street}{here && `, ${formatKm(distanceKm(here, shop))} dari kamu`}</p>
+            <p><Live>{here ? `${shop.street}, ${formatKm(distanceKm(here, shop))} dari kamu` : shop.street}</Live></p>
             <p className="tajuk"><Status shop={shop} /></p>
             <a className="tombol t-kuning nomor" target="_blank" rel="noopener" href={waLink(shop, orderMessage({ shop, kilo, service }))} onClick={() => setPicking(false)}>
               <Chat /><span className="sr-only">WhatsApp</span><Roll>{shop.phone}</Roll>

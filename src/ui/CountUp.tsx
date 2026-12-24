@@ -17,7 +17,7 @@ export function CountUp({ value, format }: { value: number; format: (n: number) 
   return (
     <>
       <span ref={ref} aria-hidden="true">{format(first)}</span>
-      <span className="sr-only">{format(value)}</span>
+      <span key={value} className="sr-only">{format(value)}</span>
     </>
   )
 }

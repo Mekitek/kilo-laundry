@@ -27,6 +27,9 @@ export function createHangs(calm: boolean) {
   const turnOf = ({ swing, box }: Card): Turn => ({ x: box!.left + box!.width / 2, y: box!.top, a: swing.a, s: swing.s })
   const sizes = new ResizeObserver(() => cards.forEach(straighten))
   for (const { element } of cards) sizes.observe(element)
+  const fresh = () => cards.forEach(straighten)
+  // The bar of a phone browser slides away: the cards move, but keep their size.
+  addEventListener('resize', fresh)
 
   return {
     /** wind: from scrolling, as an angle. */
@@ -73,10 +76,11 @@ export function createHangs(calm: boolean) {
         return [{ shop, light: card.light, pegs: PEGS.map((at) => layDown(turn, box.left + box.width * at, box.top)) }]
       })
     },
-    fresh: () => cards.forEach(straighten),
+    fresh,
     stop() {
       sizes.disconnect()
-      cards.forEach(straighten)
+      removeEventListener('resize', fresh)
+      fresh()
     },
   }
 }

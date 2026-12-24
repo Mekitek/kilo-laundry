@@ -3,7 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useEffect, useRef } from 'react'
 import { note, resumed, saveVisit } from '../state/visit.ts'
 import { startGlide } from './glide.ts'
-import { progressAt, scrollAt } from './progress.ts'
+import { progressAt, scrollAt, spotAt } from './progress.ts'
 import { placeOf, placeWords } from './spots.ts'
 import { createSteps, jumpNeeded, type Way } from './steps.ts'
 
@@ -14,10 +14,10 @@ ScrollTrigger.config({ ignoreMobileResize: true })
 export const SCENES = ['beranda', 'menyelam', 'tabung', 'harga', 'layanan', 'cabang', 'selesai'] as const
 export type SceneId = (typeof SCENES)[number]
 
-let progress = 0
+let progress = 0, spot = 0
 const listeners = new Set<(p: number) => void>()
 const jumpers = new Set<(way: Way) => Promise<void>>()
-let steps: ReturnType<typeof createSteps> | null = null, goTo: (place: number, past?: number, behavior?: ScrollBehavior) => void = () => {}
+let steps: ReturnType<typeof createSteps> | null = null, goTo: (spot: number, behavior?: ScrollBehavior) => void = () => {}
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** Where the visitor is in the trip, 0 to 7. */
@@ -59,21 +59,23 @@ export function startTrip(): () => void {
   }
   const update = () => {
     progress = progressAt(scrollY, tops, heights, viewport)
+    spot = spotAt(scrollY, tops, heights, viewport)
     for (const listener of listeners) listener(progress)
     placeWords(progress)
   }
-  goTo = (place, past = 0, behavior = 'instant') => scrollTo({ top: scrollAt(place, tops, heights, viewport) + past, behavior })
+  goTo = (spot, behavior = 'instant') => scrollTo({ top: scrollAt(spot, tops, heights, viewport), behavior })
   // A turned phone or a keyboard on the screen makes every scene longer or shorter. The visitor stays in the same one.
   const resize = () => {
     if (main.offsetHeight === length) return
-    const place = progress, past = place < SCENES.length ? 0 : Math.max(0, scrollY - scrollAt(place, tops, heights, viewport))
+    const same = spot
     measure()
-    goTo(place, past)
+    goTo(same)
     update()
   }
   // The Tab key went to a button of words that are away: go where they stand.
+  let returning = false
   const focused = ({ target }: FocusEvent) => {
-    if (!(target instanceof Element) || !target.matches(':focus-visible')) return
+    if (returning || !(target instanceof Element) || !target.matches(':focus-visible')) return
     update()
     const place = placeOf(target)
     if (place === null) return
@@ -82,22 +84,21 @@ export function startTrip(): () => void {
   }
   // The back or forward button of the browser.
   const arrive = ({ state }: PopStateEvent) => {
-    const open = document.querySelector<HTMLDialogElement>('dialog[open]')
-    if (open) {
-      // Back closes a window that lies over the page, and the page stays where it is.
-      open.close()
-      const home = steps!.wayHome(state)
-      if (home) return history.go(home)
-    }
-    const goal = steps!.arrive(state, here())
-    if (!goal || Math.abs(goal.place - here()) < 0.02) return
+    // Back closes a window that lies over the page, and the page stays where it is.
+    document.querySelector<HTMLDialogElement>('dialog[open]')?.close()
+    const goal = steps!.arrive(state, here()), quiet = closing
+    closing = false
+    if (quiet || !goal || Math.abs(goal.place - here()) < 0.02) return
     void travel(goal.way, goal.place, () => {
-      goTo(goal.place, 0, jumpers.size || calm() ? 'instant' : 'smooth')
+      goTo(goal.place, jumpers.size || calm() ? 'instant' : 'smooth')
+      // The very spot, not the place where the words of the scene stand.
+      returning = true
       focusOn(document.getElementById(SCENES[Math.min(SCENES.length - 1, Math.floor(goal.place + 0.1))]))
+      returning = false
     })
   }
   const leave = () => {
-    note({ place: progress })
+    note({ place: spot })
     saveVisit()
   }
   const hide = () => {
@@ -135,7 +136,7 @@ export function startTrip(): () => void {
   update()
   if (!steps) {
     steps = createSteps(history)
-    steps.start(progressAt(scrollY, tops, heights, viewport))
+    steps.start(spot)
   }
   return () => {
     resized.disconnect()
@@ -151,7 +152,7 @@ export function startTrip(): () => void {
 
 let travels = 0, heading: number | null = null
 /** Where the visitor is, or will be in a moment. */
-const here = () => heading ?? progress
+const here = () => heading ?? spot
 /** Of several quick wishes only the last one moves the page. */
 async function travel(way: Way, place: number, move: () => void) {
   const mine = ++travels
@@ -164,6 +165,18 @@ async function travel(way: Way, place: number, move: () => void) {
   ScrollTrigger.update()
 }
 const focusOn = (scene: Element | null) => scene?.querySelector<HTMLElement>('[tabindex="-1"]')?.focus({ preventScroll: true })
+
+let closing = false
+/** A window opens over the page. Gives back what to do when it closes. */
+export function overPage() {
+  steps?.open(here())
+  /** byLink: a link of the window was used. Some browsers open it in this very tab, and going back would stop that. */
+  return (byLink: boolean) => {
+    if (byLink || !steps?.close()) return
+    closing = true
+    history.back()
+  }
+}
 
 export async function jumpTo(id: SceneId) {
   const target = document.getElementById(id), scene = SCENES.indexOf(id)

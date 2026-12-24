@@ -77,15 +77,46 @@ test('the last spot counts, not one from an earlier visit of the same step', () 
   steps.arrive(history.go(-1), 4)
   assert.equal(steps.arrive(history.go(1), 3.25)?.place, 4)
 })
-test('back closes a window over the page: the browser returns to the step of the page, and no spot is mixed up', () => {
+test('back closes a window over the page and stays on the page, also before the first jump', () => {
+  const history = browser(), steps = createSteps(history)
+  steps.start(0)
+  steps.open(0.4)
+  assert.equal(history.list.length, 2)
+  assert.deepEqual(steps.arrive(history.go(-1), 0.4), { place: 0.4, way: 'down' })
+  assert.equal(steps.close(), false) // the browser is back already
+})
+test('a window that was closed with its own button takes its step away again', () => {
   const history = browser(), steps = createSteps(history)
   steps.start(0)
   steps.jump('harga', 3, 0.15)
-  const by = steps.wayHome(history.go(-1))
-  assert.equal(by, 1)
-  assert.equal(steps.arrive(history.go(by), 3.2), null)
+  steps.open(3.2)
+  assert.equal(steps.close(), true)
+  steps.arrive(history.go(-1), 3.2)
   assert.deepEqual(steps.arrive(history.go(-1), 3.2), { place: 0.15, way: 'down' })
-  assert.equal(steps.wayHome(null), 0) // not our step: stay there
+})
+test('the step of a window that was left with a link is used again', () => {
+  const history = browser(), steps = createSteps(history)
+  steps.start(0)
+  steps.open(0.4)
+  steps.open(3.3) // WhatsApp opened in between, and nobody went back
+  assert.equal(history.list.length, 2)
+  steps.jump('cabang', 5, 3.6)
+  assert.deepEqual(history.list.map((step) => step.url), ['', '#cabang'])
+  assert.deepEqual(steps.arrive(history.go(-1), 5.1), { place: 3.6, way: 'down' })
+  assert.deepEqual(steps.arrive(history.go(1), 3.6), { place: 5.1, way: 'up' })
+})
+test('where the history can not be written, closing a window does not leave the page', () => {
+  const no = () => { throw new Error('SecurityError') }
+  const steps = createSteps({ state: null, pushState: no, replaceState: no })
+  steps.start(0)
+  steps.open(0)
+  assert.equal(steps.close(), false)
+})
+test('the foot of the page is remembered', () => {
+  const history = browser(), steps = createSteps(history)
+  steps.start(0)
+  steps.jump('harga', 3, 7.04)
+  assert.deepEqual(steps.arrive(history.go(-1), 3), { place: 7.04, way: 'down' })
 })
 test('a page that was loaded again still knows which way is back', () => {
   const history = browser()

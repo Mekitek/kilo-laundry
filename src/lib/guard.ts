@@ -1,7 +1,10 @@
 import type { Level } from './level.ts'
 
 const WINDOW = 1.5
-const LONG = 0.5
+/** Longer than this between two pictures is a pause. A few of them in a row are no pause: the device is that slow. */
+const LONG = 0.5, PAUSES = 3
+/** Below this nobody can use the page, so there is no time for small steps. */
+const STUCK = 8
 const MOST_STEPS = 4
 
 /**
@@ -9,9 +12,10 @@ const MOST_STEPS = 4
  * "sharper": all is smooth and canSharpen() says there is room. If that costs smoothness, "softer" takes it back and it stays there.
  */
 export function createGuard(canSharpen: () => boolean = () => false) {
-  let time = 0, frames = 0, slow = 0, crawling = 0, calm = 0, steps = 0, done = false, before = 0, tried = 0, settled = false
+  let time = 0, frames = 0, long = 0, slow = 0, crawling = 0, calm = 0, steps = 0, done = false, before = 0, tried = 0, settled = false
   return (dt: number): 'softer' | 'sharper' | 'least' | null => {
-    if (done || dt > LONG) return null
+    long = dt > LONG ? long + 1 : 0
+    if (done || (long && long < PAUSES)) return null
     time += dt
     frames++
     if (time < WINDOW) return null
@@ -33,7 +37,7 @@ export function createGuard(canSharpen: () => boolean = () => false) {
     }
     slow = fps < 38 ? slow + 1 : 0
     crawling = fps < 24 ? crawling + 1 : 0
-    if (steps === MOST_STEPS && crawling >= 2) {
+    if ((steps === MOST_STEPS || fps < STUCK) && crawling >= 2) {
       done = true
       return 'least'
     }

@@ -16,7 +16,7 @@ export function NoSea() {
         <h1>Lautnya belum bisa tampil.</h1>
         <p>Halaman Kilo Laundry ini 3D, dan browser ini tidak bisa menampilkannya. Coba muat ulang, atau buka di Chrome terbaru.</p>
         <button type="button" className="tombol t-garis" onClick={() => location.reload()}><Roll>Muat ulang</Roll></button>
-        <p>Pesan laundry tetap bisa lewat WhatsApp{price && `, ${price}`}.</p>
+        <p>Pesan laundry tetap bisa lewat WhatsApp{price ? `, ${price}` : ''}.</p>
         <ul>
           {SHOPS.map((shop) => (
             <li key={shop.id}>

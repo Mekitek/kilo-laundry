@@ -4,5 +4,5 @@ import { useOrder } from '../state/order.ts'
 
 export function Status({ shop }: { shop: Shop }) {
   const { open, text } = shopStatus(shop, useOrder().now)
-  return <span className="status" data-buka={open}>{text}</span>
+  return <span key={text} className="status" data-buka={open}>{text}</span>
 }

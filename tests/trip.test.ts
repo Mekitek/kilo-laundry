@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { knobLive, progressAt, scrollAt } from '../src/trip/progress.ts'
+import { knobLive, progressAt, scrollAt, spotAt } from '../src/trip/progress.ts'
 import { readVisit } from '../src/state/visit.ts'
 import { stampAt } from '../src/trip/stamp.ts'
 
@@ -28,6 +28,13 @@ test('a place in the trip can be found again on a page of another size', () => {
     assert.ok(Math.abs(progressAt(scrollAt(p, lowTops, low, 480), lowTops, low, 480) - p) < 1e-9, `lower page ${p}`)
   }
   assert.equal(scrollAt(7, tops, heights, view), 10000 - view)
+})
+test('the foot of the page is a place too: somebody who left it comes back to it', () => {
+  assert.equal(spotAt(5000, tops, heights, view), progressAt(5000, tops, heights, view))
+  assert.equal(spotAt(9200, tops, heights, view), 7)
+  assert.ok(spotAt(9600, tops, heights, view) > 7 && spotAt(9600, tops, heights, view) < 8)
+  assert.ok(Math.abs(scrollAt(spotAt(9600, tops, heights, view), tops, heights, view) - 9600) < 1e-6)
+  assert.deepEqual(readVisit('{"place":7.04}', []), { place: 7.04 })
 })
 test('a visit is remembered only when it makes sense', () => {
   assert.deepEqual(readVisit('{"place":3.3,"kilo":5.5,"shop":"tukad-pancoran"}', ['pulau-adi', 'tukad-pancoran']), { place: 3.3, kilo: 5.5, shop: 'tukad-pancoran' })

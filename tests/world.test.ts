@@ -55,6 +55,20 @@ const run = (guard: ReturnType<typeof createGuard>, fps: number, seconds: number
   for (let i = 0; i < fps * seconds; i++) { const r = guard(1 / fps); if (r) out.push(r) }
   return out
 }
+test('guard: a device that needs longer than half a second for a picture gets the least of all, and soon', () => {
+  const guard = createGuard()
+  let time = 0, said: string | null = null
+  while (time < 30 && said !== 'least') {
+    said = guard(0.7)
+    time += 0.7
+  }
+  assert.ok(time < 9, `after ${time.toFixed(1)} seconds`)
+})
+test('guard: a pause now and then is not slow', () => {
+  const guard = createGuard(), said: unknown[] = []
+  for (let i = 0; i < 3000; i++) said.push(guard(i % 200 < 2 ? 1.2 : 1 / 60))
+  assert.deepEqual(said.filter(Boolean), [])
+})
 test('guard: a fast phone keeps full sharpness', () => assert.deepEqual(run(createGuard(), 60, 30), []))
 test('guard: a slow phone gets less sharpness first, then the least of all, once', () => {
   const said = run(createGuard(), 15, 30)

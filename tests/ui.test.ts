@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
 import { test } from 'node:test'
 import { overMax } from '../src/lib/kilo.ts'
 import { isOutside } from '../src/lib/outside.ts'
@@ -16,4 +17,9 @@ test('isOutside: a tap on the edge of the dialog itself does not close it', () =
   assert.equal(isOutside(box, { clientX: 355, clientY: 300 }), true)
   // A key press on a button gives a click at 0, 0. That is no tap beside the dialog.
   assert.equal(isOutside(box, { clientX: 0, clientY: 0, detail: 0 }), false)
+})
+test('no text comes and goes loose in the page: in a page that the browser translates, React can not take it away and everything breaks', () => {
+  for (const name of fs.readdirSync('src', { recursive: true, encoding: 'utf8' }).filter((name) => name.endsWith('.tsx'))) {
+    assert.doesNotMatch(fs.readFileSync(`src/${name}`, 'utf8'), /\{[^{}\n]*&& ['`]/, name)
+  }
 })
