@@ -19,6 +19,7 @@ import type { Free, Input, Level, PointName, World } from '../world/world.ts'
 import { createHangs } from './hang.ts'
 import { createLenses } from './lenses.ts'
 import { createTies, gust, ropeLine, tieRopes } from '../lib/hang.ts'
+import { pageSize } from '../lib/lens.ts'
 import { createStir, inCanvas } from '../lib/words.ts'
 import { createStandIn } from './standin.ts'
 import { createWords } from './words.ts'
@@ -116,8 +117,7 @@ export function Stage({ onStop }: { onStop: () => void }) {
     }
     const measure = () => {
       hangs.fresh()
-      width = innerWidth
-      height = canvas.clientHeight || innerHeight
+      ;({ width, height } = pageSize(canvas, window))
       world?.resize(width, height, sharpness.now, { counter: freeBeside('#harga .lembar', width, height), end: freeBeside('#selesai .lembar', width, height) })
       const pictures = world && titles.make(sharpness.now)
       if (pictures) {

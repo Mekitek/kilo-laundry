@@ -10,6 +10,10 @@ export const MOST_LENSES = 24
 /** Milliseconds that words need to fade out, a little more than in styles.css. */
 const FADED = 400
 
+/** Size of the picture in CSS pixels, as it is shown. innerWidth counts the scroll bar too: with that, all glass sits up to 17 pixels left of its frame. */
+export const pageSize = (canvas: { clientWidth: number; clientHeight: number }, page: { innerWidth: number; innerHeight: number }) =>
+  ({ width: canvas.clientWidth || page.innerWidth, height: canvas.clientHeight || page.innerHeight })
+
 export function lensOf(look: Look, { left, top, width, height }: Pick<DOMRect, 'left' | 'top' | 'width' | 'height'>, radius: number, alpha: number): Lens | null {
   if (alpha < 0.01 || width < 2 || height < 2) return null
   const round = Math.min(radius, width / 2, height / 2), card = look === 'kartu', rim = Math.max(1, card ? round * 0.72 : Math.min(round, 24))

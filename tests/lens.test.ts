@@ -1,7 +1,8 @@
 // Liquid glass: which pieces of the page bend the 3D picture behind them, and how.
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
 import { test } from 'node:test'
-import { MOST_LENSES, isAway, lensOf, stretchFor } from '../src/lib/lens.ts'
+import { MOST_LENSES, isAway, lensOf, pageSize, stretchFor } from '../src/lib/lens.ts'
 
 const box = (width: number, height: number) => ({ left: 10, top: 20, width, height })
 
@@ -37,4 +38,13 @@ test('the drop in the menu goes ahead with the side it moves to, the other side 
   assert.equal(stretchFor(90, 0), 'kiri')
   assert.equal(stretchFor(null, 90), undefined)
   assert.equal(stretchFor(90, 90), undefined)
+})
+test('the canvas is as wide as it is shown: the scroll bar of a desktop browser is not part of it, or all glass sits left of its frame', () => {
+  assert.deepEqual(pageSize({ clientWidth: 1905, clientHeight: 948 }, { innerWidth: 1920, innerHeight: 948 }), { width: 1905, height: 948 })
+  // Not on the page yet.
+  assert.deepEqual(pageSize({ clientWidth: 0, clientHeight: 0 }, { innerWidth: 1920, innerHeight: 948 }), { width: 1920, height: 948 })
+  // The stage has no other way to know the size of its picture.
+  const stage = fs.readFileSync(new URL('../src/ui/Stage.tsx', import.meta.url), 'utf8')
+  assert.match(stage, /\{ width, height \} = pageSize\(canvas, window\)/)
+  assert.doesNotMatch(stage, /(width|height) = [^;\n]*inner(Width|Height)/)
 })
