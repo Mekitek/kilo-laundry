@@ -1,4 +1,4 @@
-// Takes pictures of our own 3D things: for the three steps of "Cara pesan" and for the door of the loading screen.
+// Takes pictures of our own 3D things: for the three steps of "Cara pesan", for the ruler and for the door of the loading screen.
 // Start "npm run dev" first, then: npm run signs -- [address]
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { sleep, withBrowser } from './browser.ts'

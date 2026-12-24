@@ -73,7 +73,7 @@
 /* ---------- words in deep water. src/trip/sheets.ts lets them rise and sink like a tide ---------- */
 .lembar { position: relative; isolation: isolate; width: 100%; margin-top: auto; padding: 0 var(--tepi) calc(var(--menu) + var(--aman) + 16 * var(--s)); color: var(--kata); }
 /* The bar of a phone browser slides away: the words stay at the edge that is seen, and the water goes on below. */
-[data-mode='3d'] .lembar { margin-bottom: calc(100lvh - 100dvh); }
+[data-mode='3d'] .lembar { margin-bottom: calc(100lvh - 100dvh); will-change: transform; }
 .lembar::before {
   content: ''; position: absolute; z-index: -1; inset: calc(-1 * var(--lunak)) calc(50% - 50vw) calc(100svh - 100lvh); pointer-events: none;
   background: linear-gradient(rgb(var(--dalam) / 0), rgb(var(--dalam) / 0.06) calc(var(--lunak) * 0.12), rgb(var(--dalam) / 0.24) calc(var(--lunak) * 0.29), rgb(var(--dalam) / 0.5) calc(var(--lunak) * 0.47), rgb(var(--dalam) / 0.74) calc(var(--lunak) * 0.64), rgb(var(--dalam) / 0.9) calc(var(--lunak) * 0.82), rgb(var(--dalam) / 0.96) var(--lunak), rgb(var(--dasar)) calc(100% - var(--menu)));
@@ -213,20 +213,17 @@
 .bulat { flex: none; width: max(48px, 52 * var(--s)); padding: 0; }
 /* The ruler has one mark for every half kilo. On it runs the knob of the machine. */
 .mistar { --kenop: calc(36 * var(--s)); --jalan: calc(100% - var(--kenop)); position: relative; flex: 1; height: max(48px, 52 * var(--s)); }
-.mistar > svg { position: absolute; left: calc(var(--kenop) / 2); top: calc(6 * var(--s)); width: var(--jalan); height: calc(24 * var(--s)); overflow: visible; }
-.mistar path { fill: none; stroke: currentColor; stroke-width: 1px; vector-effect: non-scaling-stroke; }
-.mistar .terisi { stroke: var(--sian); stroke-width: 1.5px; }
+/* Plain bars and a picture: stripes, SVG lines or a drawn knob make the browser stop for a quarter of a second when they first show. */
+.skala { position: absolute; left: calc(var(--kenop) / 2); top: calc(6 * var(--s)); width: var(--jalan); height: calc(24 * var(--s)); }
+.skala i { position: absolute; left: calc(100% * var(--di) - 0.5px); top: 50%; width: 1px; translate: 0 -50%; background: color-mix(in srgb, currentColor 50%, transparent); }
+.skala .terisi { width: 1.5px; background: var(--sian); }
 .mistar span { position: absolute; bottom: calc(1 * var(--s)); left: calc(var(--kenop) / 2 + var(--jalan) * var(--di)); translate: -50% 0; font-size: max(11.5px, 12 * var(--s)); line-height: 1; font-variant-numeric: tabular-nums; opacity: 0.85; }
 .mistar input { appearance: none; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: grab; touch-action: pan-y; }
 .mistar input:active { cursor: grabbing; }
 .mistar input::-webkit-slider-thumb { appearance: none; width: var(--kenop); height: 52px; }
 .mistar input::-moz-range-thumb { width: var(--kenop); height: 52px; border: 0; }
-.mistar b {
-  position: absolute; top: 0; left: calc(var(--jalan) * var(--isi)); width: var(--kenop); aspect-ratio: 1; border-radius: 50%; pointer-events: none;
-  background: linear-gradient(var(--tinta), var(--tinta)) 50% 14% / 9% 30% no-repeat, radial-gradient(circle at 38% 30%, #fff, #fff5ea 26%, #fbe6d2 48%, #f0d6be 61%, rgb(240 214 190 / 0) 62%), linear-gradient(150deg, #fffaf4, #f0d5bc 60%, #d3ac8b);
-  box-shadow: inset 1px 1.5px 1px #fff, inset -1px -1.5px 1.5px rgb(140 86 54 / 0.5), 0 0 0 3px rgb(var(--dalam)), 3px 7px 12px rgb(4 20 50 / 0.6);
-}
-.mistar input:focus-visible ~ b { outline: 3px solid var(--sian); outline-offset: 3px; }
+.mistar img { position: absolute; top: 0; left: calc(var(--jalan) * var(--isi)); width: var(--kenop); height: auto; border-radius: 50%; box-shadow: 0 0 0 3px rgb(var(--dalam)), 3px 7px 12px rgb(4 20 50 / 0.6); pointer-events: none; }
+.mistar input:focus-visible ~ img { outline: 3px solid var(--sian); outline-offset: 3px; }
 .layanan select { appearance: none; width: 100%; height: 44px; margin-bottom: calc(16 * var(--s)); padding: 0.24em 44px 0 18px; border: 0; border-radius: 22px; box-shadow: inset 0 0 0 1.5px var(--garis); background: transparent var(--panah) right 16px center / 16px no-repeat; color: inherit; font: 400 max(15px, 16 * var(--s)) / 1.2 var(--judul); cursor: pointer; }
 .layanan { --panah: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 9l7 7 7-7' fill='none' stroke='%23fff1e4' stroke-width='4'/%3E%3C/svg%3E"); }
 .layanan option { color: var(--tinta); }
@@ -260,7 +257,7 @@
   .penghitung:has(.layanan) .harga { grid-row: 5; }
   .bulat { width: max(48px, 56 * var(--s)); }
   .mistar { --kenop: calc(44 * var(--s)); height: calc(64 * var(--s)); }
-  .mistar > svg { top: calc(9 * var(--s)); height: calc(28 * var(--s)); }
+  .skala { top: calc(9 * var(--s)); height: calc(28 * var(--s)); }
   .mistar span { font-size: max(12px, 14 * var(--s)); }
   .catatan { margin-top: calc(16 * var(--s)); font-size: max(13px, 16 * var(--s)); }
   .cabang-pilih { gap: 24px; margin: calc(30 * var(--s)) 0 calc(28 * var(--s)); }

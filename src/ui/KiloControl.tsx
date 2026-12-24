@@ -6,16 +6,8 @@ import { Minus, Plus } from './icons.tsx'
 
 const STEPS = (MAX_KILO - MIN_KILO) / STEP_KILO
 const NUMBERS = [1, 5, 10, 15, 20, 25, 30]
-/** Marks of the ruler from step a to step b, one for every half kilo. Longer at 1, 5, 10 and so on. */
-const marks = (a: number, b: number) => {
-  let line = ''
-  for (let i = a; i <= b; i++) {
-    const kilo = MIN_KILO + i * STEP_KILO, long = NUMBERS.includes(kilo) ? 24 : kilo % 1 ? 11 : 17
-    line += `M${i} ${12 - long / 2}v${long}`
-  }
-  return line
-}
-
+/** One mark for every half kilo, how high each stands. Highest at 1, 5, 10 and so on. */
+const MARKS = Array.from({ length: STEPS + 1 }, (_, i) => MIN_KILO + i * STEP_KILO).map((kilo) => (NUMBERS.includes(kilo) ? '100%' : kilo % 1 ? '46%' : '71%'))
 /** Text field, buttons and a ruler. The knob on the 3D machine sets the same number. */
 export function KiloControl({ children }: { children?: React.ReactNode }) {
   const { kilo, setKilo, service, shop } = useOrder()
@@ -49,11 +41,11 @@ export function KiloControl({ children }: { children?: React.ReactNode }) {
       <div className="putaran">
         <button type="button" className="tombol t-garis bulat" aria-label="Kurangi setengah kilo" disabled={kilo <= min} onClick={() => choose(kilo - STEP_KILO)}><Minus /></button>
         <div className="mistar" style={{ '--isi': at / STEPS }}>
-          <svg viewBox={`0 0 ${STEPS} 24`} preserveAspectRatio="none" aria-hidden="true"><path d={marks(at + 1, STEPS)} opacity=".5" /><path className="terisi" d={marks(0, at)} /></svg>
+          <div className="skala" aria-hidden="true">{MARKS.map((height, i) => <i key={i} className={i > at ? undefined : 'terisi'} style={{ '--di': i / STEPS, height }} />)}</div>
           <div aria-hidden="true">{NUMBERS.map((n) => <span key={n} style={{ '--di': (n - MIN_KILO) / (MAX_KILO - MIN_KILO) }}>{n}</span>)}</div>
           <input type="range" aria-label="Geser berat cucian" min={MIN_KILO} max={MAX_KILO} step={STEP_KILO} value={kilo}
             aria-valuetext={`${formatKilo(kilo)} kilo`} onChange={(e) => choose(Number(e.target.value))} />
-          <b aria-hidden="true" />
+          <img src={`${import.meta.env.BASE_URL}tanda/geser.webp`} alt="" width="48" height="48" />
         </div>
         <button type="button" className="tombol t-garis bulat" aria-label="Tambah setengah kilo" disabled={kilo >= MAX_KILO} onClick={() => choose(kilo + STEP_KILO)}><Plus /></button>
       </div>

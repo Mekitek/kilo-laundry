@@ -203,6 +203,7 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
       for (const o of hidden) o.visible = false
       for (const progress of [2.4, 4.2, input.progress]) {
         world.frame(4, 0.016, { ...input, progress })
+        if (progress !== input.progress) wipe.draw(0.5, 1, 1, ratio)
         await rest()
       }
     },

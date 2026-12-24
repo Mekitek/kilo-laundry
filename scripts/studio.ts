@@ -25,6 +25,15 @@ const THINGS: Record<string, { build: (maker: Maker) => THREE.Object3D; from: [n
       return g
     },
   },
+  // The same knob alone, for the ruler under the weight.
+  geser: {
+    size: 144, view: 0.335, from: [-0.16, 0.2, 2], build: (maker) => {
+      const g = new THREE.Group(), { knob } = buildMachine(maker, waterLine())
+      knob.position.set(0, 0, 0)
+      knob.rotation.z = 0
+      return g.add(knob)
+    },
+  },
   // A message with two lines and its tail.
   pesan: {
     size: 420, view: 2.5, from: [-2.2, 1.5, 7], build: (maker) => {
