@@ -1,7 +1,7 @@
 // The whole trip as one object: give it time and progress, it draws the picture.
 import * as THREE from 'three'
 import { setDaylight } from './daylight.ts'
-import { createEngine, type Level } from './engine.ts'
+import { createEngine, type Engine, type Level, type Rest } from './engine.ts'
 import { clock } from './materials.ts'
 import type { Shapes } from './models.ts'
 import { createPost } from './post.ts'
@@ -26,10 +26,37 @@ export type Input = {
 }
 export type PointName = 'shirt' | 'buoyA' | 'buoyB' | 'display' | 'knob'
 
-export function createWorld(canvas: HTMLCanvasElement, shapes: Shapes, level: Level, aspect: number) {
-  const engine = createEngine(canvas, level), { renderer } = engine
+/** How often the start rests: 4 in build, 5 in the sea, 1 each in drum and deep, 6 in warm. */
+const RESTS = 17
+
+/** Builds the world in small steps. onPart hears 0 to 1, stopped() ends the work early. */
+export async function createWorld(canvas: HTMLCanvasElement, shapes: Shapes, level: Level, aspect: number, onPart: (part: number) => void, stopped: () => boolean) {
+  const engine = createEngine(canvas, level)
+  let rests = 0
+  const rest: Rest = async () => {
+    onPart(Math.min(1, ++rests / RESTS))
+    await new Promise<void>((done) => setTimeout(done))
+    if (stopped()) throw new Error('stopped')
+  }
+  try {
+    return await build(engine, shapes, level, aspect, rest)
+  } catch (error) {
+    engine.dispose()
+    engine.renderer.forceContextLoss()
+    throw error
+  }
+}
+
+async function build(engine: Engine, shapes: Shapes, level: Level, aspect: number, rest: Rest) {
+  const { renderer } = engine
+  await rest()
   const camera = new THREE.PerspectiveCamera(30, aspect, 0.5, 120)
-  const sea = createSea(engine, shapes, aspect), drum = createDrum(engine, shapes, aspect), deep = createDeep(engine, shapes, aspect)
+  const sea = await createSea(engine, shapes, aspect, rest)
+  await rest()
+  const drum = await createDrum(engine, shapes, aspect, rest)
+  await rest()
+  const deep = await createDeep(engine, shapes, aspect, rest)
+  await rest()
   const scenes: Record<Place, THREE.Scene> = { sea: sea.scene, drum: drum.scene, deep: deep.scene }
   const post = level === 'full' ? createPost(engine) : null, wipe = createWipe(engine)
   if (post) {
@@ -64,7 +91,7 @@ export function createWorld(canvas: HTMLCanvasElement, shapes: Shapes, level: Le
     camera.updateMatrixWorld()
   }
 
-  return {
+  const world = {
     level,
     resize(w: number, h: number, dpr: number, free: { counter: Free; end: Free }) {
       renderer.setPixelRatio(dpr)
@@ -152,8 +179,8 @@ export function createWorld(canvas: HTMLCanvasElement, shapes: Shapes, level: Le
       hit.project(camera)
       return hit.z < 1 ? { x: hit.x, y: hit.y, unit } : null
     },
-    /** Builds all shaders before the first picture, so that the trip does not stutter later. */
-    async warm() {
+    /** Builds all shaders and draws each place once behind the curtain, so that the trip does not stutter later. Needs resize() first. */
+    async warm(input: Input) {
       camera.layers.enableAll()
       const hidden: THREE.Object3D[] = []
       for (const scene of Object.values(scenes)) scene.traverse((o) => {
@@ -162,10 +189,17 @@ export function createWorld(canvas: HTMLCanvasElement, shapes: Shapes, level: Le
           o.visible = true
         }
       })
-      if (post) renderer.setRenderTarget(post.main)
-      await Promise.all(Object.values(scenes).map((scene) => renderer.compileAsync(scene, camera)))
-      renderer.setRenderTarget(null)
+      for (const scene of Object.values(scenes)) {
+        if (post) renderer.setRenderTarget(post.main)
+        await renderer.compileAsync(scene, camera)
+        renderer.setRenderTarget(null)
+        await rest()
+      }
       for (const o of hidden) o.visible = false
+      for (const progress of [2.4, 4.2, input.progress]) {
+        world.frame(4, 0.016, { ...input, progress })
+        await rest()
+      }
     },
     info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, place }),
     dispose() {
@@ -174,5 +208,6 @@ export function createWorld(canvas: HTMLCanvasElement, shapes: Shapes, level: Le
       renderer.forceContextLoss()
     },
   }
+  return world
 }
-export type World = ReturnType<typeof createWorld>
+export type World = Awaited<ReturnType<typeof createWorld>>

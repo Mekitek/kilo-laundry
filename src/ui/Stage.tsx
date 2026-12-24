@@ -6,8 +6,9 @@ import { formatKilo, toKilo } from '../lib/kilo.ts'
 import { knobTurn } from '../lib/knob.ts'
 import { estimate, formatRupiah } from '../lib/price.ts'
 import { useOrder } from '../state/order.ts'
+import { knobLive } from '../trip/progress.ts'
 import { onJump, tripProgress } from '../trip/trip.ts'
-import type { Free, Level, World } from '../world/world.ts'
+import type { Free, Input, Level, World } from '../world/world.ts'
 import { Door } from './Door.tsx'
 import { Still } from './Still.tsx'
 
@@ -20,7 +21,7 @@ type Shapes = Awaited<ReturnType<Load['loadShapes']>>
 let loading: Promise<[Load, Shapes]> | null = null
 let tellPart: (part: number) => void = () => {}
 const load = () => (loading ??= Promise.all([
-  import('../world/world.ts').then(async (code) => [code, await code.loadShapes(MODELS, (part) => tellPart(0.15 + part * 0.6))] as [Load, Shapes]),
+  import('../world/world.ts').then(async (code) => [code, await code.loadShapes(MODELS, (part) => tellPart(0.12 + part * 0.38))] as [Load, Shapes]),
   document.fonts.load('400 150px Getai', '0123456789,KG'),
 ]).then(([loaded]) => loaded, (error) => {
   loading = null
@@ -63,7 +64,8 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
     canvas.setAttribute('aria-hidden', 'true')
     const root = document.documentElement
     const guard = createGuard(), slowMotion = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.15 : 1
-    let world: World | null = null, stopped = false, frame = 0
+    // A new size empties the canvas, so it is set right before the next picture is drawn, never after one.
+    let world: World | null = null, stopped = false, frame = 0, newSize = false
     let dpr = sharpness(level), softer = 0
     let time = 4, last = 0, p = tripProgress(), kilo = latest.current.order.kilo, width = 0, height = 0
     const lean = { x: 0, y: 0 }
@@ -82,12 +84,24 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
     }
     const at = (e: { clientX: number; clientY: number }) => [(e.clientX / width) * 2 - 1, 1 - (e.clientY / height) * 2] as const
     const onStage = (target: EventTarget | null) => target instanceof Element && !target.closest(TOUCHABLE)
+    const onKnob = (e: { clientX: number; clientY: number }) => !!world && knobLive(p) && world.knobAt(...at(e))
+    const input = (cover: number): Input => {
+      const { order: o } = latest.current, price = o.service && estimate(o.service, o.kilo, o.shop)
+      return {
+        progress: p, kilo, lean, cover, display: { kilo: `${formatKilo(o.kilo)} KG`, line: price ? formatRupiah(price.total) : '' },
+        open: [shopStatus(SHOPS[0], o.now).open, shopStatus(SHOPS[1], o.now).open],
+      }
+    }
 
     const draw = (now: number) => {
       frame = requestAnimationFrame(draw)
       if (!world) return
       const real = last ? (now - last) / 1000 : 0.016, dt = Math.min(0.05, real)
       last = now
+      if (newSize) {
+        newSize = false
+        measure()
+      }
       time += dt * slowMotion
       const { order: o } = latest.current
       const goal = tripProgress()
@@ -98,12 +112,7 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
         covered()
         covered = null
       }
-      const price = o.service && estimate(o.service, o.kilo, o.shop)
-      world.frame(time, dt, {
-        progress: p, kilo, lean, cover: cover * cover * (3 - 2 * cover),
-        display: { kilo: `${formatKilo(o.kilo)} KG`, line: price ? formatRupiah(price.total) : '' },
-        open: [shopStatus(SHOPS[0], o.now).open, shopStatus(SHOPS[1], o.now).open],
-      })
+      world.frame(time, dt, input(cover * cover * (3 - 2 * cover)))
       if (p > 5.7) {
         const spot = world.point('shirt')
         if (spot) {
@@ -118,7 +127,7 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
         if (level === 'full' && ++softer === 2) setLevel('phone')
         else {
           dpr = Math.max(0.6, dpr * 0.82)
-          measure()
+          newSize = true
         }
       }
     }
@@ -126,7 +135,7 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
     const down = (e: PointerEvent) => {
       if (!world || !onStage(e.target)) return
       const [x, y] = at(e)
-      if (world.knobAt(x, y)) {
+      if (onKnob(e)) {
         drag = { id: e.pointerId, x: e.clientX, y: e.clientY, raw: latest.current.order.kilo }
         document.body.dataset.putar = 'ya'
       } else world.touch(x, y, 0.17)
@@ -148,7 +157,7 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
       lean.x = x
       lean.y = y
       const free = onStage(e.target)
-      document.body.style.cursor = free && world.knobAt(x, y) ? 'grab' : ''
+      document.body.style.cursor = free && onKnob(e) ? 'grab' : ''
       if (free && e.timeStamp - lastRing > 220) {
         lastRing = e.timeStamp
         world.touch(x, y, 0.05)
@@ -162,7 +171,7 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
     // A finger on the knob turns it and must not scroll the page.
     const hold = (e: TouchEvent) => {
       const finger = e.touches[0]
-      if (world && e.touches.length === 1 && onStage(e.target) && world.knobAt(...at(finger))) e.preventDefault()
+      if (e.touches.length === 1 && onStage(e.target) && onKnob(finger)) e.preventDefault()
     }
     const lost = (e: Event) => {
       e.preventDefault()
@@ -187,13 +196,14 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
     }))
     load().then(async ([code, shapes]) => {
       if (stopped) return
-      setPart(0.8)
       box.append(canvas)
       canvas.addEventListener('webglcontextlost', lost)
-      world = code.createWorld(canvas, shapes, level, innerWidth / innerHeight)
+      const made = await code.createWorld(canvas, shapes, level, innerWidth / innerHeight, (part) => tellPart(0.5 + part * 0.5), () => stopped)
+      world = made
       if (import.meta.env.DEV) Object.assign(window, { world })
       measure()
-      await world.warm()
+      p = tripProgress()
+      await made.warm(input(0))
       if (stopped) return
       setPart(1)
       p = tripProgress()
@@ -201,11 +211,12 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
       canvas.dataset.siap = 'ya'
       setReady(true)
     }).catch((error: unknown) => {
+      if (stopped) return
       console.warn('3D could not start', error)
       fail()
     })
 
-    const sizes = new ResizeObserver(measure)
+    const sizes = new ResizeObserver(() => void (newSize = true))
     sizes.observe(box)
     for (const card of document.querySelectorAll('#harga .kain, #selesai .kain')) sizes.observe(card)
     addEventListener('pointerdown', down)

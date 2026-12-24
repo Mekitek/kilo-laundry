@@ -1,7 +1,9 @@
 import { useRef, type ReactNode } from 'react'
 import { SERVICES } from '../data/services.ts'
-import { formatRupiah } from '../lib/price.ts'
+import { SHOPS } from '../data/shops.ts'
+import { priceText } from '../lib/price.ts'
 import type { Mode } from '../state/decideMode.ts'
+import { useOrder } from '../state/order.ts'
 import { useTrip } from '../trip/trip.ts'
 import { drift } from '../trip/drift.ts'
 import { BagSign, ChatSign, KnobSign } from '../ui/icons.tsx'
@@ -13,19 +15,17 @@ const HOW_TO: Label[] = [
   { title: 'Kirim WhatsApp', text: 'Pesannya sudah tertulis. Pilih cabang, lalu tekan kirim.', sign: <ChatSign /> },
   { title: 'Bawa ke cabang', text: 'Antar cucian di jam buka. Berat pastinya ditimbang di toko.', sign: <BagSign /> },
 ]
-const labels: Label[] = SERVICES.length
-  ? SERVICES.map((s) => ({ title: s.name, text: `${formatRupiah(s.pricePerKilo)} per kilo${s.finish ? `, selesai ${s.finish}` : ''}` }))
-  : HOW_TO
 
 export function Services({ mode }: { mode: Mode }) {
   const list = useRef<HTMLUListElement>(null)
+  const order = useOrder(), shop = SHOPS.find((s) => s.id === order.shop)!
+  const labels: Label[] = SERVICES.length ? SERVICES.map((s) => ({ title: s.name, text: priceText(s, shop) })) : HOW_TO
   useTrip((p) => {
     if (mode !== '3d' || !list.current) return
     ;[...list.current.children].forEach((item, i) => {
       const d = drift(p - 4, i, labels.length)
       const style = (item as HTMLElement).style
       style.opacity = String(d.opacity)
-      style.visibility = d.opacity > 0.01 ? 'visible' : 'hidden'
       style.transform = `translate(-50%, -50%) translate(${d.x * 34}vw, ${d.y * 58}svh) rotate(${d.turn * 13}deg)`
     })
   })

@@ -2,7 +2,7 @@
 import * as THREE from 'three'
 import { createBubbles } from '../bubbles.ts'
 import { daylight } from '../daylight.ts'
-import { studio, type Engine } from '../engine.ts'
+import { studio, type Engine, type Rest } from '../engine.ts'
 import { createRandom } from '../foam.ts'
 import { OUT_GLSL } from '../glsl.ts'
 import { clock, haze } from '../materials.ts'
@@ -15,7 +15,7 @@ vec3 deepWater(vec3 d){ // colour of the water far away in direction d
   c = mix(c, vec3(.05,.44,.76), smoothstep(-.05,.42,d.y));
   return c + vec3(.35,.72,.80)*pow(max(dot(d, normalize(vec3(-.32,.80,-.62))),0.), 5.)*.55; }`
 
-export function createDeep(engine: Engine, shapes: Shapes, aspect: number) {
+export async function createDeep(engine: Engine, shapes: Shapes, aspect: number, rest: Rest) {
   const { keep, level, foam, ripple } = engine, full = level === 'full', tall = aspect < 0.85
   haze.uHaze.value.setRGB(0.014, 0.23, 0.52)
   const scene = new THREE.Scene()
@@ -24,6 +24,7 @@ export function createDeep(engine: Engine, shapes: Shapes, aspect: number) {
     { color: '#9ff0ff', intensity: 2.6, pos: [12, 5, 3], size: [6, 9] },
   ] })
   scene.environmentIntensity = 0.75
+  await rest()
   const sun = new THREE.DirectionalLight('#eaffff', 2)
   sun.position.set(-3, 9, 5)
   scene.add(sun)

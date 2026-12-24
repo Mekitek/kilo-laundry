@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { SHOPS } from '../src/data/shops.ts'
 import type { Service } from '../src/data/services.ts'
 import { formatKilo, parseKilo, toKilo } from '../src/lib/kilo.ts'
-import { estimate, formatRupiah } from '../src/lib/price.ts'
+import { estimate, formatRupiah, priceText } from '../src/lib/price.ts'
 import { shopStatus } from '../src/lib/hours.ts'
 import { distanceKm, formatKm, suggestShop } from '../src/lib/distance.ts'
 import { orderMessage, waLink } from '../src/lib/whatsapp.ts'
@@ -40,6 +40,13 @@ test('bills full kilos when the shop rounds up', () => {
 })
 test('bills the minimum weight', () => {
   assert.deepEqual(estimate({ ...wash, minKilo: 3 }, 1, 'adi'), { total: 21000, billed: 3 })
+})
+test('a price label shows the terms of the chosen shop, and names the shop when the two differ', () => {
+  const one: Service = { ...wash, minKilo: 2, finish: '2 hari' }
+  assert.equal(priceText(one, SHOPS[0]), 'Rp 7.000 per kilo, mulai 2 kg, selesai 2 hari')
+  const two: Service = { ...one, perShop: { pancoran: { pricePerKilo: 8000, minKilo: 2.5, finish: '3 hari' } } }
+  assert.equal(priceText(two, SHOPS[1]), 'Rp 8.000 per kilo di Kilo Laundry 2, mulai 2,5 kg, selesai 3 hari')
+  assert.equal(priceText(two, SHOPS[0]), 'Rp 7.000 per kilo di Kilolaundry, mulai 2 kg, selesai 2 hari')
 })
 test('uses the price of the chosen shop', () => {
   const s = { ...wash, perShop: { pancoran: { pricePerKilo: 8000 } } }

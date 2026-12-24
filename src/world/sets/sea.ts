@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import { createBubbles, createGlints, createLensBubbles, type Bubble } from '../bubbles.ts'
 import { daylight } from '../daylight.ts'
 import type { Engine } from '../engine.ts'
-import { studio } from '../engine.ts'
+import { studio, type Rest } from '../engine.ts'
 import { createRandom, createSuds, Foam, foamMaterial } from '../foam.ts'
 import { createClouds, createMountAgung, createSky } from '../land.ts'
 import { clock, waterLine, type WaterLine } from '../materials.ts'
@@ -28,7 +28,7 @@ const TALL: typeof WIDE = {
   basket: { ...WIDE.basket, x: 3.0, z: -4.2 },
 }
 
-export function createSea(engine: Engine, shapes: Shapes, aspect: number) {
+export async function createSea(engine: Engine, shapes: Shapes, aspect: number, rest: Rest) {
   const { keep, level, foam, ripple } = engine, full = level === 'full', tall = aspect < 0.85, share = full ? 1 : 0.34
   const random = createRandom(7), { next, range } = random
   const layout = tall ? TALL : WIDE
@@ -39,6 +39,7 @@ export function createSea(engine: Engine, shapes: Shapes, aspect: number) {
     { color: '#ffd8c6', intensity: 4.2, pos: [13, 6, -5], size: [6, 12] },
     { color: '#c9f4f4', intensity: 2.4, pos: [-13, 3, -7], size: [5, 10] },
   ] })
+  await rest()
   const sun = new THREE.DirectionalLight('#fff0dc', 2.1)
   sun.castShadow = true
   sun.shadow.mapSize.setScalar(full ? 2048 : 1024)
@@ -52,7 +53,10 @@ export function createSea(engine: Engine, shapes: Shapes, aspect: number) {
   const maker = createMaker(engine, shapes, 'sea'), { materials } = maker
   const lines = Array.from({ length: 5 }, waterLine)
   const sway = { value: 1 }, swayEnd = { value: 0.55 }
-  const machine = buildMachine(maker, lines[0]), shirt = buildShirt(maker, sway, lines[1]), basket = buildBasket(maker, lines[2])
+  const machine = buildMachine(maker, lines[0])
+  await rest()
+  const shirt = buildShirt(maker, sway, lines[1]), basket = buildBasket(maker, lines[2])
+  await rest()
   const toys = new THREE.Group()
   toys.add(machine, shirt, basket)
   const buoyA = buildBuoy(maker, { float: '#69d2db', tower: '#fff1e4', band: '#2c9fd6' }, lines[3]), buoyB = buildBuoy(maker, { float: '#ff9fb8', tower: '#fff1e4', band: '#ef6f8d' }, lines[4])
@@ -64,6 +68,7 @@ export function createSea(engine: Engine, shapes: Shapes, aspect: number) {
   const shops = new THREE.Group()
   shops.add(buoyA, buoyB, clean)
   scene.add(toys, shops)
+  await rest()
 
   const thing = (object: THREE.Object3D, line: WaterLine, at: Float, a: number[], ah: number[], b: number[], bh: number[], tint: string): Thing =>
     ({ object, line, at: { ...at }, a: v4(a[0], a[1], a[2], a[3]), ah: v3(ah[0], ah[1], ah[2]), b: v4(b[0], b[1], b[2], b[3]), bh: v3(bh[0], bh[1], bh[2]), tint: new THREE.Color(tint) })
@@ -96,6 +101,7 @@ export function createSea(engine: Engine, shapes: Shapes, aspect: number) {
   const cloudsEvening = createClouds(engine, random, [[-26, -46, 8, 2.2], [36, -44, 8, 3.2], [52, -50, 9, 2.4]])
   const agung = createMountAgung(engine, tall ? 7 : 17, -66)
   scene.add(water, sky, clouds, cloudsEvening, agung)
+  await rest()
 
   // Foam
   const white = foamMaterial(materials, engine), suds = createSuds(engine, white, machine.water, 1.15, random)
@@ -113,6 +119,7 @@ export function createSea(engine: Engine, shapes: Shapes, aspect: number) {
   foamShops.build(engine, white)
   toys.add(foamToys.mesh)
   shops.add(foamShops.mesh)
+  await rest()
 
   // Soap bubbles
   const rising = (sources: number[][], count: number): Bubble[] => Array.from({ length: count }, (_, i) => {

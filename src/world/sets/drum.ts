@@ -2,7 +2,7 @@
 import * as THREE from 'three'
 import { createBubbles } from '../bubbles.ts'
 import { daylight } from '../daylight.ts'
-import { studio, type Engine } from '../engine.ts'
+import { studio, type Engine, type Rest } from '../engine.ts'
 import { createRandom } from '../foam.ts'
 import { OUT_GLSL } from '../glsl.ts'
 import { clock } from '../materials.ts'
@@ -12,7 +12,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 
 const R = 3.2, DEEP = 6.4, LEVEL = -1.55
 
-export function createDrum(engine: Engine, shapes: Shapes, aspect: number) {
+export async function createDrum(engine: Engine, shapes: Shapes, aspect: number, rest: Rest) {
   const { keep, level, foam, ripple } = engine, full = level === 'full', tall = aspect < 0.85
   const scene = new THREE.Scene()
   scene.background = new THREE.Color('#dff2f6')
@@ -22,6 +22,7 @@ export function createDrum(engine: Engine, shapes: Shapes, aspect: number) {
     { color: '#c9f4ff', intensity: 3, pos: [10, 2, -2], size: [4, 10] },
   ] })
   scene.environmentIntensity = 0.78
+  await rest()
   const lamp = new THREE.DirectionalLight('#fff6ea', 2.3)
   lamp.position.set(-2.4, 4.5, 8)
   lamp.target.position.set(0, -0.8, 0)

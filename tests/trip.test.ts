@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { decideMode } from '../src/state/decideMode.ts'
-import { progressAt, sceneAt } from '../src/trip/progress.ts'
+import { knobLive, progressAt, sceneAt } from '../src/trip/progress.ts'
 import { drift, stampAt } from '../src/trip/drift.ts'
 
 const heights = [1000, 1500, 1500, 1200, 2000, 1800, 1000]
@@ -23,6 +23,21 @@ test('progress never goes back while scrolling down', () => {
 })
 test('unmeasured sections do not give NaN', () => {
   assert.equal(progressAt(0, [0, 0, 0], [0, 0, 0], 800), 0)
+})
+
+test('light version: the dive has no height and never counts, so the hero stays the hero', () => {
+  const light = [1000, 0, 1500, 1200, 2000, 1800, 1000]
+  // A hidden section measures 0 at the top of the window, wherever the page is scrolled to.
+  for (const hiddenTop of [0, 60, 400, 999]) {
+    const at = light.map((_, i) => (i === 1 ? hiddenTop : light.slice(0, i).reduce((a, b) => a + b, 0)))
+    assert.equal(progressAt(60, at, light, view), 0.06, `hidden top ${hiddenTop}`)
+    assert.equal(progressAt(999, at, light, view), 0.999)
+    assert.equal(progressAt(1750, at, light, view), 2.5)
+  }
+})
+test('the knob takes a finger only where the machine stands in front of the visitor', () => {
+  for (const p of [3, 3.3, 3.6]) assert.equal(knobLive(p), true, String(p))
+  for (const p of [0, 0.5, 1.8, 2.5, 4, 5, 5.5, 6.2, 7]) assert.equal(knobLive(p), false, String(p))
 })
 
 const good = { saved: null, webgl2: true, reducedMotion: false, saveData: false, failed: false } as const
