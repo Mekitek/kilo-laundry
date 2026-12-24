@@ -6,13 +6,13 @@ import { formatKilo, toKilo } from '../lib/kilo.ts'
 import { knobTurn } from '../lib/knob.ts'
 import { startLevel } from '../lib/level.ts'
 import { skipFrame } from '../lib/pace.ts'
+import { theLoader } from '../loader/loader.ts'
 import { estimate, formatRupiah } from '../lib/price.ts'
 import { followSea } from '../sound/sound.ts'
 import { useOrder } from '../state/order.ts'
 import { knobLive } from '../trip/progress.ts'
 import { onJump, tripProgress } from '../trip/trip.ts'
 import type { Free, Input, Level, World } from '../world/world.ts'
-import { Door } from './Door.tsx'
 import { Still } from './Still.tsx'
 
 /** Phones get lighter shapes: less to load and less to draw. */
@@ -23,9 +23,8 @@ type Load = typeof import('../world/world.ts')
 type Shapes = Awaited<ReturnType<Load['loadShapes']>>
 /** Kept between mounts: switching to the light version and back does not load everything again. */
 const loading: Partial<Record<Level, Promise<[Load, Shapes]>>> = {}
-let tellPart: (part: number) => void = () => {}
 const load = (level: Level) => (loading[level] ??= Promise.all([
-  import('../world/world.ts').then(async (code) => [code, await code.loadShapes(import.meta.env.BASE_URL + MODELS[level], (part) => tellPart(0.12 + part * 0.38))] as [Load, Shapes]),
+  import('../world/world.ts').then(async (code) => [code, await code.loadShapes(import.meta.env.BASE_URL + MODELS[level], (part) => theLoader().part(0.1 + part * 0.4))] as [Load, Shapes]),
   document.fonts.load('400 150px Getai', '0123456789,KG'),
 ]).then(([loaded]) => loaded, (error) => {
   delete loading[level]
@@ -51,12 +50,10 @@ function freeBeside(selector: string, w: number, h: number): Free {
 export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => void }) {
   const holder = useRef<HTMLDivElement>(null)
   const order = useOrder()
-  const latest = useRef({ order, onFail })
+  const latest = useRef({ order, onFail, onLight })
   useEffect(() => {
-    latest.current = { order, onFail }
+    latest.current = { order, onFail, onLight }
   })
-  const [part, setPart] = useState(0.05)
-  const [ready, setReady] = useState(false)
   const [level, setLevel] = useState(() => startLevel({ coarse: matchMedia('(pointer: coarse)').matches, width: innerWidth, cores: navigator.hardwareConcurrency }))
   const [tall, setTall] = useState(() => innerWidth / innerHeight < 0.85)
 
@@ -181,7 +178,8 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
       fail()
     }
 
-    tellPart = setPart
+    const loader = theLoader()
+    loader.show(() => latest.current.onLight())
     const undoSea = followSea(() => world?.heave() ?? null)
     const undoJump = onJump(() => new Promise((done) => {
       if (!world) return done()
@@ -202,7 +200,7 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
       if (stopped) return
       box.append(canvas)
       canvas.addEventListener('webglcontextlost', lost)
-      const made = await code.createWorld(canvas, shapes, level, innerWidth / innerHeight, (part) => tellPart(0.5 + part * 0.5), () => stopped)
+      const made = await code.createWorld(canvas, shapes, level, innerWidth / innerHeight, (part) => theLoader().part(0.5 + part * 0.45), () => stopped)
       world = made
       if (import.meta.env.DEV) Object.assign(window, { world })
       measure()
@@ -218,11 +216,10 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
           measure()
         }
       }
-      setPart(1)
       p = tripProgress()
       frame = requestAnimationFrame(draw)
       canvas.dataset.siap = 'ya'
-      setReady(true)
+      loader.done()
     }).catch((error: unknown) => {
       if (stopped) return
       console.warn('3D could not start', error)
@@ -261,7 +258,6 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
     <>
       <div className="laut-awal" aria-hidden="true"><Still name="beranda" first /></div>
       <div ref={holder} className="kanvas" />
-      <Door part={part} open={ready} onLight={onLight} />
     </>
   )
 }

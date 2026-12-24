@@ -1,7 +1,6 @@
 @import 'tailwindcss';
 
 /* DT Getai Grotesk Display by Sylvester Tan, Death of Typography, SIL Open Font License. Credits: README.md and page footer. */
-@font-face { font-family: 'Getai'; src: url('/fonts/DT-Getai.woff2') format('woff2'); font-display: swap; }
 
 :root {
   --teks: 'Trebuchet MS', 'Segoe UI', sans-serif;
@@ -45,16 +44,6 @@
 .laut-awal { position: fixed; inset: 0 0 auto; height: 100lvh; background: linear-gradient(#cdeef3, #fdeee2 42%, #8fd3ec 56%, var(--laut)); isolation: isolate; }
 [data-putar] { cursor: grabbing; user-select: none; }
 
-/* ---------- loading door ---------- */
-.pintu { position: fixed; z-index: 20; inset: auto 0 calc(150px + env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 8px; pointer-events: none; }
-.pintu p { padding: 3px 12px; border-radius: 5px; background: var(--kain); font-weight: 700; }
-.pintu button { pointer-events: auto; }
-.pintu-air { transition: transform 0.5s cubic-bezier(0.3, 0, 0.3, 1); }
-.pintu-ombak { animation: ombak 1.6s linear infinite; }
-.pintu[data-buka='true'] { animation: buka 0.55s cubic-bezier(0.6, 0, 0.9, 0.4) forwards; }
-@keyframes ombak { to { transform: translateX(120px); } }
-@keyframes buka { 99% { opacity: 0; transform: scale(2.6); visibility: visible; } to { opacity: 0; visibility: hidden; } }
-@media (min-width: 1000px) { .pintu { inset: auto 0 18%; } }
 
 @media (max-width: 999px) { html { scroll-padding-bottom: 100px; } }
 
@@ -148,7 +137,7 @@ footer p a { text-decoration: underline; text-underline-offset: 3px; }
 @keyframes naik { from { transform: translateY(26px); opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .huruf, .pemilih[open], .pintu-ombak { animation: none; }
+  .huruf, .pemilih[open] { animation: none; }
   .tombol { transition: none; }
 }
 

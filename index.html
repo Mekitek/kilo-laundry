@@ -10,9 +10,13 @@
     <meta property="og:description" content="Laundry kiloan di Denpasar, Bali. Satu mesin, satu customer." />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="preload" href="./fonts/DT-Getai.woff2" as="font" type="font/woff2" crossorigin />
+    <!--mulai-->
+    <!--muat-gaya-->
     <script data-awal>
       // Runs before the first picture: will this visit open in 3D? Then show the loading screen at once and fetch the big files together with the app.
       ;(() => {
+        const page = document.documentElement
+        addEventListener('error', (event) => event.target.tagName === 'SCRIPT' && (page.dataset.muat = 'gagal'), true)
         let saved = null
         try {
           saved = localStorage.getItem('kilo-laundry-tampilan')
@@ -21,21 +25,50 @@
         }
         const is = (query) => matchMedia(query).matches
         if (saved ? saved !== '3d' : is('(prefers-reduced-motion: reduce)') || navigator.connection?.saveData === true) return
-        document.documentElement.dataset.muat = ''
+        page.dataset.muat = ''
         const light = is('(pointer: coarse)') || innerWidth < 900 || (navigator.hardwareConcurrency ?? 8) < 6
         const load = (link) => document.head.append(Object.assign(document.createElement('link'), link, { crossOrigin: 'anonymous' }))
         load({ rel: 'preload', as: 'fetch', href: light ? './models-hp.kl' : './models.kl' })
+        // The door appears in one piece, not part by part.
+        const pictures = ['muka', 'tabung', 'ombak-depan', 'ombak-belakang', 'gelembung', 'layar']
+        const wide = is('(min-width: 1000px), (orientation: landscape)')
+        // The app waits for this (src/main.ts): it keeps a slow phone busy, and the door has to be there and moving before that.
+        window.pintu = Promise.allSettled(pictures.map((name) => {
+          const picture = new Image()
+          picture.src = `./muat/${name}${name === 'muka' ? (wide ? '-lebar' : '-tegak') : ''}.webp`
+          return picture.decode()
+        })).then(() => {
+          page.dataset.gambar = ''
+          return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+        })
         const world = '%world%'
         if (world.endsWith('.js')) load({ rel: 'modulepreload', href: world })
       })()
     </script>
   </head>
   <body>
+    <div class="muat">
+      <div class="m-gambar" aria-hidden="true">
+        <i class="m-tabung"></i>
+        <div class="m-naik"><div class="m-tinggi"><div class="m-goyang">
+          <i class="m-ombak m-belakang"></i><i class="m-ombak m-depan"></i>
+          <div class="m-air"><i class="m-gelembung"></i><i class="m-gelembung"></i><i class="m-gelembung"></i><i class="m-gelembung"></i><i class="m-gelembung"></i></div>
+        </div></div></div>
+        <i class="m-muka"></i>
+      </div>
+      <div class="m-kata">
+        <p class="m-layar" role="status"><span class="m-isi">Mesin diisi air</span><span class="m-siap">Siap</span><span class="m-gagal">Gagal dimuat</span></p>
+        <!-- Works before the app is there. When it is, src/loader/loader.ts takes over the first button. -->
+        <button type="button" class="m-tombol m-ringan" data-ringan onclick="try { localStorage.setItem('kilo-laundry-tampilan', 'light') } catch {} location.reload()">Pakai versi ringan</button>
+        <button type="button" class="m-tombol m-ulang" onclick="location.reload()">Muat ulang</button>
+      </div>
+    </div>
     <div id="root"></div>
     <noscript>
+      <style>.muat { display: none !important }</style>
       Kilo Laundry, laundry kiloan di Denpasar. Kilolaundry: Jl. Pulau Adi No.23, 0819-3499-2684. Kilo Laundry 2: Jl. Tukad Pancoran II, Gang
       Lestari 2x No.40, 0878-6021-3682.
     </noscript>
-    <script type="module" src="/src/main.tsx"></script>
+    <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

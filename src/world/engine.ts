@@ -2,7 +2,6 @@ import * as THREE from 'three'
 import type { Level } from '../lib/level.ts'
 import { BAKE_FOAM, BAKE_RIPPLE, FULLSCREEN_VERT, GRADE_GLSL } from './glsl.ts'
 
-
 export type { Level }
 /** Between two heavy steps: tells how far the start is and lets the browser draw and react. Throws when nobody waits for the world any more. */
 export type Rest = () => Promise<void>

@@ -9,16 +9,20 @@ import { decideMode } from '../src/state/decideMode.ts'
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8')
 const script = /<script data-awal>([\s\S]*?)<\/script>/.exec(html)?.[1] ?? ''
 
-type Device = { saved: string | null; calm: boolean; saveData: boolean; coarse: boolean; width: number; cores: number; locked?: boolean }
+type Device = { saved: string | null; calm: boolean; saveData: boolean; coarse: boolean; width: number; cores: number; locked?: boolean; lost?: boolean }
 function boot(d: Device) {
   const links: { rel: string; href: string }[] = [], root = { dataset: {} as Record<string, string> }
+  const outside: { pintu?: Promise<void> } = {}, frames: (() => void)[] = []
+  let failed: (event: { target: unknown }) => void = () => {}
   vm.runInNewContext(script, {
     localStorage: { getItem() { if (d.locked) throw new Error('no storage'); return d.saved } },
     matchMedia: (query: string) => ({ matches: query.includes('coarse') ? d.coarse : d.calm }),
-    navigator: { connection: { saveData: d.saveData }, hardwareConcurrency: d.cores }, innerWidth: d.width,
+    navigator: { connection: { saveData: d.saveData }, hardwareConcurrency: d.cores }, innerWidth: d.width, Image: class { src = ''; decode = () => d.lost ? Promise.reject(new Error('lost')) : Promise.resolve() },
+    window: outside, requestAnimationFrame: (next: () => void) => void frames.push(next),
+    addEventListener: (_name: string, listener: typeof failed) => void (failed = listener),
     document: { documentElement: root, head: { append: (link: { rel: string; href: string }) => links.push(link) }, createElement: () => ({}) },
   })
-  return { loader: 'muat' in root.dataset, files: links.map((l) => l.href) }
+  return { loader: 'muat' in root.dataset, files: links.map((l) => l.href), page: root.dataset, failed, outside, frames }
 }
 const all: Device[] = [null, 'light', '3d'].flatMap((saved) => [true, false].flatMap((calm) => [true, false].flatMap((saveData) => [[true, 390, 8], [false, 1440, 12], [false, 1440, 4], [false, 800, 12]].map(([coarse, width, cores]) => ({ saved, calm, saveData, coarse, width, cores }) as Device))))
 
@@ -34,4 +38,27 @@ test('start script: loads the shapes that the app will ask for, and none for the
 })
 test('start script: works without storage', () => {
   assert.equal(boot({ ...all.at(-1)!, saved: null, calm: false, saveData: false, locked: true }).loader, true)
+})
+test('start script: says so when the app itself does not arrive, and only then', () => {
+  for (const saved of ['light', '3d'] as const) {
+    const { page, failed } = boot({ ...all[0], saved })
+    failed({ target: { tagName: 'IMG' } })
+    assert.notEqual(page.muat, 'gagal')
+    failed({ target: { tagName: 'SCRIPT' } })
+    assert.equal(page.muat, 'gagal')
+  }
+})
+test('start script: the app waits until the door is on the screen, also when a picture is lost', async () => {
+  for (const lost of [false, true]) {
+    const { outside, frames, page } = boot({ ...all[0], saved: '3d', lost })
+    let on = false
+    void outside.pintu!.then(() => (on = true))
+    await new Promise((done) => setTimeout(done))
+    assert.deepEqual([page.gambar, on, frames.length], ['', false, 1])
+    frames.shift()!()
+    frames.shift()!()
+    await new Promise((done) => setTimeout(done))
+    assert.equal(on, true)
+  }
+  assert.equal(boot({ ...all[0], saved: 'light' }).outside.pintu, undefined)
 })
