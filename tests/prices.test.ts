@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { PIECES, SERVICES } from '../src/data/services.ts'
 import { SHOPS } from '../src/data/shops.ts'
 import { file } from '../src/lib/file.ts'
-import { cheapest, formatRupiah } from '../src/lib/price.ts'
+import { estimate, firstPrice, formatRupiah } from '../src/lib/price.ts'
 import { pieceMessage } from '../src/lib/whatsapp.ts'
 import { withoutScript } from '../src/lib/withoutScript.ts'
 import { readVisit } from '../src/state/visit.ts'
@@ -17,9 +17,10 @@ test('every price is a real amount and no name stands twice in one group', () =>
   assert.equal(new Set(SERVICES.map((s) => s.name)).size, SERVICES.length)
   assert.equal(new Set(pieces.map((p) => p.group + p.name)).size, pieces.length)
 })
-test('the start price is the lowest one of the list', () => {
-  assert.equal(cheapest([{ id: 'a', name: 'A', pricePerKilo: 7000 }, { id: 'b', name: 'B', pricePerKilo: 8000, perShop: { adi: { pricePerKilo: 6500 } } }]), 6500)
-  assert.equal(cheapest([]), null)
+test('the hero names the service that the machine opens with, so that both numbers fit', () => {
+  assert.equal(firstPrice(SERVICES), 'Regular Rp 7.000/kg')
+  assert.equal(formatRupiah(estimate(SERVICES[0], 5, 'adi').total), 'Rp 35.000')
+  assert.equal(firstPrice([]), null)
 })
 test('without scripts a visitor still reads all prices, hours and numbers', () => {
   const html = withoutScript()

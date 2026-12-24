@@ -1,6 +1,6 @@
 import { SERVICES } from '../data/services.ts'
 import { file } from '../lib/file.ts'
-import { cheapest, formatRupiah } from '../lib/price.ts'
+import { firstPrice } from '../lib/price.ts'
 import type { Mode } from '../state/decideMode.ts'
 import { useOrder } from '../state/order.ts'
 import { jumpTo } from '../trip/trip.ts'
@@ -9,7 +9,7 @@ import { Sheet } from '../ui/Sheet.tsx'
 import { Still } from '../ui/Still.tsx'
 
 export function Hero({ mode, onSwitch }: { mode: Mode; onSwitch?: () => void }) {
-  const { setPicking } = useOrder(), from = cheapest(SERVICES)
+  const { setPicking } = useOrder(), price = firstPrice(SERVICES)
   return (
     <section id="beranda" className="adegan" style={{ '--panjang': 1.5 }}>
       <div className="panggung">
@@ -20,7 +20,7 @@ export function Hero({ mode, onSwitch }: { mode: Mode; onSwitch?: () => void }) 
         <Sheet mode={mode} side="penuh" className="pembuka">
           <div className="semboyan">
             <p className="tajuk">Laundry kiloan di Denpasar</p>
-            <p>Dua cabang{from && <>, mulai <span className="utuh">{formatRupiah(from)}/kg</span></>}.</p>
+            <p>Dua cabang{price && <>, <span className="utuh">{price}</span></>}.</p>
             {onSwitch && <button type="button" className="tautan" onClick={onSwitch}>{mode === '3d' ? 'Versi ringan' : 'Versi 3D'}</button>}
           </div>
           <div className="pasangan">

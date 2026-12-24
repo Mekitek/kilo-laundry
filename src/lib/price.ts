@@ -20,8 +20,5 @@ export function termsText(service: Service, shop: ShopId): string {
   return [minKilo && `mulai ${formatKilo(minKilo)} kg`, finish && `selesai ${finish}`].filter(Boolean).join(', ')
 }
 
-/** Lowest price per kilo of the whole list, for "mulai Rp ...". */
-export function cheapest(services: Service[]): number | null {
-  const all = services.flatMap((s) => [s.pricePerKilo, ...Object.values(s.perShop ?? {}).map((terms) => terms.pricePerKilo ?? s.pricePerKilo)])
-  return all.length ? Math.min(...all) : null
-}
+/** Price for the hero: the first service, which is also the one the machine opens with. */
+export const firstPrice = ([first]: Service[]) => (first ? `${first.name} ${formatRupiah(first.pricePerKilo)}/kg` : null)
