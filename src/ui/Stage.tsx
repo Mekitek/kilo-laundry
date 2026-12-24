@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { SHOPS } from '../data/shops.ts'
-import { createGuard } from '../lib/guard.ts'
+import { createGuard, sharpFor } from '../lib/guard.ts'
 import { shopStatus } from '../lib/hours.ts'
 import { formatKilo, toKilo } from '../lib/kilo.ts'
 import { knobTurn } from '../lib/knob.ts'
@@ -209,6 +209,15 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
       p = tripProgress()
       await made.warm(input(0))
       if (stopped) return
+      if (level === 'phone') {
+        // Chosen before anybody sees the scene, so the picture does not get softer in front of the visitor.
+        const fits = sharpFor(made.pace(input(0)), dpr)
+        if (!fits) return fail()
+        if (fits < dpr) {
+          dpr = fits
+          measure()
+        }
+      }
       setPart(1)
       p = tripProgress()
       frame = requestAnimationFrame(draw)

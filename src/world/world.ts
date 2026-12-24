@@ -206,6 +206,25 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
         await rest()
       }
     },
+    /** Milliseconds for one picture, now and at half the sharpness. Reading a pixel back waits until the picture is really done. */
+    pace(input: Input) {
+      const gl = renderer.getContext(), pixel = new Uint8Array(4), sharp = renderer.getPixelRatio()
+      const time = () => {
+        let best = Infinity
+        for (let i = 0; i < 5; i++) {
+          const start = performance.now()
+          world.frame(4, 0.016, input)
+          gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel)
+          if (i) best = Math.min(best, performance.now() - start)
+        }
+        return best
+      }
+      const full = time()
+      renderer.setPixelRatio(sharp / 2)
+      const half = time()
+      renderer.setPixelRatio(sharp)
+      return { full, half }
+    },
     info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, place }),
     scenes,
     dispose() {

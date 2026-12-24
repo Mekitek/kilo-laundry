@@ -29,3 +29,14 @@ export function createGuard() {
     return null
   }
 }
+
+const PICTURE = 14, SOFTEST = 0.9
+/**
+ * How sharp to start. full and half = milliseconds for one picture at the most allowed sharpness and at half of it.
+ * The difference tells what the pixels cost, the rest stays the same at any sharpness. null = too slow for 3D.
+ */
+export function sharpFor({ full, half }: { full: number; half: number }, most: number): number | null {
+  const pixels = Math.max(0.01, (full - half) / 0.75), rest = Math.max(0, full - pixels), softest = Math.min(most, SOFTEST)
+  if (rest + pixels * (softest / most) ** 2 > 70) return null
+  return Math.min(most, Math.max(softest, most * Math.sqrt(Math.max(4, PICTURE - rest) / pixels)))
+}

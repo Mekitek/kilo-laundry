@@ -5,6 +5,7 @@ import { test } from 'node:test'
 import { gunzipSync } from 'node:zlib'
 import * as THREE from 'three'
 import { SHOPS } from '../src/data/shops.ts'
+import { sharpFor } from '../src/lib/guard.ts'
 import { shopStatus } from '../src/lib/hours.ts'
 import { skipFrame } from '../src/lib/pace.ts'
 import { weld } from '../src/world/weld.ts'
@@ -87,4 +88,15 @@ test('opening hours: asking sixty times a second asks the clock once a minute', 
   } finally {
     Intl.DateTimeFormat.prototype.formatToParts = real
   }
+})
+
+test('start sharpness: only what the pixels cost counts, because a slow processor gains nothing from a blurred picture', () => {
+  assert.equal(sharpFor({ full: 6, half: 3 }, 1.6), 1.6, 'fast phone')
+  assert.equal(sharpFor({ full: 13, half: 12 }, 1.6), 1.6, 'slow processor, fast graphics')
+  const slow = sharpFor({ full: 24, half: 9 }, 1.6)!
+  assert.ok(slow > 1 && slow < 1.3, `${slow}`)
+  assert.equal(sharpFor({ full: 48, half: 15 }, 1.6), 0.9, 'very slow graphics')
+  assert.equal(sharpFor({ full: 48, half: 15 }, 0.8), 0.8, 'never sharper than allowed')
+  assert.equal(sharpFor({ full: 260, half: 90 }, 1.6), null, 'hopeless: light version')
+  assert.equal(sharpFor({ full: 5, half: 6 }, 1.6), 1.6, 'noise in the clock')
 })
