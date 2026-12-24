@@ -5,6 +5,7 @@ import { note, resumed, saveVisit } from '../state/visit.ts'
 import { startGlide } from './glide.ts'
 import { progressAt, sceneAt, scrollAt } from './progress.ts'
 import { placeOf, placeWords } from './spots.ts'
+import { createSteps, jumpNeeded, type Way } from './steps.ts'
 
 gsap.registerPlugin(ScrollTrigger)
 // The browser bar of a phone slides in and out while scrolling. That must not move the scenes.
@@ -15,7 +16,9 @@ export type SceneId = (typeof SCENES)[number]
 
 let progress = 0
 const listeners = new Set<(p: number) => void>()
-const jumpers = new Set<() => Promise<void>>()
+const jumpers = new Set<(way: Way) => Promise<void>>()
+let steps: ReturnType<typeof createSteps> | null = null, goTo: (place: number, past?: number, behavior?: ScrollBehavior) => void = () => {}
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** Where the visitor is in the trip, 0 to 7. */
 export const tripProgress = () => progress
@@ -34,8 +37,8 @@ export function useTrip(onProgress: (p: number) => void) {
   }, [])
 }
 
-/** The 3D world can cover the screen before a jump, so that nobody sees the whole trip rush past. */
-export function onJump(cover: () => Promise<void>) {
+/** The 3D world hides a jump behind water, so that nobody sees the whole trip rush past. It answers when the page may move. */
+export function onJump(cover: (way: Way) => Promise<void>) {
   jumpers.add(cover)
   return () => void jumpers.delete(cover)
 }
@@ -59,7 +62,7 @@ export function startTrip(): () => void {
     for (const listener of listeners) listener(progress)
     placeWords(progress)
   }
-  const goTo = (place: number, past = 0) => scrollTo({ top: scrollAt(place, tops, heights, viewport) + past, behavior: 'instant' })
+  goTo = (place, past = 0, behavior = 'instant') => scrollTo({ top: scrollAt(place, tops, heights, viewport) + past, behavior })
   // A turned phone or a keyboard on the screen makes every scene longer or shorter. The visitor stays in the same one.
   const resize = () => {
     if (main.offsetHeight === length) return
@@ -76,6 +79,22 @@ export function startTrip(): () => void {
     if (place === null) return
     goTo(place)
     update()
+  }
+  // The back or forward button of the browser.
+  const arrive = ({ state }: PopStateEvent) => {
+    const open = document.querySelector<HTMLDialogElement>('dialog[open]')
+    if (open) {
+      // Back closes a window that lies over the page, and the page stays where it is.
+      open.close()
+      const home = steps!.wayHome(state)
+      if (home) return history.go(home)
+    }
+    const goal = steps!.arrive(state, here())
+    if (!goal || Math.abs(goal.place - here()) < 0.02) return
+    void travel(goal.way, goal.place, () => {
+      goTo(goal.place, 0, jumpers.size || calm() ? 'instant' : 'smooth')
+      focusOn(document.getElementById(SCENES[Math.min(SCENES.length - 1, Math.floor(goal.place + 0.1))]))
+    })
   }
   const leave = () => {
     note({ place: progress })
@@ -101,9 +120,12 @@ export function startTrip(): () => void {
   const stopGlide = startGlide()
   document.addEventListener('visibilitychange', hide)
   addEventListener('pagehide', leave)
+  addEventListener('popstate', arrive)
   measure()
   if (!opened) {
     opened = true
+    // Said to ScrollTrigger too: with every refresh it puts back what it found at the start, and the browser would scroll before the water is there.
+    ScrollTrigger.clearScrollMemory('manual')
     history.scrollRestoration = 'manual'
     // The browser looked for #cabang before the page was there.
     const id = SCENES.find((s) => `#${s}` === location.hash)
@@ -111,6 +133,10 @@ export function startTrip(): () => void {
     else if (id) document.getElementById(id)!.scrollIntoView({ behavior: 'instant' })
   }
   update()
+  if (!steps) {
+    steps = createSteps(history)
+    steps.start(progressAt(scrollY, tops, heights, viewport))
+  }
   return () => {
     resized.disconnect()
     removeEventListener('resize', resize)
@@ -118,6 +144,7 @@ export function startTrip(): () => void {
     stopGlide()
     document.removeEventListener('visibilitychange', hide)
     removeEventListener('pagehide', leave)
+    removeEventListener('popstate', arrive)
     trigger.kill()
   }
 }
@@ -128,12 +155,28 @@ export function keepPlace() {
   scrollTo({ top: i ? document.getElementById(SCENES[i])!.getBoundingClientRect().top + scrollY : 0, behavior: 'instant' })
 }
 
+let travels = 0, heading: number | null = null
+/** Where the visitor is, or will be in a moment. */
+const here = () => heading ?? progress
+/** Of several quick wishes only the last one moves the page. */
+async function travel(way: Way, place: number, move: () => void) {
+  const mine = ++travels
+  heading = place
+  await Promise.all([...jumpers].map((cover) => cover(way)))
+  if (mine !== travels) return
+  heading = null
+  move()
+}
+const focusOn = (scene: Element | null) => scene?.querySelector<HTMLElement>('[tabindex="-1"]')?.focus({ preventScroll: true })
+
 export async function jumpTo(id: SceneId) {
-  const target = document.getElementById(id)
+  const target = document.getElementById(id), scene = SCENES.indexOf(id)
   if (!target) return
-  const covers = [...jumpers]
-  await Promise.all(covers.map((cover) => cover()))
-  target.scrollIntoView({ behavior: covers.length || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
-  target.querySelector<HTMLElement>('[tabindex="-1"]')?.focus({ preventScroll: true })
-  history.replaceState(null, '', `#${id}`)
+  const show = (behavior: ScrollBehavior) => {
+    target.scrollIntoView({ behavior: calm() ? 'instant' : behavior })
+    focusOn(target)
+  }
+  if (!jumpNeeded(here(), scene)) return heading === null ? show('smooth') : undefined
+  steps?.jump(id, scene, here())
+  await travel('up', scene, () => show(jumpers.size ? 'instant' : 'smooth'))
 }

@@ -7,7 +7,7 @@ import { Services } from './sections/Services.tsx'
 import { Shops } from './sections/Shops.tsx'
 import { theLoader } from './loader/loader.ts'
 import { useMode } from './state/mode.ts'
-import { keepPlace, startTrip } from './trip/trip.ts'
+import { jumpTo, keepPlace, startTrip } from './trip/trip.ts'
 import { Footer } from './ui/Footer.tsx'
 import { Menu } from './ui/Menu.tsx'
 import { PriceList } from './ui/PriceList.tsx'
@@ -27,7 +27,10 @@ export default function App() {
   const switchMode = can3d ? () => setMode(mode === '3d' ? 'light' : '3d') : undefined
   return (
     <div data-mode={mode}>
-      <a className="tombol t-kuning lewati" href="#harga"><span>Langsung ke hitung harga</span></a>
+      <a className="tombol t-kuning lewati" href="#harga" onClick={(e) => {
+        e.preventDefault()
+        void jumpTo('harga')
+      }}><span>Langsung ke hitung harga</span></a>
       {mode === '3d' && <Stage onFail={fail} onLight={() => setMode('light')} />}
       <main className="relative z-10">
         <Hero mode={mode} onSwitch={switchMode} />
