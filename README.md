@@ -1,39 +1,77 @@
 # Kilo Laundry
 
 Landing page 3D untuk **Kilo Laundry**, usaha laundry UMKM di Denpasar, Bali, dengan dua cabang.
-Dibuat untuk kompetisi **VibeIT 2026: Vibe Coding Landing Page UMKM**, Informatics Expo UII 2026.
+Dibuat untuk lomba **VibeIT 2026: Vibe Coding Landing Page UMKM**, Informatics Expo UII 2026.
 
-> **Status: tahap desain.** Kode website belum ada di repositori ini dan akan ditambahkan bertahap.
+![Mesin cuci, baju, dan keranjang mengapung di laut](public/stills/beranda-lebar.webp)
+
+**Situs:** menyusul setelah dipublikasikan.
 
 ## Tentang karya
 
-Pengunjung diajak dalam satu perjalanan laut. Mesin cuci, baju, dan keranjang mengapung di atas ombak Bali. Saat halaman digulir, kamera menyelam lewat pintu mesin cuci dan memperkenalkan layanan sampai ke kedua cabang.
+Seluruh halaman adalah satu perjalanan laut. Mesin cuci, baju, dan keranjang mengapung di atas ombak. Saat halaman digulir, kamera menyelam lewat pintu mesin cuci, berputar bersama cucian di dalam tabung, turun ke bawah laut, lalu muncul lagi saat matahari terbenam di depan dua cabang.
 
 Tujuannya sederhana: calon pelanggan cepat paham layanannya, tahu cabang mana yang buka, lalu memesan lewat WhatsApp.
 
-## Rencana fitur
+## Fitur
 
-- [ ] Hero 3D interaktif dengan air yang bergerak
-- [ ] Penghitung harga per kilogram yang mengisi pesan WhatsApp
-- [ ] Info dua cabang: buka atau tutup saat ini, peta, dan cabang terdekat
-- [ ] Menu navigasi yang jelas dan nyaman di ponsel
-- [ ] Versi ringan untuk perangkat yang tidak kuat menjalankan 3D
+- **Penghitung kilo di mesin cuci.** Putar kenop 3D, geser, tekan tombol, atau ketik beratnya. Pesan WhatsApp langsung tertulis.
+- **Dua cabang.** Status buka atau tutup selalu dihitung dengan waktu Bali (WITA), lengkap dengan alamat, WhatsApp, dan tautan Google Maps.
+- **Cari cabang terdekat.** Jarak dihitung di perangkat pengunjung. Lokasi tidak dikirim ke mana pun.
+- **Pemilih cabang.** Tidak ada pesan yang mengarah ke cabang yang tidak dipilih sendiri oleh pengunjung.
+- **Versi ringan.** Isi dan fitur sama, dengan gambar diam dari dunia 3D yang sama. Dipakai otomatis kalau perangkat tidak mendukung WebGL2, terlalu lambat, menghemat data, atau meminta gerakan dikurangi. Bisa diganti kapan saja.
+- **Bisa dipakai dengan keyboard** dan pembaca layar. Semua teks adalah HTML biasa, bukan gambar.
 
-Harga hanya akan ditampilkan setelah dikonfirmasi ke pihak laundry.
+Harga dan daftar layanan sengaja belum ditampilkan sampai pihak laundry mengonfirmasinya. Kalau sudah, cukup isi `src/data/services.ts`. Penghitung, layar mesin, dan pesan WhatsApp ikut menyesuaikan.
+
+## Menjalankan di komputer sendiri
+
+Perlu [Node.js](https://nodejs.org) 24 atau lebih baru.
+
+```bash
+npm install
+npm run dev
+```
+
+| Perintah | Kegunaan |
+|---|---|
+| `npm run dev` | menjalankan situs untuk pengembangan |
+| `npm run build` | membuat versi jadi di folder `dist` |
+| `npm run preview` | melihat hasil build |
+| `npm test` | menjalankan tes otomatis |
+| `npm run lint` | memeriksa gaya kode |
+| `npm run bake` | membuat ulang bentuk kain 3D (`public/models.kl`) |
+| `npm run stills` | memotret ulang gambar versi ringan (perlu `npm run dev` dan Microsoft Edge atau Chrome) |
+
+## Susunan kode
+
+```
+src/data       fakta cabang, layanan, dan harga: satu-satunya tempat untuk mengubahnya
+src/lib        logika murni: kilo, harga, jam buka, jarak, pesan WhatsApp
+src/state      pesanan dan pilihan tampilan (3D atau ringan)
+src/trip       posisi gulir menjadi posisi perjalanan
+src/sections   isi halaman
+src/ui         tombol, menu, dan komponen kecil
+src/world      dunia 3D: laut, mesin, kain, kamera
+scripts        pembuat bentuk kain dan gambar diam
+tests          tes otomatis
+```
 
 ## Teknologi
 
-React, TypeScript, Vite, Tailwind CSS, Three.js, GSAP, Motion, dan Magic UI.
+React, TypeScript, Vite, Tailwind CSS, Three.js, GSAP, dan Motion. Tidak ada server dan tidak ada pelacak. Semua model 3D dibuat sendiri dengan kode, tanpa model atau gambar unduhan.
 
 ## Penggunaan AI
 
-Karya ini dibuat dengan pendekatan *vibe coding* memakai Claude Code. Tim memberi arahan, memilih desain, dan menilai hasil. AI membantu riset, membuat mockup, dan menulis kode. Catatan prosesnya akan ditambahkan di sini.
+Karya ini dibuat dengan pendekatan *vibe coding* memakai Claude Code. Tim memberi arahan, memilih desain, dan menilai hasil. AI membantu riset, membuat contoh tampilan, menulis kode, dan menguji. Catatan lengkapnya, termasuk yang gagal, ada di [docs/proses-ai.md](docs/proses-ai.md).
 
 ## Tim
 
 Nama tim, sekolah, dan anggota akan ditambahkan.
 
-## Kredit
+## Sumber dan kredit
 
-- Nama dan logo Kilo Laundry adalah milik pemilik usahanya.
-- Font, ikon, dan pustaka pihak ketiga akan dicantumkan di sini beserta lisensinya.
+- Alamat, jam buka, nomor WhatsApp, dan rating: halaman Google Maps kedua cabang, dibaca 24 Desember 2026.
+- Nama Kilo Laundry adalah milik pemilik usahanya.
+- Huruf judul: DT Getai Grotesk Display oleh Sylvester Tan, [Death of Typography](https://deathoftypography.com/getai-grotesk-display/), [SIL Open Font License](public/fonts/OFL.txt).
+- Pustaka: React, Three.js, Motion, Tailwind CSS, dan Vite (lisensi MIT), GSAP ([lisensi standar tanpa biaya](https://gsap.com/standard-license)).
