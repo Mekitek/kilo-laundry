@@ -12,6 +12,7 @@ import { Chat } from '../ui/icons.tsx'
 import { KiloControl } from '../ui/KiloControl.tsx'
 import { Sheet } from '../ui/Sheet.tsx'
 import { Still } from '../ui/Still.tsx'
+import { Roll } from '../ui/Roll.tsx'
 
 export function Counter({ mode }: { mode: Mode }) {
   const { kilo, service, setListing, shop: shopId, setShop, suggested, now } = useOrder()
@@ -50,7 +51,7 @@ export function Counter({ mode }: { mode: Mode }) {
             ))}
           </fieldset>
           <a className="tombol t-kuning" target="_blank" rel="noopener" href={waLink(shop, orderMessage({ shop, kilo, service }))}>
-            <Chat /><span>Pesan {formatKilo(kilo)} kg lewat WhatsApp</span>
+            <Chat /><Roll>Pesan {formatKilo(kilo)} kg lewat WhatsApp</Roll>
           </a>
         </Sheet>
       </div>

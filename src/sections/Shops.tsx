@@ -9,6 +9,7 @@ import { Chat } from '../ui/icons.tsx'
 import { Sheet } from '../ui/Sheet.tsx'
 import { Status } from '../ui/Status.tsx'
 import { Still } from '../ui/Still.tsx'
+import { Roll } from '../ui/Roll.tsx'
 
 const SAYS: Record<Exclude<LocateState, 'ok'>, string> = {
   idle: 'Lokasi dihitung di ponsel kamu dan tidak dikirim ke mana pun.',
@@ -29,7 +30,7 @@ export function Shops({ mode }: { mode: Mode }) {
         <div className="kepala" {...stand(SPOTS.cabang, SPOTS.toko[0])}>
           <h2 id="cabang-judul" tabIndex={-1} data-air="">Dua cabang<br />di Denpasar.</h2>
           <div className="terdekat">
-            <button type="button" className="tombol t-garis t-lepas" onClick={locate} aria-disabled={locateState === 'busy'}><span>Cari yang terdekat</span></button>
+            <button type="button" className="tombol t-garis t-lepas" onClick={locate} aria-disabled={locateState === 'busy'}><Roll>Cari yang terdekat</Roll></button>
             <p role="status">{locateState === 'ok' && here ? `Terdekat: ${nearest.name}, ${formatKm(distanceKm(here, nearest))} garis lurus dari kamu.` : SAYS[locateState === 'ok' ? 'idle' : locateState]}</p>
             <p className="hanya-meja">{SOURCE}</p>
           </div>
@@ -46,8 +47,8 @@ export function Shops({ mode }: { mode: Mode }) {
                 {here && <strong>{formatKm(distanceKm(here, shop))} dari kamu{shop.id === suggested && ', terdekat'}</strong>}
               </address>
               <div className="pasangan">
-                <a className="tombol t-kuning nomor" target="_blank" rel="noopener" href={waLink(shop, orderMessage({ shop, kilo, service }))}><Chat /><span className="sr-only">WhatsApp</span><span>{shop.phone}</span></a>
-                <a className="tombol t-garis" target="_blank" rel="noopener" href={shop.maps}><span><i>Buka di </i>Google Maps</span></a>
+                <a className="tombol t-kuning nomor" target="_blank" rel="noopener" href={waLink(shop, orderMessage({ shop, kilo, service }))}><Chat /><span className="sr-only">WhatsApp</span><Roll>{shop.phone}</Roll></a>
+                <a className="tombol t-garis" target="_blank" rel="noopener" href={shop.maps}><Roll><i>Buka di </i>Google Maps</Roll></a>
               </div>
               {i > 0 && <p className="kecil hanya-hp">{SOURCE}</p>}
             </Sheet>

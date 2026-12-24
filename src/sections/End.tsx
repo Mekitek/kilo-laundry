@@ -8,6 +8,7 @@ import { useTrip } from '../trip/trip.ts'
 import { Chat, Instagram } from '../ui/icons.tsx'
 import { Sheet } from '../ui/Sheet.tsx'
 import { Still } from '../ui/Still.tsx'
+import { Roll } from '../ui/Roll.tsx'
 
 const TITLE = <>Giliran <br />cucianmu.</>
 
@@ -39,8 +40,8 @@ export function End({ mode }: { mode: Mode }) {
           </ul>
           <p className="kecil">Rating Google, {FACTS_DATE}</p>
           <div className="pasangan">
-            <button type="button" className="tombol t-kuning" data-bunyi="buka" onClick={() => setPicking(true)}><Chat /><span>Pesan lewat WhatsApp</span></button>
-            <a className="tombol t-garis" target="_blank" rel="noopener" href={INSTAGRAM}><Instagram /><span className="nama-ig">Instagram</span></a>
+            <button type="button" className="tombol t-kuning" data-bunyi="buka" onClick={() => setPicking(true)}><Chat /><Roll>Pesan lewat WhatsApp</Roll></button>
+            <a className="tombol t-garis" target="_blank" rel="noopener" href={INSTAGRAM}><Instagram /><Roll className="nama-ig">Instagram</Roll></a>
           </div>
         </Sheet>
       </div>

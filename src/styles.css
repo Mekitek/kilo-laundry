@@ -122,10 +122,22 @@ h2.tajuk { font-weight: 400; }
 .t-garis { background-color: var(--isi); box-shadow: var(--sinar), 0 4px 14px rgb(6 50 100 / 0.1); }
 /* On the sea itself, without glass around it. */
 .t-lepas { background-color: rgb(255 255 255 / 0.4); color: var(--tinta); }
-@media (hover: hover) {
-  .t-kuning:hover { background-color: #ffe08a; }
-  .t-garis:not([aria-disabled='true']):hover { background-color: color-mix(in srgb, var(--isi), #fff 34%); }
+/* Water fills a button under the mouse, and for a moment after a tap (src/ui/fill.ts). --penuh: 0 empty, 1 full. The words roll up,
+   white ones come with the water (src/ui/Roll.tsx). Small and inside of a button, so it stays for visitors who want less motion. */
+.tombol { --penuh: 0; position: relative; isolation: isolate; overflow: clip; }
+.tombol[data-isi]:not([aria-disabled='true']) { --penuh: 1; }
+@media (hover: hover) { .tombol:hover:not([aria-disabled='true']) { --penuh: 1; } }
+.tombol::before {
+  content: ''; position: absolute; z-index: -1; inset: -9px 0 0; translate: 0 calc((1 - var(--penuh)) * 104%); background: linear-gradient(#1976ba, #0d5a9c);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 10' preserveAspectRatio='none'%3E%3Cpath d='M0 5C8 5 8 1 16 1S28 9 36 9 44 5 48 5V10H0Z'/%3E%3C/svg%3E") calc(var(--penuh) * -96px) 0 / 48px 10px repeat-x, linear-gradient(#000 0 0) 0 9.5px / 100% 100% no-repeat;
+  transition: translate 0.6s cubic-bezier(0.4, 0.1, 0.3, 1), mask-position 0.7s ease-out;
 }
+/* The bright edge of the glass, over the water. */
+.tombol::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--sinar); opacity: calc(var(--penuh) * 0.75); pointer-events: none; transition: opacity 0.3s; }
+:is(.tombol > svg, .layanan > :is(b, span)) { color: color-mix(in srgb, #fff calc(var(--penuh) * 100%), currentColor); transition: color 0.25s 0.1s; }
+.tombol > span.gulung { position: relative; text-box: normal; }
+.gulung > span { display: block; line-height: 1.15; text-box: trim-both cap alphabetic; translate: 0 calc(var(--penuh) * -2.9em); transition: translate 0.6s cubic-bezier(0.4, 0.1, 0.3, 1); }
+.gulung > span + span { position: absolute; inset: 0; color: #fff; translate: 0 calc((1 - var(--penuh)) * 2.9em); }
 .pasangan { display: flex; gap: 8px; }
 .nomor { font-variant-numeric: tabular-nums; }
 .tautan { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; cursor: pointer; }
@@ -235,6 +247,7 @@ h2.tajuk { font-weight: 400; }
 .mistar input:focus-visible ~ img { outline: 2.5px solid currentColor; outline-offset: 3px; }
 /* Name and price of the chosen service. A tap opens the price list. */
 .penghitung > .layanan { justify-content: flex-start; min-height: 46px; margin-bottom: calc(17 * var(--s)); padding: 0 40px 0 17px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 9l7 7 7-7' fill='none' stroke='%230d3158' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-position: right 15px center; background-size: 15px; background-repeat: no-repeat; }
+.layanan::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 9l7 7 7-7' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 15px center / 15px no-repeat; }
 .layanan b { margin-left: auto; font-weight: 400; line-height: 1.15; text-box: trim-both cap alphabetic; }
 .satuan { grid-column: 2; justify-self: end; margin-bottom: -14px; font-size: max(14px, 14.5 * var(--s)); }
 .cabang-pilih { display: flex; gap: calc(14 * var(--s)); margin: calc(14 * var(--s)) 0 calc(12 * var(--s)); padding: 0; border: 0; }
@@ -398,7 +411,7 @@ h2.tajuk { font-weight: 400; }
 @keyframes naik { from { opacity: 0; transform: translateY(40px); } }
 @keyframes muncul { from { opacity: 0; } }
 /* The words of the scene make room for it. */
-:root:has(.lapis[open]) [data-mode='3d'] :is(.lembar[data-hadir], .kepala, .menu, .cap-tempat, #layanan h2, .rambu[data-hadir]) { opacity: 0; transition: opacity 0.25s; }
+:root:has(.lapis[open]) [data-mode='3d'] :is([data-hadir], .menu, .cap-tempat) { opacity: 0; transition: opacity 0.25s; }
 .lapis h2 { font-size: calc(36 * var(--s)); line-height: 1; margin-left: -0.03em; text-box: trim-both cap alphabetic; }
 .lapis > p { margin-top: calc(15 * var(--s)); font-size: max(14px, 14.5 * var(--s)); text-wrap: balance; }
 .pemilih ul { margin: calc(18 * var(--s)) 0 0; padding: 0; list-style: none; }

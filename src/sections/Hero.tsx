@@ -8,6 +8,7 @@ import { jumpTo } from '../trip/trip.ts'
 import { Chat } from '../ui/icons.tsx'
 import { Sheet } from '../ui/Sheet.tsx'
 import { Still } from '../ui/Still.tsx'
+import { Roll } from '../ui/Roll.tsx'
 
 export function Hero({ mode, onSwitch }: { mode: Mode; onSwitch?: () => void }) {
   const { setPicking } = useOrder(), price = firstPrice(SERVICES)
@@ -28,8 +29,8 @@ export function Hero({ mode, onSwitch }: { mode: Mode; onSwitch?: () => void }) 
             <a className="tombol t-kuning" href="#harga" onClick={(e) => {
               e.preventDefault()
               void jumpTo('harga')
-            }}><span>Hitung harga</span></a>
-            <button type="button" className="tombol t-garis t-lepas" data-bunyi="buka" onClick={() => setPicking(true)}><Chat /><span>Pesan lewat <br />WhatsApp</span></button>
+            }}><Roll>Hitung harga</Roll></a>
+            <button type="button" className="tombol t-garis t-lepas" data-bunyi="buka" onClick={() => setPicking(true)}><Chat /><Roll>Pesan lewat <br />WhatsApp</Roll></button>
           </div>
         </Sheet>
       </div>

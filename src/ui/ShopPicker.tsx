@@ -5,6 +5,7 @@ import { useOrder } from '../state/order.ts'
 import { Dialog } from './Dialog.tsx'
 import { Chat } from './icons.tsx'
 import { Status } from './Status.tsx'
+import { Roll } from './Roll.tsx'
 
 /** Opened by the general WhatsApp buttons, so that people see which shop they write to. */
 export function ShopPicker() {
@@ -19,12 +20,12 @@ export function ShopPicker() {
             <p>{shop.street}{here && `, ${formatKm(distanceKm(here, shop))} dari kamu`}</p>
             <p className="tajuk"><Status shop={shop} /></p>
             <a className="tombol t-kuning nomor" target="_blank" rel="noopener" href={waLink(shop, orderMessage({ shop, kilo, service }))} onClick={() => setPicking(false)}>
-              <Chat /><span className="sr-only">WhatsApp</span><span>{shop.phone}</span>
+              <Chat /><span className="sr-only">WhatsApp</span><Roll>{shop.phone}</Roll>
             </a>
           </li>
         ))}
       </ul>
-      <button type="button" className="tombol t-garis" data-bunyi="tutup" onClick={() => setPicking(false)}><span>Batal</span></button>
+      <button type="button" className="tombol t-garis" data-bunyi="tutup" onClick={() => setPicking(false)}><Roll>Batal</Roll></button>
     </Dialog>
   )
 }

@@ -6,6 +6,7 @@ import { pieceMessage, waLink } from '../lib/whatsapp.ts'
 import { useOrder } from '../state/order.ts'
 import { Dialog } from './Dialog.tsx'
 import { Chat } from './icons.tsx'
+import { Roll } from './Roll.tsx'
 
 /** All prices. A tap on one per kilo puts it in the counter. */
 export function PriceList() {
@@ -48,8 +49,8 @@ export function PriceList() {
         <p className="kecil">Harga per {PRICES_DATE}.</p>
       </div>
       <div className="langkah">
-        <a className="tombol t-kuning" target="_blank" rel="noopener" href={waLink(shop, pieceMessage(shop))}><Chat /><span>Pesan satuan <br />ke {shop.name}</span></a>
-        <button type="button" className="tombol t-garis" data-bunyi="tutup" onClick={close}><span>Tutup</span></button>
+        <a className="tombol t-kuning" target="_blank" rel="noopener" href={waLink(shop, pieceMessage(shop))}><Chat /><Roll>Pesan satuan <br />ke {shop.name}</Roll></a>
+        <button type="button" className="tombol t-garis" data-bunyi="tutup" onClick={close}><Roll>Tutup</Roll></button>
       </div>
     </Dialog>
   )

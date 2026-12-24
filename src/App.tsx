@@ -13,6 +13,8 @@ import { Menu } from './ui/Menu.tsx'
 import { PriceList } from './ui/PriceList.tsx'
 import { ShopPicker } from './ui/ShopPicker.tsx'
 import { Stage } from './ui/Stage.tsx'
+import { Roll } from './ui/Roll.tsx'
+import { fillOnTap } from './ui/fill.ts'
 
 export default function App() {
   const { mode, can3d, setMode, fail } = useMode()
@@ -24,13 +26,14 @@ export default function App() {
     keepPlace()
   }, [mode])
   useEffect(() => startTrip(), [mode])
+  useEffect(fillOnTap, [])
   const switchMode = can3d ? () => setMode(mode === '3d' ? 'light' : '3d') : undefined
   return (
     <div data-mode={mode}>
       <a className="tombol t-kuning lewati" href="#harga" onClick={(e) => {
         e.preventDefault()
         void jumpTo('harga')
-      }}><span>Langsung ke hitung harga</span></a>
+      }}><Roll>Langsung ke hitung harga</Roll></a>
       {mode === '3d' && <Stage onFail={fail} onLight={() => setMode('light')} />}
       <main className="relative z-10">
         <Hero mode={mode} onSwitch={switchMode} />
