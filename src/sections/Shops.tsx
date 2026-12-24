@@ -4,6 +4,7 @@ import { distanceKm, formatKm } from '../lib/distance.ts'
 import { orderMessage, waLink } from '../lib/whatsapp.ts'
 import type { Mode } from '../state/decideMode.ts'
 import { useOrder, type LocateState } from '../state/order.ts'
+import { SKY } from '../trip/drift.ts'
 import { useTrip } from '../trip/trip.ts'
 import { Chat } from '../ui/icons.tsx'
 import { Sheet } from '../ui/Sheet.tsx'
@@ -24,7 +25,7 @@ export function Shops({ mode }: { mode: Mode }) {
   const nearest = SHOPS.find((s) => s.id === suggested)!
   // Dark words need the bright sky: they wait until the camera has come up out of the water.
   const [sky, setSky] = useState(false)
-  useTrip((p) => setSky(p > 4.9))
+  useTrip((p) => setSky(p > SKY))
   return (
     <section id="cabang" className="adegan" style={{ '--panjang': 2 }} aria-labelledby="cabang-judul">
       <div className="panggung dua-cabang">

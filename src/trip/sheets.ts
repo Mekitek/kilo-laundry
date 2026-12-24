@@ -19,7 +19,8 @@ export function moveSheets() {
   all.forEach((sheet, i) => {
     if (next[i] === sheet.down) return
     sheet.down = next[i]
-    sheet.card.style.transform = next[i] ? `translate3d(0, ${(next[i] * 100).toFixed(2)}%, 0)` : ''
+    // Its soft upper edge stands out by --lunak, that has to go down too.
+    sheet.card.style.transform = next[i] ? `translate3d(0, calc(${next[i].toFixed(4)} * (100% + var(--lunak))), 0)` : ''
   })
 }
 

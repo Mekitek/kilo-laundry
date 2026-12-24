@@ -19,6 +19,11 @@ export function drift(p: number, i: number, n: number) {
   }
 }
 
+/** From here on the camera is out of the water and sees the bright sky over the shops. */
+export const SKY = 4.9
+/** How clearly the words under water show while their scene runs from 0 to 1. They are gone when the camera comes up. */
+export const underAir = (p: number) => 1 - ease(0.8, SKY - 4 - 0.005, p)
+
 /** The BERSIH stamp comes down on the shirt in the last scene. */
 export function stampAt(p: number) {
   const down = Math.min(1, Math.max(0, (p - 0.34) / 0.2))

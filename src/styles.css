@@ -267,6 +267,9 @@
 }
 
 /* ---------- under water ---------- */
+/* Below the panel the deep water fades out, so that it leaves without a hard edge. Labels are still cut at the sides. */
+[data-mode='3d'] .bawah-laut { overflow: clip visible; }
+[data-mode='3d'] .bawah-laut::after { content: ''; position: absolute; inset: 100% 0 auto; height: 46svh; pointer-events: none; background: linear-gradient(rgb(7 47 98), rgb(7 47 98 / 0.9) 14%, rgb(7 47 98 / 0.66) 34%, rgb(7 47 98 / 0.34) 58%, rgb(7 47 98 / 0.1) 82%, rgb(7 47 98 / 0)); }
 .bawah-laut::before { content: ''; position: absolute; inset: 38% 0 0; background: linear-gradient(rgb(7 60 116 / 0), rgb(7 60 116 / 0.55) 22%, rgb(7 52 104 / 0.8) 46%, rgb(7 47 98)); }
 #layanan h2 { position: absolute; bottom: calc(var(--menu) + 100lvh - 100dvh + 212 * var(--s)); left: var(--tepi); margin-left: -0.03em; color: var(--krem); font-size: min(13.9vw, 76px); line-height: 1; }
 .hanyut { margin: 0; padding: 0; list-style: none; color: var(--krem); }
@@ -310,7 +313,7 @@
   [data-mode='3d'] #cabang, [data-mode='3d'] .dua-cabang { height: auto; }
   [data-mode='3d'] .dua-cabang { position: relative; overflow: visible; }
   [data-mode='3d'] .dua-cabang .kepala { position: absolute; }
-  [data-mode='3d'] .toko { display: flex; flex-direction: column; justify-content: flex-end; height: 200lvh; overflow: clip; }
+  [data-mode='3d'] .toko { display: flex; flex-direction: column; justify-content: flex-end; height: 200lvh; clip-path: inset(calc(-1 * var(--lunak)) 0 0); }
   [data-mode='3d'] .kepala + .toko { height: 190lvh; }
   [data-mode='3d'] .toko .lembar { position: sticky; bottom: 0; margin-bottom: 0; }
   [data-mode='light'] .kepala + .toko { margin-top: auto; padding-top: 34svh; }

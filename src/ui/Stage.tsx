@@ -127,10 +127,12 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
       world.frame(time, dt, input(cover * cover * (3 - 2 * cover)))
       if (p > 5.7) {
         // Set on the stamp itself: on the root of the page it would restyle everything in every picture.
-        const spot = world.point('shirt'), stamp = document.querySelector<HTMLElement>('.cap-tempat')?.style
+        const spot = world.point('shirt'), place = document.querySelector<HTMLElement>('.cap-tempat'), stamp = place?.style
         if (spot && stamp) {
+          // The panel moves up when the foot of the page comes, the shirt does not.
+          const top = place!.parentElement!.getBoundingClientRect().top
           stamp.setProperty('--cap-x', `${(((spot.x + 1) / 2) * width).toFixed(1)}px`)
-          stamp.setProperty('--cap-y', `${(((1 - spot.y) / 2) * height).toFixed(1)}px`)
+          stamp.setProperty('--cap-y', `${(((1 - spot.y) / 2) * height - top).toFixed(1)}px`)
           stamp.setProperty('--cap-besar', `${(spot.unit * height * 0.5 * 0.36).toFixed(1)}px`)
         }
       }

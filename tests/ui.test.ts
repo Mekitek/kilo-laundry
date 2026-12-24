@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { overMax } from '../src/lib/kilo.ts'
 import { howTo } from '../src/data/howto.ts'
 import { isOutside } from '../src/lib/outside.ts'
-import { drift } from '../src/trip/drift.ts'
+import { drift, SKY, underAir } from '../src/trip/drift.ts'
 import { sunk } from '../src/trip/sink.ts'
 
 test('overMax: tells only while the control still stands at the most it can', () => {
@@ -35,6 +35,12 @@ test('sunk: a sheet stands still, goes down behind the menu before its place mov
 test('sunk: a tall sheet does not use up the time to read it', () => {
   assert.equal(sunk(361, 700, 800), 0) // 45 percent of the screen is the longest way down
   assert.equal(sunk(100, 100, 800), 0) // a low sheet goes down as fast as the page moves
+})
+test('underAir: the how-to words are gone before the title of the shops shows in the sky', () => {
+  assert.equal(underAir(0.72), 1)
+  assert.ok(underAir(0.86) > 0 && underAir(0.86) < 1)
+  assert.equal(underAir(SKY - 4), 0)
+  assert.equal(underAir(1), 0)
 })
 test('sheets come in from the right one after the other and leave to the left', () => {
   for (const i of [0, 1, 2]) {
