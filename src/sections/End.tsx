@@ -2,7 +2,8 @@ import { useRef } from 'react'
 import { FACTS_DATE, INSTAGRAM, SHOPS } from '../data/shops.ts'
 import type { Mode } from '../state/decideMode.ts'
 import { useOrder } from '../state/order.ts'
-import { stampAt } from '../trip/drift.ts'
+import { SPOTS, stand } from '../trip/spots.ts'
+import { stampAt } from '../trip/stamp.ts'
 import { useTrip } from '../trip/trip.ts'
 import { Chat, Instagram } from '../ui/icons.tsx'
 import { Sheet } from '../ui/Sheet.tsx'
@@ -24,8 +25,8 @@ export function End({ mode }: { mode: Mode }) {
       <div className="panggung">
         {mode === 'light' && <Still name="selesai" />}
         <p className="cap-tempat"><span ref={stamp} key={mode} className="cap">Bersih</span></p>
-        <div className="kepala hanya-meja"><h2 className="judul-akhir">{TITLE}</h2></div>
-        <Sheet mode={mode} stays water="senja" side="kiri" className="penutup">
+        <div className="kepala hanya-meja" {...stand(SPOTS.selesai)}><h2 className="judul-akhir">{TITLE}</h2></div>
+        <Sheet side="kiri" className="penutup kaca" {...stand(SPOTS.selesai)}>
           <h2 className="judul-akhir hanya-hp">{TITLE}</h2>
           <ul className="rating">
             {SHOPS.map((s) => (

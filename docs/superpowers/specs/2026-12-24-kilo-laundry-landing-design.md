@@ -49,6 +49,12 @@ All text below is real HTML on top of the 3D canvas, never drawn inside it. Page
 6. **Up to the sunset, two shops.** The sky turns from morning to a Bali sunset with Mount Agung far away (this is where Bali enters; the hero stays as chosen). Two buoys carry the two shops. See 5.2.
 7. **End.** The clean shirt gets a "BERSIH" stamp. Google rating with date and link, WhatsApp button, Instagram, credits, privacy note.
 
+**How the page moves (user, 24 December, from a screen recording that looked laggy).** Cause: one click of the wheel moved the text 100 px in a single frame while the 3D followed softly, so words and sea never moved together.
+
+- Free glide: wheel and scroll keys go through one soft spring (`src/trip/glide.ts`), so page and 3D glide together. Fingers and the scroll bar stay with the browser. It also works when the system asks for less motion, because there it replaces jumps of 100 px.
+- Words stand still on the screen. Each group fades in when the camera has arrived and out before it leaves (`src/trip/spots.ts`). Nothing is cut by the screen edge any more. The three steps of "Cara pesan" take turns on one piece of glass.
+- The Tab key goes to the scene of the button it reaches.
+
 A fixed menu always offers: Harga, Layanan, Cabang, and the WhatsApp button. Menu links move straight to a scene without playing the whole trip.
 
 ## 5. Features
@@ -102,6 +108,8 @@ The mockup is heavy: it draws the scene twice a frame, with a large shadow map, 
 ## 7. Type and color
 
 - Headlines: DT Getai Grotesk Display. From Death of Typography, SIL Open Font License, credited in the footer and README. Text: an open-licensed font, still to choose. Correction: DT Strait Sans was named here first, but it has a commercial license, so it is not used. Files are kept in the repo, not linked from their site.
+- Getai is only for the name, the titles of scenes and shops, and the big kilos (user, 24 December). Buttons, menu, prices and small titles are thin, in the font of the device.
+- Clear glass (user, 24 December: "I consider Glass UI more than bold UI"): white at 62 to 36 %, blur 20 px, a hairline, a soft shadow, dark words. In deep water the glass is blue and thin and the words are light. The menu is one pill of the same glass. One yellow button is the next step, all others are glass.
 - If a font lacks a needed letter or is hard to read small, use the text font for everything.
 - Sea blue #2c9fd6 to #0b62a8, machine turquoise #69d2db, shirt pink, laundry yellow #ffd766, dark ink #12395c for text. Text contrast at least 4.5 to 1.
 
@@ -114,7 +122,7 @@ The mockup is heavy: it draws the scene twice a frame, with a large shadow map, 
 
 ## 9. Must not look like a template
 
-Checked before hand-in: no purple gradients, no icon-pack icons, no emoji, no three equal cards in a row, no bento grid, no liquid glass, no fake reviews, no "it's not X, it's Y" lines, no long dashes in the text, no stock pastel cards, no default fonts, a real privacy note, a real product demo (the counter). Buttons and labels borrow from laundry care labels: flat color, dark ink, stitched edge.
+Checked before hand-in: no purple gradients, no icon-pack icons, no emoji, no three equal cards in a row, no bento grid, no fake reviews, no "it's not X, it's Y" lines, no long dashes in the text, no stock pastel cards, no default fonts, a real privacy note, a real product demo (the counter). "No liquid glass" stood here too, until the user chose clear glass on 24 December. It keeps to one kind of glass, few pieces at a time, and readable words (4.5 to 1, measured in every scene).
 
 Reviews: only the Google rating with date and link. No reviewer names or photos.
 

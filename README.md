@@ -15,7 +15,8 @@ Tujuannya sederhana: calon pelanggan cepat paham layanannya, tahu cabang mana ya
 
 ## Fitur
 
-- **Antarmuka dari air.** Tidak ada kartu atau kotak. Laut menjadi dalam di tempat tulisan berdiri, dan naik turun seperti pasang bersama adegannya.
+- **Antarmuka kaca bening.** Laut dan cucian tetap terlihat di balik kartunya. Tulisan diam di tempat, muncul pelan saat adegannya tiba, dan pergi sebelum adegan berikutnya.
+- **Gulir yang meluncur.** Satu klik roda tetikus menjadi satu luncuran halus, jadi tulisan dan dunia 3D selalu bergerak bersama.
 - **Penghitung kilo di mesin cuci.** Putar kenop 3D, geser, tekan tombol, atau ketik beratnya. Pesan WhatsApp langsung tertulis.
 - **Daftar harga lengkap.** Tujuh layanan kiloan dan sebelas harga satuan. Tekan satu layanan, penghitung dan layar mesin 3D langsung memakai harganya.
 - **Dua cabang.** Status buka atau tutup selalu dihitung dengan waktu Bali (WITA), lengkap dengan alamat, WhatsApp, dan tautan Google Maps.
@@ -56,7 +57,7 @@ npm run dev
 src/data       fakta cabang, layanan, dan harga: satu-satunya tempat untuk mengubahnya
 src/lib        logika murni: kilo, harga, jam buka, jarak, pesan WhatsApp
 src/state      pesanan dan pilihan tampilan (3D atau ringan)
-src/trip       posisi gulir menjadi posisi perjalanan
+src/trip       gulir yang meluncur, posisi perjalanan, kapan tulisan muncul
 src/sections   isi halaman
 src/ui         tombol, menu, dan komponen kecil
 src/loader     layar muat, tampil sebelum berkas lain datang

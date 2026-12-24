@@ -6,6 +6,7 @@ import { estimate, formatRupiah, termsAt } from '../lib/price.ts'
 import { orderMessage, waLink } from '../lib/whatsapp.ts'
 import type { Mode } from '../state/decideMode.ts'
 import { useOrder } from '../state/order.ts'
+import { SPOTS, stand } from '../trip/spots.ts'
 import { CountUp } from '../ui/CountUp.tsx'
 import { Chat } from '../ui/icons.tsx'
 import { KiloControl } from '../ui/KiloControl.tsx'
@@ -20,7 +21,7 @@ export function Counter({ mode }: { mode: Mode }) {
     <section id="harga" className="adegan" style={{ '--panjang': 2.3 }} aria-labelledby="harga-judul">
       <div className="panggung">
         {mode === 'light' && <Still name="harga" />}
-        <Sheet mode={mode} side="kanan" className="penghitung">
+        <Sheet side="kanan" className="penghitung kaca" {...stand(SPOTS.harga)}>
           <h2 id="harga-judul" tabIndex={-1} className="tajuk">{mode === '3d' ? 'Putar' : 'Geser'}, lihat kilonya.</h2>
           {service && (
             <button type="button" className="tombol t-garis layanan" aria-haspopup="dialog" onClick={() => setListing('kilo')}>

@@ -17,6 +17,7 @@ Catatan jujur tentang cara halaman ini dibuat: apa yang diputuskan tim, apa yang
 | Konsep "satu perjalanan laut", bukan halaman biasa dengan hero 3D | Mengusulkan tiga konsep dengan untung ruginya |
 | Tampilan akhir: mainan mengilap di laut biru | Menulis dokumen desain, rencana, dan kode |
 | Huruf harus unik, bukan huruf yang biasa dipilih AI | Mencari huruf dan memeriksa lisensinya |
+| Kaca bening, bukan huruf dan tombol tebal | Mencari sebab gerakan tersendat dari rekaman layar tim |
 | Contoh gerakan dari beberapa video referensi | Memilih yang cocok untuk laundry dan membuang sisanya |
 
 ## Tampilan yang dicoba
@@ -47,9 +48,26 @@ Setelah dunia 3D jadi, tim menilai tombol dan kartunya masih terlihat murah. Kri
 | A | ![Antarmuka A](gambar/antarmuka-A.webp) | Panel mesin cuci. Disukai pemilik usaha, terlalu ramai untuk juri |
 | B | ![Antarmuka B](gambar/antarmuka-B.webp) | Tulisan di dalam air. Paling berkesan, tetapi tombolnya sulit dikenali |
 | C | ![Antarmuka C](gambar/antarmuka-C.webp) | Lembar biru dan putih. Paling mudah dipakai, tetapi mirip aplikasi pengiriman |
-| Akhir | ![Antarmuka akhir](gambar/antarmuka-akhir.webp) | Air dari B, tombol yang jelas dari C, kenop dan pintu mesin dari A |
+| Campuran | ![Antarmuka campuran](gambar/antarmuka-akhir.webp) | Air dari B, tombol yang jelas dari C, kenop dan pintu mesin dari A |
 
 AI sempat memilih dan membangun C lebih dulu. Dua dari tiga penilai menyebut lembarannya kembali terasa seperti kertas di atas laut, jadi bagian itu dibongkar dan diganti dengan campuran di atas. Tanda pada bagian cara pesan juga bukan ikon gambar, melainkan foto dari model 3D halaman ini sendiri.
+
+## Dari tebal menjadi kaca
+
+Tim merekam layar saat menggulir dan menilai tulisannya tersendat dan antarmukanya terlalu tebal. AI tidak langsung menebak. Rekaman itu dipotong menjadi irisan gambar per frame, dan sebabnya terlihat jelas: satu klik roda tetikus melompatkan tulisan 100 piksel dalam satu frame, sedangkan dunia 3D menyusul dengan halus. Keduanya tidak pernah bergerak bersama.
+
+AI lalu mempelajari gerakan empat situs pilihan tim (kriss.ai, activetheory.net, igloo.inc, landonorris.com) dan mengajukan empat pertanyaan dengan gambar. Tim memilih kaca bening, gulir yang meluncur bebas, tulisan yang muncul di tempat, dan huruf tebal hanya untuk nama dan judul.
+
+![Antarmuka kaca](gambar/antarmuka-kaca.webp)
+
+| Diukur di komputer yang sama | Lama | Baru |
+|---|---|---|
+| Lompatan terbesar halaman per frame, 8 klik roda | 100 px | 6 px |
+| Frame yang ikut bergerak | 8 | 187 |
+| Frame lebih lambat dari 35 ms, perjalanan pertama | 25 | 2 sampai 3 |
+
+- **Kaca tidak membuat lambat.** Pengukuran pertama menunjukkan sebaliknya. Setelah diulang bergantian di halaman yang sama, selisihnya hanya sekitar 1 frame per detik (97 dibanding 98).
+- **Judul putih di bawah air** kembali sulit dibaca di permukaan yang terang (kontras 1,5). Judulnya dipindah ke air yang dalam, dan kacanya dibuat lebih biru. Semua tulisan di tiap adegan lalu diukur terhadap gambar di belakangnya.
 
 ## Dibuat ringan untuk ponsel
 
@@ -89,7 +107,7 @@ Tim melihat gambar 3D kami kotak-kotak, sedangkan igloo.inc tetap tajam. AI meng
 
 ## Pengujian
 
-- Tes otomatis untuk jam buka (termasuk tengah malam, hari Sabtu, dan pengunjung dari zona waktu lain), pembacaan berat dan harga, jarak, pesan WhatsApp, posisi perjalanan, dan kenop.
+- Tes otomatis untuk jam buka (termasuk tengah malam, hari Sabtu, dan pengunjung dari zona waktu lain), pembacaan berat dan harga, jarak, pesan WhatsApp, posisi perjalanan, luncuran gulir, giliran tulisan, dan kenop.
 - Halaman difoto di ukuran ponsel kecil, ponsel, ponsel miring, tablet, dan desktop, dalam versi 3D dan ringan.
 - Kecepatan di komputer dengan kartu grafis GTX 750 Ti: 48 sampai 100 fps di 1920 x 1080, dan 90 sampai 100 fps di ukuran ponsel.
 - Kunjungan pertama (diukur 24 Desember 2026 pada build akhir): versi 3D sekitar 0,85 MB di ponsel dan 1,3 MB di desktop, versi ringan sekitar 0,35 MB, atau 0,48 MB kalau digulir sampai bawah.

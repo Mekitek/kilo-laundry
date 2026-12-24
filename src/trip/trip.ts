@@ -2,8 +2,9 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useEffect, useRef } from 'react'
 import { note, resumed, saveVisit } from '../state/visit.ts'
+import { startGlide } from './glide.ts'
 import { progressAt, sceneAt, scrollAt } from './progress.ts'
-import { moveSheets } from './sheets.ts'
+import { placeOf, placeWords } from './spots.ts'
 
 gsap.registerPlugin(ScrollTrigger)
 // The browser bar of a phone slides in and out while scrolling. That must not move the scenes.
@@ -56,7 +57,7 @@ export function startTrip(): () => void {
   const update = () => {
     progress = progressAt(scrollY, tops, heights, viewport)
     for (const listener of listeners) listener(progress)
-    moveSheets()
+    placeWords(progress)
   }
   const goTo = (place: number, past = 0) => scrollTo({ top: scrollAt(place, tops, heights, viewport) + past, behavior: 'instant' })
   // A turned phone or a keyboard on the screen makes every scene longer or shorter. The visitor stays in the same one.
@@ -65,6 +66,15 @@ export function startTrip(): () => void {
     const place = progress, past = place < SCENES.length ? 0 : Math.max(0, scrollY - scrollAt(place, tops, heights, viewport))
     measure()
     goTo(place, past)
+    update()
+  }
+  // The Tab key went to a button of words that are away: go where they stand.
+  const focused = ({ target }: FocusEvent) => {
+    if (!(target instanceof Element) || !target.matches(':focus-visible') || !target.closest('[data-mode="3d"]')) return
+    update()
+    const place = placeOf(target)
+    if (place === null) return
+    goTo(place)
     update()
   }
   const leave = () => {
@@ -87,6 +97,8 @@ export function startTrip(): () => void {
   const resized = new ResizeObserver(() => ScrollTrigger.refresh())
   resized.observe(main)
   addEventListener('resize', resize)
+  document.addEventListener('focusin', focused)
+  const stopGlide = startGlide()
   document.addEventListener('visibilitychange', hide)
   addEventListener('pagehide', leave)
   measure()
@@ -102,6 +114,8 @@ export function startTrip(): () => void {
   return () => {
     resized.disconnect()
     removeEventListener('resize', resize)
+    document.removeEventListener('focusin', focused)
+    stopGlide()
     document.removeEventListener('visibilitychange', hide)
     removeEventListener('pagehide', leave)
     trigger.kill()

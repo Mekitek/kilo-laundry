@@ -75,7 +75,7 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
     const canvas = document.createElement('canvas')
     canvas.className = 'kanvas'
     canvas.setAttribute('aria-hidden', 'true')
-    const limits = sharpLimits(level, devicePixelRatio), guard = createGuard(() => sharpness.room), slowMotion = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.15 : 1
+    const limits = sharpLimits(level, devicePixelRatio), guard = createGuard(() => sharpness.room), slowMotion = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.5 : 1
     // A new size empties the canvas, so it is set right before the next picture is drawn, never after one.
     let world: World | null = null, stopped = false, frame = 0, newSize = false
     let sharpness = createSharpness(limits.most, limits)
