@@ -15,12 +15,12 @@ export function Hero({ mode, onSwitch }: { mode: Mode; onSwitch?: () => void }) 
       <div className="panggung">
         {mode === 'light' && <Still name="beranda" first />}
         <div className="kepala">
-          <h1 tabIndex={-1}><img className="logo" src={file('logo.svg')} alt="Kilo Laundry, hemat bersih harum" width="885" height="673" fetchPriority="high" /></h1>
+          <h1 tabIndex={-1} className="nama"><img className="logo" src={file('logo.svg')} alt="" width="494" height="434" fetchPriority="high" /><span>Kilo <br />Laundry</span></h1>
         </div>
         <Sheet mode={mode} side="penuh" className="pembuka">
           <div className="semboyan">
             <p className="tajuk">Laundry kiloan di Denpasar</p>
-            <p>Dua cabang{from && <>, mulai <span className="utuh">{formatRupiah(from)}</span></>}.</p>
+            <p>Dua cabang{from && <>, mulai <span className="utuh">{formatRupiah(from)}/kg</span></>}.</p>
             {onSwitch && <button type="button" className="tautan" onClick={onSwitch}>{mode === '3d' ? 'Versi ringan' : 'Versi 3D'}</button>}
           </div>
           <div className="pasangan">

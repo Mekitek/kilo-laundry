@@ -12,6 +12,14 @@ test('the logo of the shop is drawn with lines only: sharp in every size, and no
   for (const colour of ['#7bd3de', '#387df4', '#f7d5dd', '#efb6a9', '#e7b767', '#4183e4', '#2b5dae']) assert.ok(logo.includes(colour), colour)
   assert.ok(logo.length < 9000, `${logo.length} characters`)
 })
+test('the logo on the page is the picture alone: the name stands beside it as real text', () => {
+  const logo = fs.readFileSync('public/logo.svg', 'utf8')
+  const [x, y, width, height] = /viewBox="([^"]+)"/.exec(logo)![1].split(' ').map(Number)
+  const starts = [...logo.matchAll(/M(-?[\d.]+) (-?[\d.]+)/g)].map((found) => [Number(found[1]), Number(found[2])])
+  assert.ok(starts.length > 5)
+  for (const [px, py] of starts) assert.ok(px >= x && px <= x + width && py >= y && py <= y + height, `a shape outside the picture at ${px} ${py}`)
+  assert.ok(width / height > 1 && width / height < 1.3, 'nothing empty around it')
+})
 test('the page that is one single file holds every picture the app asks for by name', () => {
   const asked = sources.flatMap((code) => [...code.matchAll(/\bfile\('([^']+)'\)/g)].map((found) => found[1]))
   assert.ok(asked.includes('logo.svg'))

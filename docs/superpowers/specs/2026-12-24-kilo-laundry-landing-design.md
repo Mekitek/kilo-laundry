@@ -41,7 +41,7 @@ Look: **B, glossy toy with the blue sea (decided).** Source: `mockups/hero-looks
 All text below is real HTML on top of the 3D canvas, never drawn inside it. Page language is Indonesian (call). Final wording is the builder's, in short friendly Indonesian.
 
 0. **Loading.** A washing machine door fills with water as files load. A link "Versi ringan" is there from the first moment.
-1. **Hero.** Look B: machine, shirt and basket float on the waving sea. The logo of the shop is the title (it carries the name and the slogan), buttons "Pesan lewat WhatsApp" and "Hitung harga". Touching the sea sends rings across the water. The logo bobs a little, as if it floats.
+1. **Hero.** Look B: machine, shirt and basket float on the waving sea. The logo of the shop, small and without its letters, stands top left with the name beside it as text, both equally high, so that the view stays free, buttons "Pesan lewat WhatsApp" and "Hitung harga". Touching the sea sends rings across the water. The logo bobs a little, as if it floats.
 2. **Dive.** The machine leans back a little first, the door opens, the camera goes through it and water fills the screen.
 3. **Inside the drum.** Message: "Satu mesin, satu customer." One customer's clothes tumble as the visitor scrolls, never mixed with others.
 4. **Price counter.** The camera faces the machine panel. See 5.1. This is the heart of the page.

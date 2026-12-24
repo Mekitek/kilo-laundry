@@ -81,6 +81,6 @@ Nama tim, sekolah, dan anggota akan ditambahkan.
 ## Sumber dan kredit
 
 - Alamat, jam buka, nomor WhatsApp, dan rating: halaman Google Maps kedua cabang, dibaca 24 Desember 2026.
-- Nama dan logo Kilo Laundry adalah milik pemilik usahanya. Logo di halaman ([public/logo.svg](public/logo.svg)) digambar ulang sebagai vektor dari gambar logo toko, tanpa mengubah bentuk dan warnanya.
+- Nama dan logo Kilo Laundry adalah milik pemilik usahanya. Logo di halaman ([public/logo.svg](public/logo.svg)) digambar ulang sebagai vektor dari gambar logo toko, tanpa mengubah bentuk dan warnanya. Di halaman hanya gambarnya yang dipakai; versi dengan tulisannya ada di [docs/logo-lengkap.svg](docs/logo-lengkap.svg).
 - Huruf judul: DT Getai Grotesk Display oleh Sylvester Tan, [Death of Typography](https://deathoftypography.com/getai-grotesk-display/), [SIL Open Font License](public/fonts/OFL.txt).
 - Pustaka: React, Three.js, Motion, Tailwind CSS, dan Vite (lisensi MIT), GSAP ([lisensi standar tanpa biaya](https://gsap.com/standard-license)).

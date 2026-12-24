@@ -47,14 +47,14 @@ export function createRig(view: View) {
 
   const s: Shot = { ...start, fov }
   Object.defineProperty(s, '_gsap', { writable: true, enumerable: false }) // where GSAP keeps its notes
-  Object.assign(s, tall ? { px: 1.12, py: 5, pz: 16.1, lx: 1.12, ly: 0.35 } : { px: 1.2, py: 3.4, pz: 14.2, lx: 1.2, ly: 0.95 })
+  Object.assign(s, tall ? { px: 1.12, py: 5, pz: 16.1, lx: 1.12, ly: 0.35, sy: 0.13 } : { px: 1.2, py: 3.4, pz: 14.2, lx: 1.2, ly: 0.95, sy: 0.08 })
   const tl = gsap.timeline({ paused: true, defaults: { ease: 'sine.inOut' } })
   const move = (from: number, to: number, vars: Partial<Shot>, ease = 'sine.inOut') => void tl.to(s, { ...vars, ease, duration: to - from }, from)
   const set = (at: number, vars: Partial<Shot>) => void tl.set(s, vars, at)
 
   // hero to the machine
   move(0, 0.34, { pz: s.pz - 0.5 }, 'none')
-  move(0.32, 1, { lock: 1 }, 'power2.inOut')
+  move(0.32, 1, { lock: 1, sy: 0 }, 'power2.inOut')
   set(0, { mx: 0.4, my: 2.4, mz: door + 1.6, ny: 1.4 })
   move(0.32, 1.05, { mx: 0, my: 1.95, mz: 0.95 + door, ny: tall ? 1.4 : 1.72 })
   move(0.2, 0.9, { swell: 0.4, blurNear: 0, lens: 0 })
