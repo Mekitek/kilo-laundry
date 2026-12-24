@@ -86,6 +86,12 @@ h2.tajuk { font-weight: 400; }
 [data-muat]:not([data-muat='siap']) [data-mode='3d'] [data-hadir] { opacity: 0; transform: translateY(26px); }
 [data-muat='siap'] [data-mode='3d'] [data-kini='ada'] { --tunda: 0.75s; }
 
+/* After a jump the new words come when the water has passed them: from below for a jump, from above for a step back. */
+:root[data-banjir='up'] [data-mode='3d'] [data-kini='ada'] { --tunda: 0.45s; }
+:root[data-banjir='up'] [data-mode='3d'] :is(.kepala, h2)[data-kini='ada'] { --tunda: 0.8s; }
+:root[data-banjir='down'] [data-mode='3d'] [data-kini='ada'] { --tunda: 0.75s; }
+:root[data-banjir='down'] [data-mode='3d'] .kepala[data-kini='ada'] { --tunda: 0.4s; }
+
 .kanvas { position: fixed; inset: 0 0 auto; width: 100%; height: 100lvh; }
 .kanvas > .kanvas { position: absolute; opacity: 0; transition: opacity 0.5s; }
 .kanvas > .kanvas[data-siap] { opacity: 1; }

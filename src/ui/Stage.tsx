@@ -95,6 +95,7 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
     }
 
     let wind = 0
+    const dry = () => void delete document.documentElement.dataset.banjir
     const pageOf = (name: PointName) => {
       const at = world!.point(name)
       return at && ([((at.x + 1) / 2) * width, ((1 - at.y) / 2) * height] as const)
@@ -143,6 +144,7 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
       const { order: o } = latest.current
       const goal = tripProgress()
       flood.pass(dt)
+      if (!flood.now && !flood.wanted) dry()
       const before = p
       p = Math.abs(goal - p) > 1.2 || flood.now ? goal : p + (goal - p) * (1 - Math.exp(-dt * 9))
       // Scrolling is a wind for the cards on the rope.
@@ -234,6 +236,8 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
     const undoSea = followSea(() => world?.heave() ?? null)
     const undoJump = onJump((way) => new Promise((done) => {
       if (!world || !canvas.dataset.siap) return done()
+      // styles.css lets the new words wait until the water has passed them.
+      document.documentElement.dataset.banjir = way
       flood.ask(way, done)
       // No pictures are drawn in a hidden tab.
       setTimeout(flood.skip, 400)
@@ -284,6 +288,7 @@ export function Stage({ onFail, onLight }: { onFail: () => void; onLight: () => 
       stopped = true
       cancelAnimationFrame(frame)
       flood.skip()
+      dry()
       undoJump()
       undoSea()
       sizes.disconnect()
