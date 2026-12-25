@@ -3,7 +3,7 @@ export function Footer() {
     <footer className="kaki">
       <div>
         <h2>Privasi</h2>
-        <p>Halaman ini tidak memakai pelacak dan tidak mengirim data kamu ke mana pun. Lokasi hanya dihitung di perangkatmu. Pilihan suara dan kilomu hanya disimpan di browsermu. Pesan WhatsApp baru terkirim kalau kamu menekan kirim.</p>
+        <p>Halaman ini tidak memakai pelacak dan tidak mengumpulkan data kamu. Lokasi hanya dihitung di perangkatmu. Pilihan suara dan kilomu hanya disimpan di browsermu. Pesan WhatsApp baru terkirim kalau kamu menekan kirim. GitHub, tempat situs ini disimpan, mencatat alamat IP pengunjung untuk keamanan.</p>
       </div>
       <div>
         <h2>Kredit</h2>
