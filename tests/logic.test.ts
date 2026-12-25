@@ -6,7 +6,7 @@ import { formatKilo, parseKilo, toKilo } from '../src/lib/kilo.ts'
 import { estimate, formatRupiah, termsText } from '../src/lib/price.ts'
 import { shopStatus } from '../src/lib/hours.ts'
 import { distanceKm, formatKm, suggestShop, tellsApart } from '../src/lib/distance.ts'
-import { orderMessage, waLink } from '../src/lib/whatsapp.ts'
+import { generalMessage, orderMessage, waLink } from '../src/lib/whatsapp.ts'
 
 const [adi, pancoran] = SHOPS
 const at = (iso: string) => new Date(iso)
@@ -130,4 +130,13 @@ test('a visitor in another time zone sees the same shop hours', () => {
   }
   if (home === undefined) delete process.env.TZ
   else process.env.TZ = home
+})
+
+test('somebody who chose nothing does not order five kilos', () => {
+  for (const service of [wash, null]) {
+    const text = generalMessage({ shop: adi, kilo: 5, service, chosen: false })
+    assert.match(text, /Halo Kilolaundry, saya mau laundry kiloan\./)
+    assert.doesNotMatch(text, /\d|kg|Rp|Layanan|Berat/)
+  }
+  assert.equal(generalMessage({ shop: adi, kilo: 7.5, service: wash, chosen: true }), orderMessage({ shop: adi, kilo: 7.5, service: wash }))
 })

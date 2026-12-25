@@ -163,7 +163,7 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
       lean.y += (want.y - lean.y) * ease
       clock.uTime.value = t
       moveTouch(dt * hand)
-      sea.play(dt)
+      sea.play(dt, p)
       swell.value = s.swell
       place = setAt(p)
       // Phones share out the heavy work. Things move slowly here, nobody sees it.

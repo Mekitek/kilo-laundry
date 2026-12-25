@@ -2,7 +2,7 @@
 import * as THREE from 'three'
 import { createBubbles, createGlints, createLensBubbles, type Bubble } from '../bubbles.ts'
 import { BIG, createBubbleToy, type Direction } from '../../lib/bubble.ts'
-import { stampAt, stamped } from '../../trip/stamp.ts'
+import { createStamp } from '../../trip/stamp.ts'
 import { daylight } from '../daylight.ts'
 import type { Engine } from '../engine.ts'
 import { studio, type Rest } from '../engine.ts'
@@ -161,7 +161,8 @@ export async function createSea(engine: Engine, shapes: Shapes, aspect: number, 
 
   const cleanAt = v3(e.x, 0, e.z), out = v3(0, 0, 0), globe = new THREE.Sphere(), hit = v3(0, 0, 0)
   /** The shirt has come up, so the bubble is there to play with. idle: seconds since it was last touched. */
-  let up = false, ready = false, idle = 0, popped = false
+  let up = false, idle = 0, popped = false
+  const stamp = createStamp()
   const front = (object: THREE.Object3D, x: number, y: number, z: number) => object.localToWorld(out.set(x, y, z))
   let act: 'toys' | 'shops' = 'toys'
   return {
@@ -200,11 +201,10 @@ export async function createSea(engine: Engine, shapes: Shapes, aspect: number, 
         clean.rotation.set(Math.sin(t * 0.55) * 0.05 + now.pitch, Math.sin(t * 0.42) * 0.1 + (1 - risen) * 1.2 + now.yaw + now.spin, Math.sin(t * 0.63) * 0.04 - now.yaw * 0.12)
         swayEnd.value = 0.55 + now.flap * 1.5
         up = s.rise > 0.9
-        ready = stamped(p - 6)
         clean.visible = around.visible = s.rise > 0.001
         // On a wide screen the mountain would stand right behind the collar.
         agung.position.x = AGUNG - (tall ? 0 : 19) * step(5.72, 6.12, p)
-        print.show(now, stampAt(p - 6))
+        print.show(now, stamp.now)
         C.tint.copy(print.dye(now))
         film.show(cleanAt, now)
         burst.show(cleanAt, now.axis, now.age)
@@ -224,8 +224,9 @@ export async function createSea(engine: Engine, shapes: Shapes, aspect: number, 
       foamNow.update(t)
       if (act === 'toys') suds.update(t)
     },
-    /** Lets time pass for the bubble, in seconds as they are, not in those of the slow sea. */
-    play(dt: number) {
+    /** Lets time pass for the bubble and the stamp, in seconds as they are, not in those of the slow sea. */
+    play(dt: number, p: number) {
+      stamp.pass(p - 6, dt)
       const age = toy.now.age
       toy.pass(dt)
       moons.pass(dt)
@@ -254,7 +255,7 @@ export async function createSea(engine: Engine, shapes: Shapes, aspect: number, 
     pop(ray?: THREE.Ray): 'pop' | 'poke' | null {
       const under = ray ? this.bubbleUnder(ray) : act === 'shops' && up ? FRONT : null
       if (!under) return ray && up && act === 'shops' && moons.poke(ray) ? 'poke' : null
-      if (!ready) return 'poke'
+      if (!stamp.landed) return 'poke'
       popped = true
       if (!toy.pop(under)) return null
       moons.blow()

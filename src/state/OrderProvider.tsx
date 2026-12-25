@@ -10,7 +10,8 @@ import { note, resumed } from './visit.ts'
 /** Sits above the 3D/light switch, so the chosen kilos survive a change of version. */
 export function OrderProvider({ children }: { children: ReactNode }) {
   const [rawKilo, setRawKilo] = useState(resumed.kilo ?? 5)
-  const [serviceId, setService] = useState(resumed.service ?? SERVICES[0]?.id)
+  const [serviceId, setServiceId] = useState(resumed.service ?? SERVICES[0]?.id)
+  const [chosen, setChosen] = useState(resumed.chosen ?? false)
   const [picked, setShop] = useState<ShopId | null>(resumed.shop ?? null)
   const [here, setHere] = useState<LatLng | null>(null)
   const [locateState, setLocateState] = useState<LocateState>('idle')
@@ -18,7 +19,7 @@ export function OrderProvider({ children }: { children: ReactNode }) {
   const [listing, setListing] = useState<Order['listing']>(null)
   const [now, setNow] = useState(() => new Date())
 
-  useEffect(() => note({ kilo: rawKilo, shop: picked, service: serviceId }), [rawKilo, picked, serviceId])
+  useEffect(() => note({ kilo: rawKilo, shop: picked, service: serviceId, chosen }), [rawKilo, picked, serviceId, chosen])
   useEffect(() => {
     const tick = () => setNow(new Date())
     const timer = setInterval(tick, 20_000)
@@ -35,9 +36,16 @@ export function OrderProvider({ children }: { children: ReactNode }) {
     const service = SERVICES.find((s) => s.id === serviceId) ?? null
     return {
       kilo: toKilo(rawKilo, service ? termsAt(service, shop).minKilo : undefined),
-      setKilo: setRawKilo,
+      setKilo(n, chosen = true) {
+        setRawKilo(n)
+        setChosen(chosen)
+      },
       service,
-      setService,
+      setService(id) {
+        setServiceId(id)
+        setChosen(true)
+      },
+      chosen,
       shop,
       setShop,
       suggested,
@@ -66,7 +74,7 @@ export function OrderProvider({ children }: { children: ReactNode }) {
       listing,
       setListing,
     }
-  }, [rawKilo, serviceId, picked, here, locateState, picking, listing, now])
+  }, [rawKilo, serviceId, chosen, picked, here, locateState, picking, listing, now])
 
   return <OrderContext value={order}>{children}</OrderContext>
 }

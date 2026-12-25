@@ -12,6 +12,10 @@ export function orderMessage({ shop, kilo, service }: { shop: Shop; kilo: number
   return lines.join('\n')
 }
 
+/** For the general buttons. Somebody who has not touched the counter did not order the five kilos that stand there. */
+export const generalMessage = ({ chosen, ...order }: Parameters<typeof orderMessage>[0] & { chosen: boolean }) =>
+  chosen ? orderMessage(order) : `Halo ${order.shop.name}, saya mau laundry kiloan.\nKapan bisa saya antar?`
+
 /** For things that are paid per piece. The visitor writes on where it ends. */
 export const pieceMessage = (shop: Pick<Shop, 'name'>) => `Halo ${shop.name}, saya mau laundry satuan.\nBarangnya: `
 

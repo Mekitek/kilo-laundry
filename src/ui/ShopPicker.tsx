@@ -1,6 +1,6 @@
 import { SHOPS } from '../data/shops.ts'
 import { distanceKm, formatKm } from '../lib/distance.ts'
-import { orderMessage, waLink } from '../lib/whatsapp.ts'
+import { generalMessage, waLink } from '../lib/whatsapp.ts'
 import { useOrder } from '../state/order.ts'
 import { Dialog } from './Dialog.tsx'
 import { Chat } from './icons.tsx'
@@ -10,7 +10,7 @@ import { Roll } from './Roll.tsx'
 
 /** Opened by the general WhatsApp buttons, so that people see which shop they write to. */
 export function ShopPicker() {
-  const { picking, setPicking, suggested, kilo, service, here } = useOrder()
+  const { picking, setPicking, suggested, kilo, service, chosen, here } = useOrder()
   return (
     <Dialog open={picking} onClose={() => setPicking(false)} name="pemilih" title="Pilih cabang">
       <p>Pesannya sudah tertulis di WhatsApp. Kamu yang tekan kirim.</p>
@@ -20,7 +20,7 @@ export function ShopPicker() {
             <h3>{shop.name}</h3>
             <p><Live>{here ? `${shop.street}, ${formatKm(distanceKm(here, shop))} dari kamu` : shop.street}</Live></p>
             <p className="tajuk"><Status shop={shop} /></p>
-            <a className="tombol t-kuning nomor" target="_blank" rel="noopener" href={waLink(shop, orderMessage({ shop, kilo, service }))} onClick={() => setPicking(false)}>
+            <a className="tombol t-kuning nomor" target="_blank" rel="noopener" href={waLink(shop, generalMessage({ shop, kilo, service, chosen }))} onClick={() => setPicking(false)}>
               <Chat /><span className="sr-only">WhatsApp</span><Roll>{shop.phone}</Roll>
             </a>
           </li>

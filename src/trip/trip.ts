@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react'
 import { note, resumed, saveVisit } from '../state/visit.ts'
 import { startGlide } from './glide.ts'
 import { progressAt, scrollAt, spotAt } from './progress.ts'
-import { placeOf, placeWords, wakeWords } from './spots.ts'
+import { placeOf, placeWords, shopPlace, wakeWords } from './spots.ts'
 import { createSteps, jumpNeeded, type Way } from './steps.ts'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -169,6 +169,14 @@ async function travel(way: Way, place: number, move: () => void) {
 }
 /** The title of a scene. The last one has two: one for phones, one for wide windows. */
 const focusOn = (scene: Element | null) => [...(scene?.querySelectorAll<HTMLElement>('[tabindex="-1"]') ?? [])].find((title) => title.offsetWidth)?.focus({ preventScroll: true })
+
+/** Brings the card of a shop into view, and says its name to screen readers. Narrow screens show one shop at a time. title: id of its heading. */
+export function showShop(i: number, title: string) {
+  const place = shopPlace(i, progress, innerWidth)
+  if (place === null) return
+  goTo(place, calm() ? 'instant' : 'smooth')
+  document.getElementById(title)?.focus({ preventScroll: true })
+}
 
 let closing = false
 /** A window opens over the page. Gives back what to do when it closes. */

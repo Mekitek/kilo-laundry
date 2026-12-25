@@ -71,7 +71,9 @@ function freeBeside(selector: string, w: number, h: number): Free {
     return { x: 0, y: 1 - free, w: 1, h: free }
   }
   const before = left > w - right, from = before ? 0 : right, to = before ? left : w
-  return { x: (from + to) / w - 1, y: 0, w: (to - from) / w, h: 1 }
+  // A phone on its side has the menu there too.
+  const { offsetLeft, offsetWidth: wide, offsetTop } = document.querySelector<HTMLElement>('.menu')!, high = offsetLeft >= from && offsetLeft + wide <= to ? offsetTop / h : 1
+  return { x: (from + to) / w - 1, y: 1 - high, w: (to - from) / w, h: high }
 }
 
 /** A copy of the picture on the canvas. Must run right after it was drawn. It fades out when it is taken away. */

@@ -5,9 +5,12 @@ import type { LatLng, ShopId } from '../data/shops.ts'
 export type LocateState = 'idle' | 'busy' | 'ok' | 'rough' | 'denied' | 'failed'
 export type Order = {
   kilo: number
-  setKilo: (n: number) => void
+  /** chosen: false puts back a weight that nobody chose. */
+  setKilo: (n: number, chosen?: boolean) => void
   service: Service | null
   setService: (id: string) => void
+  /** The visitor has set the weight or the service. */
+  chosen: boolean
   shop: ShopId
   setShop: (id: ShopId) => void
   suggested: ShopId

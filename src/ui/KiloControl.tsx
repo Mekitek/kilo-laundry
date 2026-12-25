@@ -12,17 +12,17 @@ const NUMBERS = [1, 5, 10, 15, 20, 25, 30]
 const MARKS = Array.from({ length: STEPS + 1 }, (_, i) => MIN_KILO + i * STEP_KILO).map((kilo) => (NUMBERS.includes(kilo) ? '100%' : kilo % 1 ? '46%' : '71%'))
 /** Text field, buttons and a ruler. The knob on the 3D machine sets the same number. */
 export function KiloControl({ children }: { children?: React.ReactNode }) {
-  const { kilo, setKilo, service, shop } = useOrder()
+  const { kilo, setKilo, chosen, service, shop } = useOrder()
   const [draft, setDraft] = useState<string | null>(null)
   const [asked, setAsked] = useState<number | null>(null)
-  const before = useRef(kilo)
+  const before = useRef({ kilo, chosen })
   const id = useId()
   const min = (service && termsAt(service, shop).minKilo) || MIN_KILO
   const shown = draft ?? formatKilo(kilo), at = (kilo - MIN_KILO) / STEP_KILO
 
-  const choose = (n: number) => {
+  const choose = (n: number, chosen = true) => {
     setAsked(n)
-    setKilo(toKilo(n, min))
+    setKilo(toKilo(n, min), chosen)
   }
   /** Every key counts at once, so that button, machine and field never show two weights. */
   const type = (text: string) => {
@@ -50,7 +50,7 @@ export function KiloControl({ children }: { children?: React.ReactNode }) {
           <input type="range" aria-label="Geser berat cucian" min={MIN_KILO} max={MAX_KILO} step={STEP_KILO} value={kilo}
             aria-valuetext={`${formatKilo(kilo)} kilo`} onChange={(e) => choose(Number(e.target.value))}
             // A thumb that scrolls the page may start on the ruler. The browser then takes it away, and the weight goes back.
-            onPointerDown={() => (before.current = kilo)} onPointerCancel={() => choose(before.current)} />
+            onPointerDown={() => (before.current = { kilo, chosen })} onPointerCancel={() => choose(before.current.kilo, before.current.chosen)} />
           <img src={file('tanda/geser.webp')} alt="" width="48" height="48" />
         </div>
         <button type="button" className="tombol t-garis bulat" data-nada="tambah" aria-label="Tambah setengah kilo" aria-disabled={kilo >= MAX_KILO} onClick={() => choose(Math.min(MAX_KILO, kilo + STEP_KILO))}><Plus /></button>

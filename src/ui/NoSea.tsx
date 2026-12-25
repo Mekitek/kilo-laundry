@@ -3,7 +3,7 @@ import { SERVICES } from '../data/services.ts'
 import { SHOPS } from '../data/shops.ts'
 import { firstPrice } from '../lib/price.ts'
 import { hasWebgl2 } from '../lib/webgl.ts'
-import { orderMessage, waLink } from '../lib/whatsapp.ts'
+import { generalMessage, waLink } from '../lib/whatsapp.ts'
 import { useOrder } from '../state/order.ts'
 import { Chat } from './icons.tsx'
 import { Roll } from './Roll.tsx'
@@ -14,7 +14,7 @@ import { Status } from './Status.tsx'
  * It asks for graphics again after each of the waits, and when somebody comes back to the page. onSea: there they are.
  */
 export function NoSea({ why, waits, onSea }: { why: string; waits: readonly number[]; onSea: () => void }) {
-  const { kilo, service } = useOrder(), price = firstPrice(SERVICES)
+  const { kilo, service, chosen } = useOrder(), price = firstPrice(SERVICES)
   const [left, setLeft] = useState(waits.length), first = useRef({ waits, onSea })
   useEffect(() => {
     const { waits, onSea } = first.current
@@ -48,7 +48,7 @@ export function NoSea({ why, waits, onSea }: { why: string; waits: readonly numb
               <h2>{shop.name}</h2>
               <p>{shop.street}</p>
               <p className="tajuk"><Status shop={shop} /></p>
-              <a className="tombol t-kuning nomor" target="_blank" rel="noopener" href={waLink(shop, orderMessage({ shop, kilo, service }))}><Chat /><span className="sr-only">WhatsApp</span><Roll>{shop.phone}</Roll></a>
+              <a className="tombol t-kuning nomor" target="_blank" rel="noopener" href={waLink(shop, generalMessage({ shop, kilo, service, chosen }))}><Chat /><span className="sr-only">WhatsApp</span><Roll>{shop.phone}</Roll></a>
             </li>
           ))}
         </ul>

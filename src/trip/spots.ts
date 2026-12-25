@@ -25,10 +25,16 @@ export const restOf = ([from, to]: Spot) => Math.max(0, from + Math.min(0.07, (t
 /** Deep water or the foot of the page is behind the menu: its glass gets thin and its words light. foot, menu: where they are on the screen, px. */
 export const darkBehind = (p: number, foot: number, menu: number) => (p > 3.86 && p < 4.9) || foot < menu
 
+/** Below this width there is room for one shop at a time, and for one step of the how-to. */
+const WIDE = 1000
+/** Where to go to see shop i. null: nowhere. It is in view already, or the visitor has left the shops. */
+export const shopPlace = (i: number, p: number, width: number) =>
+  width >= WIDE || standsAt(p, SPOTS.cabang) !== 'ada' || standsAt(p, SPOTS.toko[i]) === 'ada' ? null : restOf(SPOTS.toko[i])
+
 const asText = (spot: Spot) => spot.join(' ')
 /** For a group of words in a section. phone: another place on narrow screens. */
 export const stand = (spot: Spot, phone?: Spot) => ({ 'data-hadir': asText(spot), 'data-hadir-hp': phone && asText(phone) })
-const spotOf = ({ dataset }: HTMLElement) => ((innerWidth < 1000 && dataset.hadirHp) || dataset.hadir!).split(' ').map(Number) as unknown as Spot
+const spotOf = ({ dataset }: HTMLElement) => ((innerWidth < WIDE && dataset.hadirHp) || dataset.hadir!).split(' ').map(Number) as unknown as Spot
 
 /** Tells every group whether it is its turn. */
 export function placeWords(p: number) {

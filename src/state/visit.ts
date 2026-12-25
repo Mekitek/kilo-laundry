@@ -5,7 +5,7 @@ import { SHOPS, type ShopId } from '../data/shops.ts'
 import { toKilo } from '../lib/kilo.ts'
 
 const KEY = 'kilo-laundry-kunjungan'
-export type Visit = { place: number; kilo: number; shop: ShopId | null; service?: string }
+export type Visit = { place: number; kilo: number; shop: ShopId | null; service?: string; chosen?: boolean }
 
 /** Takes only what makes sense from the stored text. */
 export function readVisit(text: string | null, shops: readonly string[], services: readonly string[] = []): Partial<Visit> {
@@ -15,11 +15,12 @@ export function readVisit(text: string | null, shops: readonly string[], service
   } catch {
     return {}
   }
-  const visit: Partial<Visit> = {}, { place, kilo, shop, service } = stored
+  const visit: Partial<Visit> = {}, { place, kilo, shop, service, chosen } = stored
   if (typeof place === 'number' && place >= 0 && place < 8) visit.place = place
   if (typeof kilo === 'number' && toKilo(kilo) === kilo) visit.kilo = kilo
   if (typeof shop === 'string' && shops.includes(shop)) visit.shop = shop as ShopId
   if (typeof service === 'string' && services.includes(service)) visit.service = service
+  if (chosen === true) visit.chosen = true
   return visit
 }
 

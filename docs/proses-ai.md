@@ -135,6 +135,17 @@ Tim menilai adegan terakhir terasa kosong dan ingin gelembungnya bereaksi saat d
 - **Yang ditemukan sambil jalan.** Bagian dalam kerah terlihat bergerigi, puncak Gunung Agung berdiri tepat di belakang kerah seperti topi, dan di ponsel kecil laut berakhir sebelum tepi bawah layar. Ketiganya diperbaiki; yang terakhir punya tes.
 - **Biaya.** Diukur bergantian dengan versi sebelumnya di GTX 750 Ti: di desktop waktu gambarnya sama, di ukuran ponsel sekitar 1 milidetik lebih lama, hanya di adegan ini.
 
+## Dinilai dengan rubrik lomba
+
+Tim meminta AI menilai halaman ini dengan sistem penilaian di buku panduan, terutama UI/UX di ponsel dan komputer. Tiga agen menilai sendiri-sendiri dari gambar dan kode. Nilainya hanya perkiraan AI, jadi yang dipakai adalah daftar kekurangannya. Setiap temuan dicek dulu di halaman, lalu tim memilih untuk memperbaikinya.
+
+- **Cabang terdekat.** Di ponsel, tombolnya menyebut Kilo Laundry 2, tetapi kartu di layar tetap cabang pertama. Sekarang halaman berlayar ke kartu yang benar, dan setiap kartu punya tautan ke cabang satunya. Jawaban lokasi yang datang terlambat tidak menarik pengunjung kembali.
+- **Pesanan yang tidak dipilih.** Tombol WhatsApp di awal halaman menulis "5 kg, Rp 35.000", padahal pengunjung belum memilih apa pun. Sekarang berat dan harga hanya ditulis kalau memang dipilih.
+- **Cap setengah jadi.** Cap "BERSIH" mengikuti gulir, jadi bisa berhenti di tengah jalan. Sekarang gulir hanya memanggilnya, dan capnya jatuh menurut waktu. Tesnya berhenti di setiap titik adegan: capnya selalu utuh atau belum ada.
+- **Ponsel miring.** Menu menutupi tombol pesan. Menunya pindah ke kiri, dan kartu di kanan mendapat seluruh tinggi layar.
+- **Komputer.** Tiga langkah cara pesan tampil sekaligus dan bernomor, bukan bergantian di satu kartu kecil. Kata dan tombol di awal halaman berdiri bersama, tulisan kecil diperbesar, dan kartu terakhir tidak lagi terpotong oleh kaki halaman.
+- **Kontras.** Dua tulisan kecil di bawah laut kurang jelas (3,8 dan 4,2 banding 1). Kacanya digelapkan sedikit, dan keduanya sekarang di atas 4,5.
+
 ## Yang salah dan cara memperbaikinya
 
 - **Lisensi huruf.** AI awalnya mencatat DT Strait Sans sebagai huruf berlisensi terbuka. Saat diperiksa ulang ke situs pembuatnya sebelum rilis, ternyata lisensinya komersial. Huruf itu dihapus dari kode dan dari riwayat Git, dan tidak pernah dipublikasikan.

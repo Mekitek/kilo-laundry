@@ -54,7 +54,7 @@ export function createPrint({ keep }: Engine) {
     uniforms,
     /** Colour of the shirt right now. */
     dye: (now: BubbleShot) => DYES[now.colour].cloth,
-    /** stamp: how the stamp comes down while one scrolls to the shirt. */
+    /** stamp: how the first one comes down, see src/trip/stamp.ts. */
     show(now: BubbleShot, stamp: { scale: number; opacity: number }) {
       uniforms.uWash.value = now.wash
       uniforms.uPress.value = now.press * stamp.scale
