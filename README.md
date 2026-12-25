@@ -7,7 +7,7 @@ Karya untuk **VibeIT 2026: Vibe Coding Landing Page UMKM**, Informatics Expo UII
 
 | | |
 |---|---|
-| **Situs** | *menyusul* (sementara: [jalankan di komputer sendiri](#menjalankan-di-komputer-sendiri)) |
+| **Situs** | https://mekitek.github.io/kilo-laundry/ |
 | **Video demo** | *menyusul* |
 | **Kode sumber** | https://github.com/Mekitek/kilo-laundry |
 | **Tim** | nanobanantiga, SMA Negeri 2 Denpasar |
@@ -93,6 +93,7 @@ npm run dev
 | `npm run build` | membuat versi jadi di folder `dist` |
 | `npm run preview` | melihat hasil build |
 | `npm run one-file -- [alamat]` | membuat seluruh situs menjadi satu file HTML yang bisa dikirim dan dibuka tanpa server dan tanpa internet. Dengan `--ukur` di belakangnya, file itu mengukur kelancarannya sendiri di ponsel |
+| `npm run live` | membangun situs dan menaruhnya di branch `gh-pages`. Setelah `git push origin gh-pages`, situs di GitHub Pages ikut baru |
 | `npm test` | menjalankan tes otomatis |
 | `npm run lint` | memeriksa gaya kode |
 | `npm run bake` | membuat ulang bentuk 3D (`public/models.kl`, dan `public/models-hp.kl` yang lebih ringan untuk ponsel) |
