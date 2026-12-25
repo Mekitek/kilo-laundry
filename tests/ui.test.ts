@@ -23,3 +23,9 @@ test('no text comes and goes loose in the page: in a page that the browser trans
     assert.doesNotMatch(fs.readFileSync(`src/${name}`, 'utf8'), /\{[^{}\n]*&& ['`]/, name)
   }
 })
+test('no rule moves a thing with translate, rotate or scale and also sets transform: the build keeps only the transform', () => {
+  for (const name of ['src/styles.css', 'src/loader/loader.css']) {
+    const css = fs.readFileSync(name, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+    for (const [, rule, body] of css.matchAll(/([^{};]+)\{([^{}]*)\}/g)) assert.ok(!(/(^|[;\s])(translate|rotate|scale)\s*:/.test(body) && /(^|[;\s])transform\s*:/.test(body)), `${name}: ${rule.trim()}`)
+  }
+})

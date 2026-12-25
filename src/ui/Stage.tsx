@@ -208,12 +208,10 @@ export function Stage({ onStop }: { onStop: (why: string) => void }) {
         const spot = world.point('bubble'), button = document.querySelector<HTMLElement>('.gelembung'), style = button?.style
         if (spot && style) {
           // The panel moves up when the foot of the page comes, the bubble does not.
-          const top = button!.parentElement!.getBoundingClientRect().top, wide = spot.unit * height * BIG
+          const top = button!.parentElement!.getBoundingClientRect().top
           style.setProperty('--x', `${(((spot.x + 1) / 2) * width).toFixed(1)}px`)
           style.setProperty('--y', `${(((1 - spot.y) / 2) * height - top).toFixed(1)}px`)
-          style.setProperty('--besar', `${wide.toFixed(1)}px`)
-          // Its picture is 200 wide. The words are never smaller than 12 real pixels.
-          style.setProperty('--huruf', `${Math.max(7.6, 2400 / wide).toFixed(1)}px`)
+          style.setProperty('--besar', `${(spot.unit * height * BIG).toFixed(1)}px`)
         }
       }
       // Asked in every scene: a visitor who left during a burst must not hear its stamp when coming back.
@@ -253,7 +251,6 @@ export function Stage({ onStop }: { onStop: (why: string) => void }) {
       const button = e.target.closest('.gelembung')
       if (!button && !onStage(e.target)) return
       const what = button ? world.pop() : world.pop(...at(e))
-      if (what === 'pop') delete document.querySelector<HTMLElement>('.gelembung')?.dataset.ajak
       if (what) playDrop(what === 'pop' ? 'buka' : 'tombol', undefined, what === 'pop' ? 1.25 : 1.5)
     }
     const move = (e: PointerEvent) => {
