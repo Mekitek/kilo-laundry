@@ -8,6 +8,7 @@ import type { Engine } from '../engine.ts'
 import { studio, type Rest } from '../engine.ts'
 import { createRandom, createSuds, Foam, foamMaterial } from '../foam.ts'
 import { createBurst, createFilm } from '../film.ts'
+import { agungFor } from '../far.ts'
 import { createClouds, createMountAgung, createSky } from '../land.ts'
 import { clock, waterLine, type WaterLine } from '../materials.ts'
 import { buildBasket, buildBuoy, buildMachine, buildShirt, createMaker, step, type Shapes } from '../models.ts'
@@ -40,7 +41,7 @@ const FRONT: Direction = [0, 0.15, 0.99]
 const FALLEN = [[0.5, 0.1, 0.2, 0.13], [0.62, -1.1, 0.7, 0.05], [0.7, 0.9, 1.1, 0.05], [0.82, -0.4, 1.5, 0.04], [0.95, 1.5, -0.2, 0.04]] as const
 
 export async function createSea(engine: Engine, shapes: Shapes, aspect: number, rest: Rest, calm: boolean) {
-  const { keep, level, foam, ripple } = engine, full = level === 'full', tall = aspect < 0.85, share = full ? 1 : 0.34, AGUNG = tall ? 7 : 17
+  const { keep, level, foam, ripple } = engine, full = level === 'full', tall = aspect < 0.85, share = full ? 1 : 0.34
   const random = createRandom(7), { next, range } = random
   const layout = tall ? TALL : WIDE
   const scene = new THREE.Scene()
@@ -111,8 +112,8 @@ export async function createSea(engine: Engine, shapes: Shapes, aspect: number, 
   const sky = createSky(engine)
   const clouds = createClouds(engine, random, [[13.5, -34, 5.2, 3.1], [21.5, -38, 6, 4.0], [-17, -38, 6.5, 1.25], [-6.5, -42, 4.5, 0.8]])
   const cloudsEvening = createClouds(engine, random, [[-26, -46, 8, 2.2], [36, -44, 8, 3.2], [52, -50, 9, 2.4]])
-  const agung = createMountAgung(engine, AGUNG, -66)
-  scene.add(water, sky, clouds, cloudsEvening, agung)
+  const agung = createMountAgung(engine), agungSpot = agungFor(aspect)
+  scene.add(water, sky, clouds, cloudsEvening, agung.mountain)
   await rest()
 
   // Foam
@@ -161,7 +162,7 @@ export async function createSea(engine: Engine, shapes: Shapes, aspect: number, 
 
   const cleanAt = v3(e.x, 0, e.z), out = v3(0, 0, 0), globe = new THREE.Sphere(), hit = v3(0, 0, 0)
   /** The shirt has come up, so the bubble is there to play with. idle: seconds since it was last touched. */
-  let up = false, idle = 0, popped = false
+  let up = false, idle = 0, popped = false, toEnd = 0
   const stamp = createStamp()
   const front = (object: THREE.Object3D, x: number, y: number, z: number) => object.localToWorld(out.set(x, y, z))
   let act: 'toys' | 'shops' = 'toys'
@@ -171,7 +172,7 @@ export async function createSea(engine: Engine, shapes: Shapes, aspect: number, 
     update(t: number, p: number, s: Shot) {
       act = actAt(p)
       toys.visible = clouds.visible = act === 'toys'
-      shops.visible = cloudsEvening.visible = agung.visible = act === 'shops'
+      shops.visible = cloudsEvening.visible = agung.mountain.visible = act === 'shops'
       const list = acts[act]
       uniforms.uA.value = list.map((i) => i.a)
       uniforms.uAh.value = list.map((i) => i.ah)
@@ -202,8 +203,7 @@ export async function createSea(engine: Engine, shapes: Shapes, aspect: number, 
         swayEnd.value = 0.55 + now.flap * 1.5
         up = s.rise > 0.9
         clean.visible = around.visible = s.rise > 0.001
-        // On a wide screen the mountain would stand right behind the collar.
-        agung.position.x = AGUNG - (tall ? 0 : 19) * step(5.72, 6.12, p)
+        toEnd = step(5.72, 6.12, p)
         print.show(now, stamp.now)
         C.tint.copy(print.dye(now))
         film.show(cleanAt, now)
@@ -265,6 +265,7 @@ export async function createSea(engine: Engine, shapes: Shapes, aspect: number, 
     landed: () => toy.landed(),
     /** After the camera has its place. */
     look(camera: THREE.PerspectiveCamera, s: Shot) {
+      agung.look(camera.position, agungSpot.shops + (agungSpot.end - agungSpot.shops) * toEnd, 1 + (agungSpot.high - 1) * toEnd)
       const { x } = camera.position, middle = act === 'toys' ? 1.2 : x
       uniforms.uAt.value.set(x, act === 'shops' ? seaShift(camera.position.z) : 0)
       ;(glints.material as THREE.ShaderMaterial).uniforms.uAt.value.set(act === 'toys' ? 0 : x - 1.2, 0)

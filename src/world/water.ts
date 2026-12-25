@@ -1,3 +1,4 @@
+import { HAZE } from './far.ts'
 import { OUT_GLSL, SKY_GLSL } from './glsl.ts'
 import { NEAR_GLSL } from './near.ts'
 import { SEA_GLSL } from './sea.ts'
@@ -149,7 +150,7 @@ void main(){
   c = mix(c, mix(uFoamLo, uFoamHi, lit*mix(.55,1.,sh)*mix(.8,1.,ao)*mix(.62,1.,puff)), foam*0.94*(1.0-smoothstep(16.0,30.0,dist)*0.7));
 
   // haze: the sea melts into the sky
-  float hz = smoothstep(19.0, 50.0, dist); c = mix(c, mix(uTop, sky(-V), smoothstep(0.0,0.6,hz)), 1.0-pow(1.0-hz, 2.0));
+  float hz = smoothstep(${HAZE[0].toFixed(1)}, ${HAZE[1].toFixed(1)}, dist); c = mix(c, mix(uTop, sky(-V), smoothstep(0.0,0.6,hz)), 1.0-pow(1.0-hz, 2.0));
   gl_FragColor = vec4(c, 1.0);
   ${OUT_GLSL}
 }`
