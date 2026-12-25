@@ -8,14 +8,14 @@ export type Hung = { rect: DOMRect; turn: Turn }
 
 export function createHangs(calm: boolean) {
   const strength = calm ? 0.5 : 1
-  const cards = [...document.querySelectorAll<HTMLElement>('.toko .lembar')].map((element, i) => ({ element, side: i ? 1 : -1, style: getComputedStyle(element), swing: createSwing(), light: 0, box: null as DOMRect | null, parts: new Map<Element, DOMRect>() }))
+  const cards = [...document.querySelectorAll<HTMLElement>('.toko .lembar')].map((element, i) => ({ element, side: i ? 1 : -1, style: getComputedStyle(element), swing: createSwing(), light: 0, turned: '', box: null as DOMRect | null, parts: new Map<Element, DOMRect>() }))
   type Card = (typeof cards)[number]
   const cardOf = (target: EventTarget | null) => {
     const element = target instanceof Element ? target.closest('.toko .lembar') : null
     return element && !(target as Element).closest('a, button') ? cards.find((c) => c.element === element) : undefined
   }
   const straighten = (card: Card) => {
-    card.element.style.transform = ''
+    card.element.style.transform = card.turned = ''
     card.box = null
     card.parts.clear()
   }
@@ -32,10 +32,10 @@ export function createHangs(calm: boolean) {
   addEventListener('resize', fresh)
 
   return {
-    /** wind: from scrolling, as an angle. */
+    /** wind: from scrolling, as an angle. Only works it out: show() moves the cards, once everybody has read the page. */
     frame(dt: number, wind: number) {
       for (const card of cards) {
-        const { element, style, swing, side } = card, light = Number(style.opacity)
+        const { style, swing, side } = card, light = Number(style.opacity)
         if (light < 0.02) {
           if (card.light) straighten(card)
           card.light = 0
@@ -50,8 +50,12 @@ export function createHangs(calm: boolean) {
         }
         if (swing.still) {
           if (card.box) straighten(card)
-        } else element.style.transform = `perspective(900px) rotateX(${swing.a.toFixed(4)}rad) rotateZ(${swing.s.toFixed(5)}rad)`
+        } else card.turned = `perspective(900px) rotateX(${swing.a.toFixed(3)}rad) rotateZ(${swing.s.toFixed(4)}rad)`
       }
+    },
+    /** Reading the page after a change makes the browser work it all out again in the middle of a picture. So this comes last. */
+    show() {
+      for (const { element, turned } of cards) if (turned && element.style.transform !== turned) element.style.transform = turned
     },
     /** The mouse passes over a card. */
     brush(target: EventTarget | null, dx: number, dy: number) {

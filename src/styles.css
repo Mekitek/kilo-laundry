@@ -70,10 +70,14 @@ h2.tajuk { font-weight: 400; }
 .panggung { position: fixed; inset: 0 0 auto; display: flex; flex-direction: column; height: 100lvh; overflow: clip; pointer-events: none; }
 .kepala { position: relative; padding: calc(26 * var(--s)) var(--tepi) 0; }
 
+/* Only for the piece itself. Handed down, a change of them would make the browser work out all words and buttons on a card again. */
+@property --tunda { syntax: '<time>'; inherits: false; initial-value: 0.08s; }
+@property --naik { syntax: '<length>'; inherits: false; initial-value: 26px; }
 /* src/trip/spots.ts says whose turn it is: nanti (later), ada (here), lewat (over). Words come slowly and go quickly, and the lens behind them with them. */
 .situs [data-hadir] { --naik: 26px; opacity: 0; transform: translateY(var(--naik)); pointer-events: none; transition: opacity 0.28s ease-out, transform 0.45s ease-out; }
 .situs [data-kini='lewat'] { transform: translateY(calc(var(--naik) * -0.7)); }
-.situs [data-kini='ada'] { opacity: 1; transform: none; pointer-events: auto; transition: opacity 0.75s var(--tunda, 0.08s) ease-out, transform 1.15s var(--tunda, 0.08s) var(--halus); }
+.situs [data-kini='ada'] { opacity: 1; transform: none; transition: opacity 0.75s var(--tunda, 0.08s) ease-out, transform 1.15s var(--tunda, 0.08s) var(--halus); }
+.situs [data-sentuh] { pointer-events: auto; }
 .situs .kaca[data-hadir] { --tunda: 0.2s; }
 /* The first words wait until the door of the loading screen is open. */
 [data-muat]:not([data-muat='siap']) .situs [data-hadir] { opacity: 0; transform: translateY(26px); }
@@ -144,14 +148,14 @@ h2.tajuk { font-weight: 400; }
 @media (min-width: 1000px) { .tombol { gap: 10px; min-height: max(44px, 48 * var(--s)); padding-inline: calc(22 * var(--s)); font-size: max(14.5px, 16 * var(--s)); } .pasangan { gap: 10px; } }
 
 /* ---------- menu: one pill of liquid glass, and in it a dark drop that slides to where the visitor is ---------- */
-.menu { position: fixed; z-index: 30; inset: auto var(--sela) calc(var(--sela) + var(--aman)); display: flex; align-items: stretch; height: var(--pil); padding: 0 5px; border-radius: 99px; transition: color 0.4s, opacity 0.25s; }
+.menu { position: fixed; z-index: 30; inset: auto var(--sela) calc(var(--sela) + var(--aman)); display: flex; align-items: stretch; height: var(--pil); padding: 0 5px; border-radius: 99px; transition: opacity 0.25s; }
 .menu ul { position: relative; flex: 3 1 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
 .menu :is(li a, button) { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; height: 100%; padding: 1px 0 0; border: 0; border-radius: 99px; background: none; color: inherit; font: 500 max(11.5px, 11.5 * var(--s)) / 1 var(--teks); text-decoration: none; white-space: nowrap; cursor: pointer; transition: color 0.35s, transform 0.4s var(--halus); }
 .menu :is(li a, button):active { transform: scale(0.94); }
 .menu :is(a, button):focus-visible { outline-offset: -5px; }
 .menu li a[aria-current] { color: #fff; }
 .menu button { flex: 1 1 0; width: 0; min-width: 0; }
-.menu .merek { display: none; align-items: center; color: inherit; font-family: var(--judul); text-decoration: none; }
+.menu .merek { display: none; align-items: center; color: inherit; font-family: var(--judul); text-decoration: none; transition: color 0.35s; }
 /* --ke: which link, 0 to 2. The side that goes first is quick, the other one follows: the drop gets long on the way. */
 .tetes { --cepat: 0.34s cubic-bezier(0.3, 0.9, 0.35, 1); --lambat: 0.72s cubic-bezier(0.25, 1.25, 0.4, 1); position: absolute; inset: 5px calc((2 - var(--ke)) * 100% / 3) 5px calc(var(--ke) * 100% / 3); border-radius: 99px; background: linear-gradient(160deg, rgb(8 30 62 / 0.62), rgb(8 34 70 / 0.74)); box-shadow: inset 1.2px 1.2px 1px -0.4px rgb(255 255 255 / 0.5), inset -1.2px -1.2px 1px -0.4px rgb(255 255 255 / 0.34), 0 3px 10px rgb(4 24 60 / 0.22); opacity: 0; scale: 0.6 0.4; transition: opacity 0.3s, scale 0.5s var(--halus); pointer-events: none; }
 .tetes[data-ada] { opacity: 1; scale: 1; }

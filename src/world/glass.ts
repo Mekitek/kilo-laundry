@@ -71,6 +71,23 @@ export function createGlass({ keep, blit, renderer }: Engine) {
   mesh.frustumCulled = false
   scene.add(mesh)
 
+  /** Copies the screen and blurs it. */
+  const look = () => {
+    renderer.setRenderTarget(null)
+    // Nothing after this asks what is in front. Chips of phones would carry that through the copy otherwise.
+    const gl = renderer.getContext() as WebGL2RenderingContext
+    gl.invalidateFramebuffer(gl.FRAMEBUFFER, [gl.DEPTH])
+    renderer.copyFramebufferToTexture(picture)
+    let from: THREE.Texture = picture
+    down.forEach((to, i) => {
+      step(shrink, from, to, i ? 0.5 : 0.3, to)
+      from = to.texture
+    })
+    step(grow, down[1].texture, clear, 0.5, down[1])
+    step(grow, down[3].texture, wide, 0.5, down[3])
+    step(grow, wide.texture, soft, 0.5, wide)
+  }
+
   return {
     /** w, h: the page in CSS pixels. size: the canvas in its own dots. */
     resize(w: number, h: number, size: { w: number; h: number }) {
@@ -86,8 +103,8 @@ export function createGlass({ keep, blit, renderer }: Engine) {
       soft.setSize(down[1].width, down[1].height)
       wide.setSize(down[2].width, down[2].height)
     },
-    /** Goes over the finished picture on the screen. */
-    draw(lenses: readonly Lens[]) {
+    /** Goes over the finished picture on the screen. fresh: looks through the glass anew, or shows once more what was behind it a moment ago. */
+    draw(lenses: readonly Lens[], fresh: boolean) {
       if (!lenses.length) return
       lenses.forEach((l, i) => {
         boxes.setXYZW(i, l.x, l.y, l.w, l.h)
@@ -97,16 +114,7 @@ export function createGlass({ keep, blit, renderer }: Engine) {
       })
       boxes.needsUpdate = looks.needsUpdate = lights.needsUpdate = turns.needsUpdate = true
       shape.instanceCount = lenses.length
-      renderer.setRenderTarget(null)
-      renderer.copyFramebufferToTexture(picture)
-      let from: THREE.Texture = picture
-      down.forEach((to, i) => {
-        step(shrink, from, to, i ? 0.5 : 0.3, to)
-        from = to.texture
-      })
-      step(grow, down[1].texture, clear, 0.5, down[1])
-      step(grow, down[3].texture, wide, 0.5, down[3])
-      step(grow, wide.texture, soft, 0.5, wide)
+      if (fresh) look()
       const auto = renderer.autoClear
       renderer.autoClear = false
       renderer.setRenderTarget(null)

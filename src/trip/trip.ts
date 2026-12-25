@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react'
 import { note, resumed, saveVisit } from '../state/visit.ts'
 import { startGlide } from './glide.ts'
 import { progressAt, scrollAt, spotAt } from './progress.ts'
-import { placeOf, placeWords } from './spots.ts'
+import { placeOf, placeWords, wakeWords } from './spots.ts'
 import { createSteps, jumpNeeded, type Way } from './steps.ts'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -48,7 +48,7 @@ let opened = false
 export function startTrip(): () => void {
   let tops: number[] = []
   let heights: number[] = []
-  let viewport = innerHeight, length = 0
+  let viewport = innerHeight, length = 0, resting = 0
   const main = document.querySelector('main')!
   const measure = () => {
     const boxes = SCENES.map((id) => document.getElementById(id)?.getBoundingClientRect())
@@ -62,6 +62,8 @@ export function startTrip(): () => void {
     spot = spotAt(scrollY, tops, heights, viewport)
     for (const listener of listeners) listener(progress)
     placeWords(progress)
+    clearTimeout(resting)
+    resting = window.setTimeout(wakeWords, 110)
   }
   goTo = (spot, behavior = 'instant') => scrollTo({ top: scrollAt(spot, tops, heights, viewport), behavior })
   // A turned phone or a keyboard on the screen makes every scene longer or shorter. The visitor stays in the same one.
@@ -139,6 +141,7 @@ export function startTrip(): () => void {
     steps.start(spot)
   }
   return () => {
+    clearTimeout(resting)
     resized.disconnect()
     removeEventListener('resize', resize)
     document.removeEventListener('focusin', focused)

@@ -14,6 +14,7 @@ import { buildBasket, buildBuoy, buildMachine, buildShirt, createMaker, step, ty
 import { createMoons } from '../moons.ts'
 import { createPrint } from '../print.ts'
 import { actAt, buoysFor, SEA_NEAR, seaShift, SHIRT_END, type Shot } from '../rig.ts'
+import { createNearMap, nearView } from '../near.ts'
 import { floatOn, seaHeight, type Float } from '../sea.ts'
 import { dropRing } from '../touch.ts'
 import { WATER_FRAG, WATER_VERT } from '../water.ts'
@@ -103,7 +104,8 @@ export async function createSea(engine: Engine, shapes: Shapes, aspect: number, 
     tScene: { value: null as THREE.Texture | null }, tDepth: { value: null as THREE.Texture | null }, tFoam: { value: foam }, tRipple: { value: ripple }, uZone: { value: v4(0, 0, 1, 1) },
     uInv: { value: [0, 1, 2].map(() => new THREE.Matrix4()) }, uA: { value: [M.a, S.a, B.a] }, uAh: { value: [M.ah, S.ah, B.ah] }, uB: { value: [M.b, S.b, B.b] }, uBh: { value: [M.bh, S.bh, B.bh] }, uTint: { value: [M.tint, S.tint, B.tint] },
   }
-  const water = new THREE.Mesh(geometry, keep(new THREE.ShaderMaterial({ uniforms, vertexShader: WATER_VERT, fragmentShader: WATER_FRAG, defines: full ? {} : { PHONE: '' } })))
+  const nearMap = full ? null : createNearMap(engine, uniforms)
+  const water = new THREE.Mesh(geometry, keep(new THREE.ShaderMaterial({ uniforms: full ? uniforms : { ...uniforms, ...nearView }, vertexShader: WATER_VERT, fragmentShader: WATER_FRAG, defines: full ? {} : { PHONE: '' } })))
   water.frustumCulled = false
   water.layers.set(1)
   const sky = createSky(engine)
@@ -275,6 +277,10 @@ export async function createSea(engine: Engine, shapes: Shapes, aspect: number, 
       scene.environmentIntensity = 0.6 - s.day * 0.12
       lens.uniforms.uSeen.value = s.lens
       lens.mesh.visible = s.lens > 0.01
+    },
+    /** Looks at the things from above, for phones. After update() and look(). */
+    above() {
+      nearMap?.draw(acts[act].map(({ object }) => object.position))
     },
     lamps(a: boolean, b: boolean) {
       buoyA.lamp(a ? 1 : 0)

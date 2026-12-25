@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { SHOPS } from '../data/shops.ts'
 import { file } from '../lib/file.ts'
 import { createFlood } from '../lib/flood.ts'
-import { createGuard, createSharpness, scaled, sharpFor, sharpLimits } from '../lib/guard.ts'
+import { createGuard, createSharpness, leastFps, mayRise, scaled, sharpFor, sharpLimits } from '../lib/guard.ts'
 import { shopStatus } from '../lib/hours.ts'
 import { formatKilo, toKilo } from '../lib/kilo.ts'
 import { knobTurn } from '../lib/knob.ts'
 import { startLevel } from '../lib/level.ts'
-import { createPacer, flow, handFlow, skipFrame } from '../lib/pace.ts'
+import { createPacer, createQuiet, flow, handFlow, skipFrame } from '../lib/pace.ts'
 import { createRestarts, LIGHT_KEY, MOST_LIGHT, readLight, type Blow } from '../lib/restart.ts'
 import { theLoader } from '../loader/loader.ts'
 import { estimate, formatRupiah } from '../lib/price.ts'
@@ -112,9 +112,13 @@ export function Stage({ onStop }: { onStop: (why: string) => void }) {
     const canvas = document.createElement('canvas')
     canvas.className = 'kanvas'
     canvas.setAttribute('aria-hidden', 'true')
-    const limits = sharpLimits(level, devicePixelRatio, light), guard = createGuard(() => sharpness.room), calm = matchMedia('(prefers-reduced-motion: reduce)').matches, pacer = createPacer()
+    const limits = sharpLimits(level, devicePixelRatio, light), guard = createGuard(() => sharpness.room && mayRise(level, sharpness.now), () => leastFps(level, sharpness.now)), quiet = createQuiet(), calm = matchMedia('(prefers-reduced-motion: reduce)').matches, pacer = createPacer()
     // A new size empties the canvas, so it is set right before the next picture is drawn, never after one.
     let world: World | null = null, stopped = false, frame = 0, newSize = false
+    /** Where the button on the bubble is. */
+    let hole: number[] = []
+    /** What the guard asks for. It waits until the page stands still. */
+    let wish: 'softer' | 'rescue' | 'sharper' | null = null
     let sharpness = createSharpness(level === 'phone' ? Math.min(TRY_AT, limits.most) : limits.most, limits)
     let time = 4, last = 0, p = tripProgress(), kilo = latest.current.order.kilo, width = 0, height = 0
     const lean = { x: 0, y: 0 }, hangs = createHangs(calm), lenses = createLenses(hangs.hungOf)
@@ -147,11 +151,14 @@ export function Stage({ onStop }: { onStop: (why: string) => void }) {
       const at = world!.point(name)
       return at && ([((at.x + 1) / 2) * width, ((1 - at.y) / 2) * height] as const)
     }
+    let free: Parameters<World['resize']>[3] | null = null
     const measure = () => {
       hangs.fresh()
       ;({ width, height } = pageSize(canvas, window))
-      world?.resize(width, height, sharpness.now, { counter: freeBeside('#harga .lembar', width, height), end: freeBeside('#selesai .lembar', width, height) })
-      const pictures = world && titles.make(sharpness.now)
+      free = { counter: freeBeside('#harga .lembar', width, height), end: freeBeside('#selesai .lembar', width, height) }
+      world?.resize(width, height, sharpness.now, free)
+      // Always as fine as they can ever get. Drawing all titles again for every step of the sharpness stops the page.
+      const pictures = world && titles.make(limits.most)
       if (pictures) {
         try {
           world!.setWords(pictures)
@@ -182,6 +189,12 @@ export function Stage({ onStop }: { onStop: (why: string) => void }) {
       if (!world || (level === 'phone' && skipFrame(now - last)) || !pacer.draw(now)) return
       const real = last ? (now - last) / 1000 : 0.016, dt = Math.min(0.05, real)
       last = now
+      if (wish && quiet.now(now)) {
+        sharpness[wish]()
+        wish = null
+        pacer.fresh()
+        if (free) world.resize(width, height, sharpness.now, free)
+      }
       if (newSize) {
         newSize = false
         measure()
@@ -197,7 +210,9 @@ export function Stage({ onStop }: { onStop: (why: string) => void }) {
       wind = gust(wind, flood.now ? 0 : p - before, dt)
       hangs.frame(dt, Math.abs(wind) < 0.004 ? 0 : wind)
       kilo += (o.kilo - kilo) * (1 - Math.exp(-dt * 14))
+      if (Math.abs(goal - p) > 1e-4) quiet.move(now)
       world.frame(time, dt, input(dt))
+      hangs.show()
       flood.kept()
       if (place !== world.info().place) {
         place = world.info().place
@@ -209,9 +224,12 @@ export function Stage({ onStop }: { onStop: (why: string) => void }) {
         if (spot && style) {
           // The panel moves up when the foot of the page comes, the bubble does not.
           const top = button!.parentElement!.getBoundingClientRect().top
-          style.setProperty('--x', `${(((spot.x + 1) / 2) * width).toFixed(1)}px`)
-          style.setProperty('--y', `${(((1 - spot.y) / 2) * height - top).toFixed(1)}px`)
-          style.setProperty('--besar', `${(spot.unit * height * BIG).toFixed(1)}px`)
+          const next = [((spot.x + 1) / 2) * width, ((1 - spot.y) / 2) * height - top, spot.unit * height * BIG]
+          // It cannot be seen, only pressed. A new layout of the page for a pixel or two is not worth it.
+          if (next.some((n, i) => Math.abs(n - (hole[i] ?? 1e5)) > 3)) {
+            hole = next
+            for (const [i, name] of ['--x', '--y', '--besar'].entries()) style.setProperty(name, `${next[i].toFixed(1)}px`)
+          }
         }
       }
       // Asked in every scene: a visitor who left during a burst must not hear its stamp when coming back.
@@ -220,12 +238,11 @@ export function Stage({ onStop }: { onStop: (why: string) => void }) {
         seen = p
         point()
       }
-      const says = document.hidden ? null : guard(real)
+      const says = document.hidden || wish ? null : guard(real)
       if (level === 'full' && (says === 'least' || (says === 'softer' && sharpness.lowest))) setLevel('phone')
       else if (says) {
-        sharpness[says === 'least' ? 'rescue' : says]()
-        pacer.fresh()
-        newSize = true
+        wish = says === 'least' ? 'rescue' : says
+        quiet.ask(now)
       }
     }
 
@@ -331,7 +348,8 @@ export function Stage({ onStop }: { onStop: (why: string) => void }) {
       await made.warm(input())
       if (stopped) return
       // Chosen before anybody sees the scene, so the picture does not get softer in front of the visitor.
-      const fits = light === MOST_LIGHT ? limits.least : sharpFor(scaled(made.pace(input()), sharpness.now, limits.most), limits)
+      const fits = light === MOST_LIGHT ? limits.least : sharpFor(scaled(await made.pace(input()), sharpness.now, limits.most), limits)
+      if (stopped) return
       if (!fits && level === 'full') return setLevel('phone')
       sharpness = createSharpness(fits ?? limits.least, limits)
       if (!fits) sharpness.rescue()

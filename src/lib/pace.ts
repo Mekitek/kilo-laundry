@@ -58,3 +58,48 @@ export function createPacer() {
     },
   }
 }
+
+/**
+ * The time of the quickest run. A graphics chip sleeps until there is work, and its first pictures take up to seven times as long: what
+ * counts is the time after it has woken up. So it works for a while, and stops when the times do not fall any more.
+ * rest: a breath for the browser. awake: the chip has been working already.
+ */
+export async function settled(measure: () => number, rest: () => Promise<void> = async () => {}, awake = false): Promise<number> {
+  let best = Infinity, all = 0, same = 0, breath = 0
+  while (all < 1000 && (all < (awake ? 80 : 300) || same < 4)) {
+    if (all - breath > 45) {
+      breath = all
+      await rest()
+    }
+    const ms = measure()
+    all += ms
+    same = ms < best * 0.93 ? 0 : same + 1
+    best = Math.min(best, ms)
+  }
+  return best
+}
+
+const REST = 260, AT_LAST = 2500
+/** When may the picture get a new size? That takes a moment, which nobody sees while the page stands still. All times in ms. */
+export function createQuiet() {
+  let moved = -Infinity, asked = 0
+  return {
+    /** The page moves. */
+    move(now: number) { moved = now },
+    ask(now: number) { asked = now },
+    now: (now: number) => now - moved > REST || now - asked > AT_LAST,
+  }
+}
+
+/** Shares out the heavy work: shadows in one picture, glass in the next. So all pictures take the same time. What is new comes at once. */
+export function createTurns() {
+  let odd = false, last: string | null = null, had = false
+  return Object.assign((place: string, lenses: boolean) => {
+    const fresh = place !== last
+    odd = fresh || !odd
+    const turn = { shadows: odd, glass: fresh || !odd || (lenses && !had) }
+    last = place
+    had = lenses
+    return turn
+  }, { fresh() { last = null } })
+}

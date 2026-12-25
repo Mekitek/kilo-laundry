@@ -35,7 +35,12 @@ export function placeWords(p: number) {
   for (const words of document.querySelectorAll<HTMLElement>('[data-hadir]')) {
     const now = standsAt(p, spotOf(words))
     if (words.dataset.kini !== now) words.dataset.kini = now
+    if (now !== 'ada') delete words.dataset.sentuh
   }
+}
+/** For when the page rests: what is there can be pressed. This reaches everything on a card, too much work for the middle of a swipe. */
+export function wakeWords() {
+  for (const words of document.querySelectorAll<HTMLElement>('[data-kini="ada"]')) if (words.dataset.kini === 'ada') words.dataset.sentuh = ''
 }
 /** Place in the trip for something that got the focus while its words are away, else null. */
 export function placeOf(target: EventTarget | null): number | null {

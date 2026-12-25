@@ -6,6 +6,7 @@ import { clock } from './materials.ts'
 import type { Shapes } from './models.ts'
 import { floodLine } from '../lib/flood.ts'
 import type { Lens } from '../lib/lens.ts'
+import { createTurns, settled } from '../lib/pace.ts'
 import type { Stroke } from '../lib/words.ts'
 import type { Way } from '../trip/steps.ts'
 import type { WordPicture, WordPlace } from '../ui/words.ts'
@@ -52,8 +53,8 @@ export type Input = {
 }
 export type PointName = 'bubble' | 'buoyA' | 'buoyB' | 'ringA' | 'ringB' | 'display' | 'knob'
 
-/** How often the start rests: 4 in build, 6 in the sea, 1 each in drum and deep, 6 in warm. */
-const RESTS = 18
+/** How often the start rests: 4 in build, 6 in the sea, 1 each in drum and deep, 6 in warm, about 7 in pace. */
+const RESTS = 25
 /** A card, the menu and a button, to have the glass ready and counted before any is seen. */
 const SAMPLE: Lens[] = [[10, 200, 340, 380, 24, 1], [10, 600, 340, 60, 30, 0], [28, 520, 300, 48, 24, 0]].map(([x, y, w, h, round, soft]) => ({ x, y, w, h, round, rim: 22, bend: 30, soft, alpha: 1 }))
 
@@ -92,8 +93,8 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
     sea.uniforms.tDepth.value = post.depthBelow
   }
   let sized: Parameters<typeof world.resize> | null = null
-  let rig: Rig | null = null, place: Place = 'sea', shadowsOf: Place | null = null, shown = '', ratio = aspect, size = { w: 1, h: 1 }
-  const lean = { x: 0, y: 0 }
+  let rig: Rig | null = null, place: Place = 'sea', shown = '', ratio = aspect, size = { w: 1, h: 1 }
+  const lean = { x: 0, y: 0 }, turns = createTurns()
   const from = new THREE.Vector3(), to = new THREE.Vector3(), eye = new THREE.Vector3(), rideTurn = new THREE.Quaternion(), freeTurn = new THREE.Quaternion(), look = new THREE.Matrix4(), up = new THREE.Vector3(0, 1, 0)
   const ray = new THREE.Raycaster(), spot = new THREE.Vector2(), ball = new THREE.Sphere(), hit = new THREE.Vector3()
 
@@ -135,9 +136,11 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
   const world = {
     level,
     resize(w: number, h: number, dpr: number, free: { counter: Free; end: Free }) {
+      // Only another sharpness: the way of the camera stays the same.
+      const same = !!sized && sized[0] === w && sized[1] === h && sized[3] === free
       sized = [w, h, dpr, free]
-      renderer.setPixelRatio(dpr)
-      renderer.setSize(w, h, false)
+      // In one go: size and dots one after the other would make the canvas twice.
+      renderer.setDrawingBufferSize(w, h, dpr)
       size = { w: Math.max(2, Math.floor(w * dpr)), h: Math.max(2, Math.floor(h * dpr)) }
       ratio = w / h
       camera.aspect = ratio
@@ -148,6 +151,8 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
       rope.resize(w, h, size.w / w)
       sea.uniforms.uRes.value.set(size.w, size.h)
       sea.lens.uniforms.uAspect.value = ratio
+      turns.fresh()
+      if (rig && same) return
       rig?.dispose()
       rig = createRig({ aspect: ratio, ...free })
     },
@@ -161,6 +166,8 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
       sea.play(dt)
       swell.value = s.swell
       place = setAt(p)
+      // Phones share out the heavy work. Things move slowly here, nobody sees it.
+      const turn = level === 'full' ? { shadows: true, glass: true } : turns(place, lenses.length > 0)
       sea.lens.uniforms.uLean.value.set(lean.x, lean.y)
       if (place === 'sea') {
         setDaylight(s.day)
@@ -178,6 +185,7 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
         const held = sea.hand(finger ? through(...finger) : push ? through(want.x, want.y) : null), under = push && !held ? onWater(want.x, want.y) : null
         aimPush(under && under.x, under?.z)
         field.draw(camera.position.x, camera.position.z - 14)
+        if (turn.glass) sea.above()
       } else {
         aimPush(null)
         camera.fov = rig.fov
@@ -188,10 +196,7 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
         project(0, 0)
       }
       const scene = scenes[place]
-      // Phones draw the shadows in every second picture. Things move slowly here, nobody sees it.
-      const fresh = shadowsOf !== place || level === 'full'
-      renderer.shadowMap.needsUpdate = place !== 'deep' && fresh
-      shadowsOf = fresh ? place : null
+      renderer.shadowMap.needsUpdate = place !== 'deep' && turn.shadows
       if (post) {
         if (place === 'sea') {
           camera.layers.set(0)
@@ -214,7 +219,7 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
       wipe.draw(s.line, s.veil, s.tone, ratio)
       if (flood) flooding.draw(floodLine(flood.at, flood.way), flood.way, flood.at, calm)
       if (keep) flooding.keep()
-      glass.draw(lenses)
+      glass.draw(lenses, turn.glass)
       if (ropes.length) rope.draw(ropes)
     },
     setWords: (titles: readonly WordPicture[]) => letters.set(titles),
@@ -265,6 +270,7 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
       // The page may start in a place without a sea.
       dropRing(0, 0, 0.1)
       field.draw(0, 0)
+      sea.above()
       letters.warm(engine.foam)
       for (const progress of [2.4, 4.2, input.progress]) {
         world.frame(4, 0.016, { ...input, progress, lenses: SAMPLE, ropes: [[[0, 0, 1], [9, 9, 1]]], keep: true })
@@ -275,21 +281,26 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
       stillWater()
     },
     /** Milliseconds for one picture, now and at half the sharpness. Needs resize() first, and again after it. Reading a pixel back waits until the picture is really done. */
-    pace(input: Input) {
+    async pace(input: Input) {
       const gl = renderer.getContext(), pixel = new Uint8Array(4), [w, h, sharp, free] = sized!
-      const time = () => {
-        let best = Infinity
-        for (let i = 0; i < 5; i++) {
-          const start = performance.now()
-          world.frame(4, 0.016, { ...input, lenses: SAMPLE })
-          gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel)
-          if (i) best = Math.min(best, performance.now() - start)
-        }
-        return best
+      const draw = () => {
+        world.frame(4, 0.016, { ...input, lenses: SAMPLE })
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel)
       }
-      const full = time()
+      // Two pictures: one makes the shadows, the next one the glass.
+      const time = async (awake: boolean) => {
+        draw()
+        draw()
+        return settled(() => {
+          const start = performance.now()
+          draw()
+          draw()
+          return (performance.now() - start) / 2
+        }, rest, awake)
+      }
+      const full = await time(false)
       world.resize(w, h, sharp / 2, free)
-      return { full, half: time() }
+      return { full, half: await time(true) }
     },
     info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, place }),
     scenes,
