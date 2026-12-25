@@ -1,7 +1,7 @@
 // Sound of the page: the sea, and a water drop for every button. It is on from the first visit. Most browsers keep a page silent
 // until the first tap, click or key, so that is when it starts there. Who turns it off has silence, on later visits too.
 import { useSyncExternalStore } from 'react'
-import { file } from '../lib/file.ts'
+import { load } from '../lib/file.ts'
 import { tripProgress } from '../trip/trip.ts'
 import type { Ambience } from './ambience.ts'
 import { CLICKS, clickFor, onsetOf, pitchFor, startsOn, type Click } from './clicks.ts'
@@ -78,7 +78,7 @@ let fetched: Promise<unknown> | undefined
 const fetchAll = () => (fetched ??= Promise.all([
   import('./ambience.ts'),
   ...CLICKS.map(async (name) => {
-    const kitchen = new OfflineAudioContext(1, 1, 44_100), answer = await fetch(file(`bunyi/${name}.mp3`))
+    const kitchen = new OfflineAudioContext(1, 1, 44_100), answer = await load(`bunyi/${name}.mp3`)
     const buffer = await kitchen.decodeAudioData(await answer.arrayBuffer())
     drops[name] = { buffer, from: onsetOf(buffer.getChannelData(0), buffer.sampleRate) }
   }),

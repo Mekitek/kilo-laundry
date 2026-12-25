@@ -14,9 +14,19 @@
     <!--muat-gaya-->
     <script data-awal>
       // Runs before the first picture: shows the loading screen at once and fetches the big files together with the app.
+      // In the words of older browsers: it has to speak when nothing else runs.
       ;(() => {
         const page = document.documentElement
-        addEventListener('error', (event) => event.target.tagName === 'SCRIPT' && (page.dataset.muat = 'gagal'), true)
+        let heard = ''
+        addEventListener('error', (event) => {
+          if (event.target.tagName === 'SCRIPT') Object.assign(page.dataset, { muat: 'gagal', sebab: 'a script did not arrive' })
+          if (event.message && !/^ResizeObserver/.test(event.message)) heard = `, ${event.message}`
+        }, true)
+        // Together with the button (loader.css): how far the page came, for whoever helps.
+        setTimeout(() => {
+          if (page.dataset.muat !== '') return
+          page.dataset.sebab = `${document.getElementById('root')?.childElementCount ? 'still loading' : 'app not started'}, ${page.outerHTML.length} characters${heard}`
+        }, 20000)
         const is = (query) => matchMedia(query).matches
         page.dataset.muat = ''
         const light = is('(pointer: coarse)') || innerWidth < 900 || (navigator.hardwareConcurrency ?? 8) < 6

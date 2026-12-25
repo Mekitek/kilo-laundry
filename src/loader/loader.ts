@@ -18,6 +18,7 @@ export function createLoader({ page, app, water }: Parts) {
   const leave = (how: string, after: number) => {
     if (!shown()) return
     page.dataset.muat = how
+    delete page.dataset.sebab
     app.inert = false
     leaving = setTimeout(() => delete page.dataset.muat, after)
   }
@@ -25,7 +26,10 @@ export function createLoader({ page, app, water }: Parts) {
     show() {
       clearTimeout(leaving)
       app.inert = true
-      if (!shown()) page.dataset.muat = page.dataset.gambar = ''
+      if (!shown()) {
+        page.dataset.muat = page.dataset.gambar = ''
+        delete page.dataset.sebab
+      }
       most = 0
       water.setProperty('--f', `${waterAt(0)}`)
     },
@@ -38,11 +42,12 @@ export function createLoader({ page, app, water }: Parts) {
     done: () => leave('siap', LEAVE),
     /** Not needed after all. */
     hide: () => leave('pergi', FADE),
-    /** A file did not arrive: offers to load the page again. */
-    fail() {
+    /** A file did not arrive: offers to load the page again. why: in small letters, for whoever helps. */
+    fail(why: string) {
       clearTimeout(leaving)
       app.inert = true
       page.dataset.muat = 'gagal'
+      page.dataset.sebab = why
       page.dataset.gambar = ''
     },
   }

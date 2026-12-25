@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { SHOPS } from '../data/shops.ts'
-import { file } from '../lib/file.ts'
 import { createFlood } from '../lib/flood.ts'
 import { createGuard, createSharpness, findSharpness, leastFps, mayRise, sharpLimits } from '../lib/guard.ts'
 import { shopStatus } from '../lib/hours.ts'
@@ -52,8 +51,9 @@ type Shapes = Awaited<ReturnType<Load['loadShapes']>>
 /** Kept: a world that is built again does not load everything again. */
 const loading: Partial<Record<Level, Promise<[Load, Shapes]>>> = {}
 const load = (level: Level) => (loading[level] ??= Promise.all([
-  import('../world/world.ts').then(async (code) => [code, await code.loadShapes(file(MODELS[level]), (part) => theLoader().part(0.1 + part * 0.4))] as [Load, Shapes]),
-  document.fonts.load('400 150px Getai', '0123456789,KG'),
+  import('../world/world.ts').then(async (code) => [code, await code.loadShapes(MODELS[level], (part) => theLoader().part(0.1 + part * 0.4))] as [Load, Shapes]),
+  // Without it the numbers on the machine are plain. That is no reason to stay away.
+  document.fonts.load('400 150px Getai', '0123456789,KG').catch(() => {}),
 ]).then(([loaded]) => loaded, (error) => {
   delete loading[level]
   throw error
@@ -335,7 +335,7 @@ export function Stage({ onStop }: { onStop: (why: string) => void }) {
     }))
     const ready = whenReady(attempt.wait).then(() => load(level)).catch((error: unknown) => {
       console.warn('a file of the 3D world did not arrive', error)
-      again('refused', String(error), loader.fail)
+      again('refused', String(error), () => loader.fail(String(error)))
     })
     ready.then(async (loaded) => {
       if (!loaded || stopped) return

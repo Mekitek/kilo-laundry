@@ -44,6 +44,9 @@
 .m-tombol:focus-visible{outline:3px solid #ffd766;outline-offset:3px}
 .m-ulang{animation:m-ada 0s 20s forwards}
 
+/* What went wrong, for whoever helps. Far from the button. */
+[data-muat][data-sebab]::after{content:attr(data-sebab);position:fixed;z-index:91;left:20px;right:20px;top:max(12px,env(safe-area-inset-top));font:11px/1.4 system-ui,sans-serif;text-align:center;color:#0a2d5e;overflow-wrap:anywhere;pointer-events:none}
+
 @keyframes m-putar{to{transform:rotate(360deg)}}
 @keyframes m-hanyut{to{transform:translate3d(calc(-560px*var(--k)),0,0)}}
 @keyframes m-goyang{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}

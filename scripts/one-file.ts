@@ -25,6 +25,8 @@ const swap = (from: RegExp, to: string) => {
   if (found !== 1) throw new Error(`${found} times in index.html: ${from}`)
   html = html.replace(from, () => to)
 }
+// Nothing may be asked for, not even what is inside: an app that shows a file out of a chat may stop every request. Here it fails everywhere then, so it is seen.
+swap(/<meta charset="UTF-8" \/>/, `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="connect-src 'none'">`)
 swap(/<link rel="icon"[^>]*>/, `<link rel="icon" href="${data('favicon.svg')}">`)
 swap(/<link rel="preload" href="\.\/fonts[^>]*>\s*/, '')
 swap(/<link rel="stylesheet"[^>]*>/, `<style>${String(css.source).trim()}</style>`)

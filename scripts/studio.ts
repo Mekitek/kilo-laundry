@@ -87,7 +87,7 @@ export async function shoot(name: string, type: string, quality: number): Promis
   const { build, from, view, size } = THINGS[name], canvas = document.createElement('canvas'), over = 2
   // The phone engine draws straight to the canvas, the materials are the rich ones.
   const engine = createEngine(canvas, 'phone'), { renderer } = engine
-  const maker = createMaker({ ...engine, level: 'full' }, await loadShapes('/models.kl', () => {}), 'dry')
+  const maker = createMaker({ ...engine, level: 'full' }, await loadShapes('models.kl', () => {}), 'dry')
   const scene = new THREE.Scene(), thing = build(maker)
   scene.add(thing)
   scene.environment = studio(engine, { top: '#ffffff', mid: '#cfe9f4', bottom: '#5aa9d6', cards: [

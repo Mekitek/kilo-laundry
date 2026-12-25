@@ -4,6 +4,7 @@ export async function openApp(load: () => Promise<unknown>, page: { dataset: Rec
     await load()
   } catch (error) {
     page.dataset.muat = 'gagal'
+    page.dataset.sebab = String(error)
     throw error
   }
 }
