@@ -130,3 +130,12 @@ export function sharpFor({ full, half }: { full: number; half: number }, { most,
   if (rest + pixels * (least / most) ** 2 > worst) return null
   return Math.min(most, Math.max(least, most * Math.sqrt(Math.min(chip, Math.max(CHIP, PICTURE - rest)) / pixels)))
 }
+/**
+ * The sharpness to start with. pace: milliseconds for one picture at so many dots, and at half of them. Counted up from few dots it can come
+ * out too well, when the memory of the chip gets short for example. So the answer is tried too: later a change would be a jolt in the scene.
+ */
+export async function findSharpness(pace: (dots: number, awake: boolean) => Promise<{ full: number; half: number }>, limits: Limits, at: number) {
+  const look = async (dots: number, awake: boolean) => sharpFor(scaled(await pace(dots, awake), dots, limits.most), limits)
+  const first = await look(at, false)
+  return first && first > at * 1.05 ? Math.min(first, (await look(first, true)) ?? limits.least) : first
+}

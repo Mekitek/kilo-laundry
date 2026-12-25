@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { SHOPS } from '../data/shops.ts'
 import { file } from '../lib/file.ts'
 import { createFlood } from '../lib/flood.ts'
-import { createGuard, createSharpness, leastFps, mayRise, scaled, sharpFor, sharpLimits } from '../lib/guard.ts'
+import { createGuard, createSharpness, findSharpness, leastFps, mayRise, sharpLimits } from '../lib/guard.ts'
 import { shopStatus } from '../lib/hours.ts'
 import { formatKilo, toKilo } from '../lib/kilo.ts'
 import { knobTurn } from '../lib/knob.ts'
@@ -348,7 +348,7 @@ export function Stage({ onStop }: { onStop: (why: string) => void }) {
       await made.warm(input())
       if (stopped) return
       // Chosen before anybody sees the scene, so the picture does not get softer in front of the visitor.
-      const fits = light === MOST_LIGHT ? limits.least : sharpFor(scaled(await made.pace(input()), sharpness.now, limits.most), limits)
+      const fits = light === MOST_LIGHT ? limits.least : await findSharpness((dots, awake) => made.pace(input(), dots, awake), limits, sharpness.now)
       if (stopped) return
       if (!fits && level === 'full') return setLevel('phone')
       sharpness = createSharpness(fits ?? limits.least, limits)

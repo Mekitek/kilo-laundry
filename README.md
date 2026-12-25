@@ -47,7 +47,7 @@ npm run dev
 | `npm run dev` | menjalankan situs untuk pengembangan |
 | `npm run build` | membuat versi jadi di folder `dist` |
 | `npm run preview` | melihat hasil build |
-| `npm run one-file -- [alamat]` | membuat seluruh situs menjadi satu file HTML yang bisa dikirim dan dibuka tanpa server dan tanpa internet |
+| `npm run one-file -- [alamat]` | membuat seluruh situs menjadi satu file HTML yang bisa dikirim dan dibuka tanpa server dan tanpa internet. Dengan `--ukur` di belakangnya, file itu mengukur kelancarannya sendiri di ponsel |
 | `npm test` | menjalankan tes otomatis |
 | `npm run lint` | memeriksa gaya kode |
 | `npm run bake` | membuat ulang bentuk 3D (`public/models.kl`, dan `public/models-hp.kl` yang lebih ringan untuk ponsel) |

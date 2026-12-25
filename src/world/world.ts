@@ -53,8 +53,8 @@ export type Input = {
 }
 export type PointName = 'bubble' | 'buoyA' | 'buoyB' | 'ringA' | 'ringB' | 'display' | 'knob'
 
-/** How often the start rests: 4 in build, 6 in the sea, 1 each in drum and deep, 6 in warm, about 7 in pace. */
-const RESTS = 25
+/** How often the start rests: 4 in build, 6 in the sea, 1 each in drum and deep, 6 in warm, about 9 in pace. */
+const RESTS = 27
 /** A card, the menu and a button, to have the glass ready and counted before any is seen. */
 const SAMPLE: Lens[] = [[10, 200, 340, 380, 24, 1], [10, 600, 340, 60, 30, 0], [28, 520, 300, 48, 24, 0]].map(([x, y, w, h, round, soft]) => ({ x, y, w, h, round, rim: 22, bend: 30, soft, alpha: 1 }))
 
@@ -280,15 +280,16 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
       }
       stillWater()
     },
-    /** Milliseconds for one picture, now and at half the sharpness. Needs resize() first, and again after it. Reading a pixel back waits until the picture is really done. */
-    async pace(input: Input) {
-      const gl = renderer.getContext(), pixel = new Uint8Array(4), [w, h, sharp, free] = sized!
+    /** Milliseconds for one picture at so many dots and at half of them. awake: the chip has been working already. Needs resize() first, and again after it. Reading a pixel back waits until the picture is really done. */
+    async pace(input: Input, dots: number, awake: boolean) {
+      const gl = renderer.getContext(), pixel = new Uint8Array(4), [w, h, , free] = sized!
       const draw = () => {
         world.frame(4, 0.016, { ...input, lenses: SAMPLE })
         gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel)
       }
       // Two pictures: one makes the shadows, the next one the glass.
-      const time = async (awake: boolean) => {
+      const time = async (dots: number, awake: boolean) => {
+        world.resize(w, h, dots, free)
         draw()
         draw()
         return settled(() => {
@@ -298,9 +299,7 @@ async function build(engine: Engine, shapes: Shapes, level: Level, aspect: numbe
           return (performance.now() - start) / 2
         }, rest, awake)
       }
-      const full = await time(false)
-      world.resize(w, h, sharp / 2, free)
-      return { full, half: await time(true) }
+      return { full: await time(dots, awake), half: await time(dots / 2, true) }
     },
     info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, place }),
     scenes,

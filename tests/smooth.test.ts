@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { createGuard, createSharpness, leastFps, mayRise, sharpFor, sharpLimits } from '../src/lib/guard.ts'
+import { createGuard, createSharpness, findSharpness, leastFps, mayRise, sharpFor, sharpLimits } from '../src/lib/guard.ts'
 import { createQuiet, createTurns, settled } from '../src/lib/pace.ts'
 import { placeWords, wakeWords } from '../src/trip/spots.ts'
 
@@ -63,6 +63,26 @@ test('start sharpness: on a phone the dots never get more than 9 ms, the browser
   }
 })
 
+test('start sharpness: what looks good on paper is tried before anybody sees it', async () => {
+  // This chip runs out of quick memory above 1.8 dots: much slower there than the dots alone would say.
+  const limits = sharpLimits('phone', 2.625), tried: number[] = []
+  const pace = async (dots: number) => {
+    tried.push(dots)
+    const of = (at: number) => 1 + (at > 1.8 ? 9 : 0) + 1.6 * at ** 2
+    return { full: of(dots), half: of(dots / 2) }
+  }
+  const dots = (await findSharpness(pace, limits, 1.5))!
+  assert.deepEqual(tried, [1.5, 2.25])
+  assert.ok(dots < 1.8 && dots >= 1.2, String(dots))
+})
+test('start sharpness: one try is enough when nothing sharper comes out', async () => {
+  let tries = 0
+  const slow = async () => ({ full: (tries++, 12), half: 4 })
+  assert.ok((await findSharpness(slow, sharpLimits('phone', 2.625), 1.5))! <= 1.5)
+  assert.equal(tries, 1)
+  assert.equal(await findSharpness(async () => ({ full: 400, half: 390 }), sharpLimits('phone', 2.625), 1.5), null)
+})
+
 test('settled: a sleeping chip is not taken for a slow one', async () => {
   // Chips save power until there is work. The first pictures here take seven times as long.
   let time = 0
@@ -92,8 +112,8 @@ test('quiet: a new size waits until the page stands still, but not for ever', ()
   quiet.ask(1000)
   assert.equal(quiet.now(1100), false, 'somebody scrolls')
   quiet.move(1300)
-  assert.equal(quiet.now(1450), false)
-  assert.equal(quiet.now(1700), true, 'the page rests')
+  assert.equal(quiet.now(1700), false, 'the thumb only takes the next swipe')
+  assert.equal(quiet.now(2000), true, 'the page rests')
   const busy = createQuiet()
   busy.move(0)
   busy.ask(0)

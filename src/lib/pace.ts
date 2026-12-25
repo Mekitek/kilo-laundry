@@ -79,7 +79,7 @@ export async function settled(measure: () => number, rest: () => Promise<void> =
   return best
 }
 
-const REST = 260, AT_LAST = 2500
+const REST = 600, AT_LAST = 4000
 /** When may the picture get a new size? That takes a moment, which nobody sees while the page stands still. All times in ms. */
 export function createQuiet() {
   let moved = -Infinity, asked = 0
