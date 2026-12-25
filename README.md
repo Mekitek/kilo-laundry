@@ -10,7 +10,7 @@ Karya untuk **VibeIT 2026: Vibe Coding Landing Page UMKM**, Informatics Expo UII
 | **Situs** | *menyusul* (sementara: [jalankan di komputer sendiri](#menjalankan-di-komputer-sendiri)) |
 | **Video demo** | *menyusul* |
 | **Kode sumber** | https://github.com/Mekitek/kilo-laundry |
-| **Tim** | *menyusul* |
+| **Tim** | nanobanantiga, SMA Negeri 2 Denpasar |
 
 **Isi:** [Tentang karya](#tentang-karya) · [Tampilan](#tampilan) · [Fitur](#fitur) · [Penggunaan AI](#penggunaan-ai) · [Teknologi](#teknologi) · [Menjalankan](#menjalankan-di-komputer-sendiri) · [Tim](#tim) · [Sumber dan kredit](#sumber-dan-kredit)
 
@@ -124,7 +124,10 @@ Harga, jam buka, dan alamat cukup diganti di `src/data`. Seluruh halaman ikut me
 
 ## Tim
 
-Nama tim, sekolah, dan anggota akan ditambahkan.
+**nanobanantiga**, SMA Negeri 2 Denpasar
+
+- Putu Bagus Kenzie Pradipta Kusuma
+- I Made Pandu Widyananda Siwidana
 
 ## Sumber dan kredit
 
