@@ -3,7 +3,7 @@
 export const CLICKS = ['tombol', 'menu', 'utama', 'buka', 'tutup'] as const
 export type Click = (typeof CLICKS)[number]
 
-/** Sound is on from the first visit. Only a visitor who turned it off keeps it off. */
+/** Sound is on at every visit. Only a visitor who turned it off keeps it off, until the tab is closed. */
 export const startsOn = (saved: string | null) => saved !== 'tidak'
 
 /** data-bunyi on the button says it, else its looks do. null: it cannot be used now, or it makes its own sound ("sendiri"). */

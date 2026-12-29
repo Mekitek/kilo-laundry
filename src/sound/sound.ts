@@ -1,5 +1,6 @@
-// Sound of the page: the sea, and a water drop for every button. It is on from the first visit. Most browsers keep a page silent
-// until the first tap, click or key, so that is when it starts there. Who turns it off has silence, on later visits too.
+// Sound of the page: the sea, and a water drop for every button. It is on at every visit. Most browsers keep a page silent until
+// the first tap, click or key (rolling the wheel does not count), so that is when it starts there; until then the button already
+// shows it as on. Who turns it off has silence for as long as the tab is open.
 import { useSyncExternalStore } from 'react'
 import { load } from '../lib/file.ts'
 import { tripProgress } from '../trip/trip.ts'
@@ -12,7 +13,9 @@ const STEP = 0.1, AHEAD = 0.35
 const DROP = 0.2
 export const canSound = typeof AudioContext !== 'undefined'
 
-let on = false
+/** waits: on, but the browser wants a tap first. */
+export type SoundState = 'off' | 'waits' | 'on'
+let state: SoundState = 'off'
 let context: AudioContext | null = null
 let ambience: Ambience | null = null
 let readSea: () => number | null = () => null, heave = 0
@@ -31,23 +34,28 @@ export function followSea(read: () => number | null) {
 
 function saved() {
   try {
-    return localStorage.getItem(KEY)
+    return sessionStorage.getItem(KEY)
   } catch {
     return null
   }
 }
 function remember(value: boolean) {
   try {
-    localStorage.setItem(KEY, value ? 'ya' : 'tidak')
+    sessionStorage.setItem(KEY, value ? 'ya' : 'tidak')
   } catch {
     // Private browsing: the choice lasts for this visit only.
   }
 }
-function tell(value: boolean) {
-  on = value
+function tell(value: SoundState) {
+  state = value
   for (const listener of listeners) listener()
 }
-const open = () => (context ??= new AudioContext({ latencyHint: 'balanced' }))
+function open() {
+  if (context) return context
+  context = new AudioContext({ latencyHint: 'balanced' })
+  context.addEventListener('statechange', () => context!.state === 'running' && state === 'waits' && void start())
+  return context
+}
 function tick() {
   if (!context || !ambience || context.state !== 'running') return
   const now = context.currentTime
@@ -90,7 +98,7 @@ const fetchAll = () => (fetched ??= Promise.all([
 /** One water drop. speed: lower than 1 is deeper. Silent when the sound is off. */
 export function playDrop(name: Click, tone?: string, speed = 1) {
   const drop = drops[name]
-  if (!on || !context || !drop) return
+  if (state !== 'on' || !context || !drop) return
   const source = context.createBufferSource(), level = context.createGain()
   source.buffer = drop.buffer
   source.playbackRate.value = pitchFor(tone, Math.random()) * speed
@@ -100,33 +108,33 @@ export function playDrop(name: Click, tone?: string, speed = 1) {
 }
 
 async function start() {
-  tell(true)
+  tell('on')
   const woken = open().resume()
   void fetchAll()
   try {
     const code = await import('./ambience.ts')
     ambience ??= code.createAmbience(context!)
     await woken
-    if (!on) return
+    if (state !== 'on') return
     ambience.level(1, context!.currentTime)
     run()
     tick()
   } catch (error) {
     console.warn('Sound could not start', error)
-    tell(false)
+    tell('off')
   }
 }
-/** The button "Suara". Has to run inside a tap or key press. */
-export function setSound(value: boolean) {
-  remember(value)
-  if (value) return void start()
-  tell(false)
+/** The button "Suara". Has to run inside a tap or key press. While the sound still waits, this is the tap it waited for. */
+export function toggleSound() {
+  remember(state !== 'on')
+  if (state !== 'on') return void start()
+  tell('off')
   sleep()
 }
 
 if (canSound) {
   document.addEventListener('visibilitychange', () => {
-    if (!on || !context) return
+    if (state !== 'on' || !context) return
     if (document.hidden) return sleep()
     void context.resume()
     ambience?.level(1, context.currentTime)
@@ -138,31 +146,35 @@ if (canSound) {
     if (name) playDrop(name, button.dataset.nada)
   }, true)
   if (startsOn(saved())) {
+    tell('waits')
     const signs = ['pointerdown', 'pointerup', 'keydown'] as const
-    const begin = () => {
-      for (const sign of signs) removeEventListener(sign, wake, true)
-      if (!on) void start()
-    }
     const wake = ({ target }: Event) => {
+      if (state !== 'waits') {
+        for (const sign of signs) removeEventListener(sign, wake, true)
+        return
+      }
       // Escape and the like, or a finger that has just landed, do not count: the browser would keep the sound silent.
       if (navigator.userActivation?.isActive === false) return
       // The button for the sound itself does the same a moment later.
       if (target instanceof Element && target.closest('[data-suara]')) return
-      begin()
+      if (navigator.userActivation) return void start()
+      // An older browser cannot tell. If it says no, the page keeps listening for the next tap.
+      void open().resume()
     }
     for (const sign of signs) addEventListener(sign, wake, true)
-    // Everything is fetched when the page has nothing more important to do. A browser that allows sound at once then starts by itself.
+    // Everything is fetched when the page has nothing more important to do. A browser that allows sound at once, or one that was
+    // tapped while the page was loading, then starts by itself.
     const ready = () => setTimeout(() => {
       void fetchAll()
-      if (on || !startsOn(saved())) return
-      open().addEventListener('statechange', () => context!.state === 'running' && !on && startsOn(saved()) && begin(), { once: true })
+      if (state === 'waits') open()
     }, 1200)
     if (document.readyState === 'complete') ready()
     else addEventListener('load', ready, { once: true })
   }
 }
 
+export const soundState = () => state
 export const useSound = () => useSyncExternalStore((listener) => {
   listeners.add(listener)
   return () => void listeners.delete(listener)
-}, () => on)
+}, soundState)
